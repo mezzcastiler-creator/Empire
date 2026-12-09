@@ -8,7 +8,7 @@ export function GuideReader({ guide, isPro, onUpgrade }: { guide: NicheGuide; is
   const available = new Set(guide.parts.map((part) => part.n));
   return <section className="guide-reader" aria-labelledby={`${guide.id}-title`}>
     <div className="guide-head">
-      <span className="academy-kicker">FULL NICHE GUIDE · 15 PARTS</span>
+      <span className="academy-kicker">Full niche guide, 15 parts</span>
       <h2 id={`${guide.id}-title`}>{guide.title}</h2>
       <p>{guide.summary}</p>
       <span className="guide-count">{guide.parts.length}/15 parts {isPro ? "open" : "free to read"}</span>
@@ -29,6 +29,6 @@ export function GuideReader({ guide, isPro, onUpgrade }: { guide: NicheGuide; is
         </li>;
       })}
     </ol>
-    {!isPro && <div className="academy-pro-teaser"><div><span className="academy-kicker">PRO GUIDE</span><b>Parts 4–15 are in Pro.</b><p>Tools and setup, a step-by-step workflow, a fictional client example, checklists, message scripts, interview questions and an original video script with storyboard.</p></div><button className="btn btn-primary" onClick={onUpgrade}>Unlock the full guide <Icon name="lock" size={14}/></button></div>}
+    {!isPro && <div className="academy-pro-teaser"><div><span className="academy-kicker">Pro guide</span><b>Parts 4–15 are in Pro.</b><p>Tools and setup, a step-by-step workflow, a fictional client example, checklists, message scripts, interview questions and an original video script with storyboard.</p></div><button className="btn btn-primary" onClick={onUpgrade}>Unlock the full guide <Icon name="lock" size={14}/></button></div>}
   </section>;
 }

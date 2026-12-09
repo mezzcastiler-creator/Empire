@@ -10,9 +10,10 @@ const trackIds = new Set(FULL_TRACKS.map((track) => track.id));
 const app = (over: Partial<Application>): Application => ({ id: "a", role: "Admin VA", where: "Board", link: "", applied: "2026-12-01", status: "Applied", followUp: "2026-12-06", notes: "", ...over });
 
 describe("career tools catalogue", () => {
-  it("lists exactly 15 tools with unique ids", () => {
-    expect(TOOL_CATALOG).toHaveLength(15);
-    expect(new Set(TOOL_CATALOG.map((tool) => tool.id)).size).toBe(15);
+  it("lists exactly 16 tools with unique ids, roadmap first", () => {
+    expect(TOOL_CATALOG).toHaveLength(16);
+    expect(TOOL_CATALOG[0].id).toBe("roadmap");
+    expect(new Set(TOOL_CATALOG.map((tool) => tool.id)).size).toBe(16);
   });
   it("only points to learning paths that exist", () => {
     const referenced = [

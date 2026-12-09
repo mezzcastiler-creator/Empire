@@ -245,14 +245,14 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
         <button className="btn btn-text btn-sm" onClick={view === "catalog" ? onBack : () => setView(view === "lesson" ? "track" : "catalog")}>
           <Icon name="arrow" size={16} /> {view === "catalog" ? "Back to InterviewMate" : view === "lesson" ? "Back to learning path" : "All learning paths"}
         </button>
-        <span className="academy-brand"><span className="academy-brand-mark">M</span> MASTERY / VA ACADEMY</span>
+        <span className="academy-brand"><span className="academy-brand-mark">M</span> Mastery, VA Academy</span>
       </div>
 
       {view === "catalog" && (
         <>
           <section className="academy-hero">
             <div className="academy-hero-copy">
-              <p className="eyebrow">THE CAREER SKILLS LIBRARY</p>
+              <p className="eyebrow">The career skills library</p>
               <h1>Build skills clients <em>pay for.</em></h1>
               <p className="lede">Practical, role-specific training for virtual assistants. Learn the workflow, practise the task, and leave with a template you can use.</p>
               <div className="academy-hero-actions">
@@ -264,7 +264,7 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
             <div className="academy-hero-art" aria-hidden="true">
               <div className="academy-art-orbit orbit-a" /><div className="academy-art-orbit orbit-b" />
               <div className="academy-art-core"><span>VA</span><small>MASTERY</small></div>
-              <div className="academy-art-chip chip-one">01 · LEARN</div><div className="academy-art-chip chip-two">02 · PRACTISE</div><div className="academy-art-chip chip-three">03 · DELIVER</div>
+              <div className="academy-art-chip chip-one">01 · Learn</div><div className="academy-art-chip chip-two">02 · Practise</div><div className="academy-art-chip chip-three">03 · Deliver</div>
             </div>
             <div className="academy-stats">
               <div><strong>{tracks.length.toString().padStart(2, "0")}</strong><span>Career paths</span></div>
@@ -275,7 +275,7 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
           </section>
 
           {startTrack && <section className="academy-start-here">
-            <div className="academy-start-copy"><span className="academy-kicker">NEW HERE? START WITH THIS PATH</span><h2>No VA experience? That's exactly where to begin.</h2><p>Follow this guided course in order. We explain what a VA does, what device and tools you need, how to practise a niche, build a portfolio, find safe opportunities, and prepare for your first client interview.</p><div className="academy-start-points"><span>01 · Understand the work</span><span>02 · Set up free tools</span><span>03 · Practise and build proof</span><span>04 · Apply and interview</span></div></div>
+            <div className="academy-start-copy"><span className="academy-kicker">New here? Start with this path</span><h2>No VA experience? That's exactly where to begin.</h2><p>Follow this guided course in order. We explain what a VA does, what device and tools you need, how to practise a niche, build a portfolio, find safe opportunities, and prepare for your first client interview.</p><div className="academy-start-points"><span>01 · Understand the work</span><span>02 · Set up free tools</span><span>03 · Practise and build proof</span><span>04 · Apply and interview</span></div></div>
             <div className="academy-start-action"><strong>{startTrack.lessons.length} beginner lessons</strong><span>No experience required · Start free</span><button className="btn btn-primary" onClick={() => openCourseLesson(startTrack.id, startTrack.lessons[0].id)}>Start from lesson 1 <Icon name="arrow" size={16}/></button></div>
           </section>}
 
@@ -283,23 +283,23 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
             <button onClick={() => onTools("planner")}><Icon name="calendar" size={18}/><span><b>30-day roadmap</b><small>One hour a day, free</small></span></button>
             <button onClick={() => onTools("niche")}><Icon name="compass" size={18}/><span><b>Niche Finder</b><small>Find the work that fits you</small></span></button>
             <button onClick={() => onTools("mock")}><Icon name="briefcase" size={18}/><span><b>Mock client projects</b><small>Fictional briefs to practise on</small></span></button>
-            <button onClick={() => onTools()}><Icon name="grid" size={18}/><span><b>All 15 career tools</b><small>Tracker, scam checker, portfolio…</small></span></button>
+            <button onClick={() => onTools()}><Icon name="grid" size={18}/><span><b>All 16 career tools</b><small>Tracker, scam checker, portfolio…</small></span></button>
           </section>}
 
           {finderOpen && <section className="academy-finder">
-            <div><span className="academy-kicker">QUICK PATH FINDER</span><h2>What kind of work feels natural to you?</h2><p>Choose the closest match. This is a starting recommendation, not a formal assessment.</p></div>
+            <div><span className="academy-kicker">Quick path finder</span><h2>What kind of work feels natural to you?</h2><p>Choose the closest match. This is a starting recommendation, not a formal assessment.</p></div>
             <div className="academy-finder-options">{PATH_FINDER_OPTIONS.map((option) => <button key={option.id} className={finderFocus === option.id ? "selected" : ""} onClick={() => setFinderFocus(option.id)}><strong>{option.title}</strong><small>{option.detail}</small></button>)}</div>
-            <div className="academy-finder-results"><span className="academy-kicker">SUGGESTED STARTING PATHS</span><div>{(PATH_FINDER_OPTIONS.find((option) => option.id === finderFocus)?.tracks ?? []).map((id) => tracks.find((track) => track.id === id)).filter((track): track is AcademyTrack => Boolean(track)).map((track) => <button key={track.id} onClick={() => openTrack(track)}>{track.title}<Icon name="arrow" size={15} /></button>)}</div></div>
+            <div className="academy-finder-results"><span className="academy-kicker">Suggested starting paths</span><div>{(PATH_FINDER_OPTIONS.find((option) => option.id === finderFocus)?.tracks ?? []).map((id) => tracks.find((track) => track.id === id)).filter((track): track is AcademyTrack => Boolean(track)).map((track) => <button key={track.id} onClick={() => openTrack(track)}>{track.title}<Icon name="arrow" size={15} /></button>)}</div></div>
           </section>}
 
           <section className="academy-progress-card">
-            <div className="academy-progress-heading"><div><span className="academy-kicker">{isPro ? "YOUR LEARNING JOURNEY" : "FREE PREVIEW"}</span><h2>{isPro ? "Small lessons. Real capability." : "Try the learning experience first."}</h2></div><strong>{completedLessons}/{accessibleLessons} completed</strong></div>
+            <div className="academy-progress-heading"><div><span className="academy-kicker">{isPro ? "Your learning journey" : "Free preview"}</span><h2>{isPro ? "Small lessons. Real capability." : "Try the learning experience first."}</h2></div><strong>{completedLessons}/{accessibleLessons} completed</strong></div>
             <div className="academy-progress-track"><i style={{ width: `${overallPercent}%` }} /></div>
             <div className="academy-progress-foot"><span>{!session ? (overallPercent === 0 ? "Choose a path and start your first lesson." : "Your progress is saved on this device.") : syncState === "syncing" ? "Syncing your learning progress…" : syncState === "synced" ? "Your learning progress is synced to your account." : "Cloud sync is unavailable. Your progress remains saved on this device."}</span><button className="btn btn-text btn-sm" onClick={resetProgress}>Reset progress</button></div>
           </section>
 
           {!isPro && <section className="academy-free-banner">
-            <div><span className="academy-kicker">YOU ARE IN FREE STUDIO</span><h2>See how we teach. Unlock the complete career system when you're ready.</h2><p>Free includes the first three Start Here lessons, one sample lesson in every niche, a few starter templates, and short previews. Pro unlocks all 34 paths, all 88 lessons, the full classroom, complete interview practice, the client launch tools, and the full template vault.</p></div>
+            <div><span className="academy-kicker">You are in Free Studio</span><h2>See how we teach. Unlock the complete career system when you're ready.</h2><p>Free includes the first three Start Here lessons, one sample lesson in every niche, a few starter templates, and short previews. Pro unlocks all 34 paths, all 88 lessons, the full classroom, complete interview practice, the client launch tools, and the full template vault.</p></div>
             <button className="btn btn-primary" onClick={onUpgrade}>Unlock full Academy <Icon name="lock" size={15}/></button>
           </section>}
           {membershipMessage && <div className="academy-membership-note" role="status">{membershipMessage} You're seeing the free preview until your membership can be verified.</div>}
@@ -307,12 +307,12 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
 
           <section id="academy-library" className="academy-library">
             <div className="academy-section-heading">
-              <div><p className="eyebrow">CHOOSE YOUR SPECIALISATION</p><h2>Explore learning paths</h2><p className="muted">Start with the fundamentals or specialise in a service clients already hire for.</p></div>
+              <div><p className="eyebrow">Choose your specialisation</p><h2>Explore learning paths</h2><p className="muted">Start with the fundamentals or specialise in a service clients already hire for.</p></div>
               <div className="academy-tabs academy-tabs-expanded" role="tablist" aria-label="Academy content">
                 {([
                   ["paths", "Learning paths"], ["practice", "Practice lab"], ["interview", "Interview gym"],
                   ["launch", "Client launchpad"], ["videos", "Original classroom"], ["toolkit", "Template vault"], ["membership", "Membership"]
-                ] as [AcademyTab, string][]).map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => { setTab(id); if (!isPro && ["practice", "interview", "launch", "videos"].includes(id)) { /* teaser preview remains open */ } }}>{label}{!isPro && ["practice", "interview", "launch", "videos"].includes(id) && <span className="academy-tab-pro">PRO</span>}</button>)}
+                ] as [AcademyTab, string][]).map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => { setTab(id); if (!isPro && ["practice", "interview", "launch", "videos"].includes(id)) { /* teaser preview remains open */ } }}>{label}{!isPro && ["practice", "interview", "launch", "videos"].includes(id) && <span className="academy-tab-pro">Pro</span>}</button>)}
               </div>
             </div>
             {(tab === "paths" || tab === "toolkit") && (
@@ -331,9 +331,9 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
                 {filteredTracks.map((track, index) => {
                   const p = trackProgress(track, progress);
                   return <article className={`academy-course-card ${track.id === "start-here-zero-to-va" ? "start-course" : ""}`} key={track.id}>
-                    <div className={`academy-course-art art-${index % 5}`}><span className="academy-course-number">{String(index + 1).padStart(2, "0")}</span><span className="academy-course-category">{track.category}</span><div className="academy-course-glyph">{track.title.split(" ").map((part) => part[0]).slice(0, 2).join("")}</div></div>
+                    <div className={`academy-course-art art-${index % 5}`}><span className="academy-course-number">{String(index + 1).padStart(2, "0")}</span><span className="academy-course-category">{track.category}</span><div className="academy-course-glyph" aria-hidden="true">{track.title.split(" ").map((part) => part[0]).slice(0, 2).join("")}</div></div>
                     <div className="academy-course-body">
-                      <div className="academy-course-meta"><span>{track.id === "start-here-zero-to-va" ? "START HERE" : track.level}</span><span>{track.minutes} min</span><span>{track.totalLessons ?? track.lessons.length} lessons</span>{!isPro && <span className="academy-preview-tag">{track.lessons.length} free preview</span>}</div>
+                      <div className="academy-course-meta"><span>{track.id === "start-here-zero-to-va" ? "Start here" : track.level}</span><span>{track.minutes} min</span><span>{track.totalLessons ?? track.lessons.length} lessons</span>{!isPro && <span className="academy-preview-tag">{track.lessons.length} free preview</span>}</div>
                       <h3>{track.title}</h3><p>{track.summary}</p>
                       <div className="academy-skill-tags">{track.skills.slice(0, 3).map((skill) => <span key={skill}>{skill}</span>)}</div>
                       <div className="academy-course-progress"><div><span>{isPro ? (p.completed === p.total ? "Path completed" : `${p.completed} of ${p.total} lessons`) : (p.completed === p.total ? "Free preview completed" : `${p.completed} of ${p.total} preview lessons`)}</span><b>{p.percent}%</b></div><i><em style={{ width: `${p.percent}%` }} /></i></div>
@@ -346,7 +346,7 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
             ) : tab === "toolkit" ? (
               <div className="toolkit-grid">
                 {filteredTools.map((item) => <article className="toolkit-card" key={item.id}><div className="toolkit-card-top"><span className="toolkit-icon"><Icon name="file" size={19} /></span><span className="badge">{item.category}</span></div><h3>{item.title}</h3><p>{item.description}</p><pre>{item.content}</pre><CopyButton text={item.content} label="Copy template" /></article>)}
-                {!isPro && filteredToolOutline.filter((item) => !FREE_TOOLKIT.some((free) => free.id === item.id)).map((item) => <article className="toolkit-card toolkit-locked" key={item.id}><div className="toolkit-card-top"><span className="toolkit-icon"><Icon name="lock" size={19} /></span><span className="badge">PRO TEMPLATE</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="toolkit-lock-copy">The complete editable checklist and copy-ready template are included in Pro.</div><button className="btn btn-ghost" onClick={onUpgrade}>Unlock template <Icon name="arrow" size={14}/></button></article>)}
+                {!isPro && filteredToolOutline.filter((item) => !FREE_TOOLKIT.some((free) => free.id === item.id)).map((item) => <article className="toolkit-card toolkit-locked" key={item.id}><div className="toolkit-card-top"><span className="toolkit-icon"><Icon name="lock" size={19} /></span><span className="badge">Pro template</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="toolkit-lock-copy">The complete editable checklist and copy-ready template are included in Pro.</div><button className="btn btn-ghost" onClick={onUpgrade}>Unlock template <Icon name="arrow" size={14}/></button></article>)}
                 {filteredTools.length === 0 && filteredToolOutline.length === 0 && <div className="academy-empty">No templates match that search.</div>}
               </div>
             ) : <AcademyStudio tab={tab} onOpenLesson={openCourseLesson} tracks={tracks} studio={studio} isPro={isPro} onUpgrade={onUpgrade} />}
@@ -358,16 +358,16 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
       {view === "track" && (
         <section className="academy-detail">
           <div className="academy-detail-hero">
-            <span className="academy-kicker">LEARNING PATH / {selectedTrack.category.toUpperCase()}</span>
+            <span className="academy-kicker">Learning path: {selectedTrack.category}</span>
             <div className="academy-course-meta"><span>{selectedTrack.level}</span><span>{selectedTrack.minutes} min total</span><span>{selectedTrack.totalLessons ?? selectedTrack.lessons.length} lessons</span>{!isPro && <span className="academy-preview-tag">{selectedTrack.lessons.length} free preview</span>}</div>
             <h1>{selectedTrack.title}</h1><p className="lede">{selectedTrack.summary}</p>
             <div className="academy-outcome"><Icon name="check" size={18} /><span><b>By the end:</b> {selectedTrack.outcome}</span></div>
           </div>
           {practiceMessage && <div className="academy-membership-note" role="status"><b>Free preview completed.</b> {practiceMessage} <button className="btn btn-primary btn-sm" onClick={onUpgrade}>Unlock Pro <Icon name="lock" size={13}/></button></div>}
           {selectedTrack.starterKit && <section className="academy-starter-kit">
-            <div className="academy-starter-kit-head"><span className="academy-kicker">BEFORE YOU BEGIN</span><h2>Your tools and first practice project</h2><p>Start with the tools you already have and practise using sample data. The free preview covers the first steps; Pro unlocks the complete niche workflows and advanced practice projects.</p></div>
+            <div className="academy-starter-kit-head"><span className="academy-kicker">Before you begin</span><h2>Your tools and first practice project</h2><p>Start with the tools you already have and practise using sample data. The free preview covers the first steps; Pro unlocks the complete niche workflows and advanced practice projects.</p></div>
             <div className="academy-starter-tools">{selectedTrack.starterKit.tools.map((tool) => <article key={tool.name}><b>{tool.name}</b><p>{tool.purpose}</p><small>{tool.access}</small></article>)}</div>
-            <div className="academy-starter-projects"><article><span>YOUR FIRST PROJECT</span><p>{selectedTrack.starterKit.firstProject}</p></article><article><span>PORTFOLIO PROOF</span><p>{selectedTrack.starterKit.portfolioProof}</p></article></div>
+            <div className="academy-starter-projects"><article><span>Your first project</span><p>{selectedTrack.starterKit.firstProject}</p></article><article><span>Portfolio proof</span><p>{selectedTrack.starterKit.portfolioProof}</p></article></div>
             <div className="academy-starter-checks"><b>Before applying, check that you can:</b>{selectedTrack.starterKit.clientReadyChecklist.map((item) => <span key={item}><Icon name="check" size={14}/>{item}</span>)}</div>
           </section>}
           {studio.guides.filter((guide) => guide.trackId === selectedTrack.id).map((guide) => <GuideReader key={guide.id} guide={guide} isPro={isPro} onUpgrade={onUpgrade} />)}
@@ -377,30 +377,30 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
                 const lesson = selectedTrack.lessons.find((item) => item.id === outline.id);
                 return lesson
                   ? <button className="academy-lesson-row" key={outline.id} onClick={() => openLesson(lesson)}><span className={`academy-lesson-index ${progress[lesson.id] ? "done" : ""}`}>{progress[lesson.id] ? <Icon name="check" size={15} /> : String(index + 1).padStart(2, "0")}</span><span className="academy-lesson-copy"><strong>{outline.title}</strong><small>{outline.minutes} min · {isPro ? "Guided lesson + exercise + assessment" : "Free preview lesson"}</small></span><Icon name="arrow" size={16} /></button>
-                  : <button className="academy-lesson-row academy-lesson-locked" key={outline.id} onClick={onUpgrade}><span className="academy-lesson-index locked"><Icon name="lock" size={14}/></span><span className="academy-lesson-copy"><strong>{outline.title}</strong><small>{outline.minutes} min · Full guided lesson, exercise, and assessment</small></span><span className="academy-unlock-label">PRO <Icon name="arrow" size={13}/></span></button>;
+                  : <button className="academy-lesson-row academy-lesson-locked" key={outline.id} onClick={onUpgrade}><span className="academy-lesson-index locked"><Icon name="lock" size={14}/></span><span className="academy-lesson-copy"><strong>{outline.title}</strong><small>{outline.minutes} min · Full guided lesson, exercise, and assessment</small></span><span className="academy-unlock-label">Pro<Icon name="arrow" size={13}/></span></button>;
               })}
             </div>
-            <aside className="academy-side-card"><span className="academy-kicker">SKILLS YOU'LL PRACTISE</span><div className="academy-side-skills">{selectedTrack.skills.map((skill) => <span key={skill}><Icon name="check" size={14} />{skill}</span>)}</div><div className="academy-side-divider" /><strong>How to get the most from this path</strong><p>Read the workflow, complete the exercise using a realistic scenario, then pass the knowledge check. Copy the templates and adapt them to each client's process.</p><div className="academy-side-progress"><b>{trackProgress(selectedTrack, progress).percent}%</b><span>{isPro ? "Path progress" : "Free preview progress"}</span></div>{!isPro && (selectedTrack.totalLessons ?? selectedTrack.lessons.length) > selectedTrack.lessons.length && <button className="btn btn-primary academy-side-upgrade" onClick={onUpgrade}>Unlock all {selectedTrack.totalLessons} lessons <Icon name="lock" size={14}/></button>}</aside>
+            <aside className="academy-side-card"><span className="academy-kicker">Skills you'll practise</span><div className="academy-side-skills">{selectedTrack.skills.map((skill) => <span key={skill}><Icon name="check" size={14} />{skill}</span>)}</div><div className="academy-side-divider" /><strong>How to get the most from this path</strong><p>Read the workflow, complete the exercise using a realistic scenario, then pass the knowledge check. Copy the templates and adapt them to each client's process.</p><div className="academy-side-progress"><b>{trackProgress(selectedTrack, progress).percent}%</b><span>{isPro ? "Path progress" : "Free preview progress"}</span></div>{!isPro && (selectedTrack.totalLessons ?? selectedTrack.lessons.length) > selectedTrack.lessons.length && <button className="btn btn-primary academy-side-upgrade" onClick={onUpgrade}>Unlock all {selectedTrack.totalLessons} lessons <Icon name="lock" size={14}/></button>}</aside>
           </div>
         </section>
       )}
 
       {view === "lesson" && (
         <section className="academy-lesson-page">
-          <div className="academy-lesson-header"><span className="academy-kicker">{selectedTrack.title.toUpperCase()} / LESSON {selectedTrack.lessons.findIndex((lesson) => lesson.id === selectedLesson.id) + 1}</span><span className="badge">{selectedLesson.minutes} MIN READ</span></div>
+          <div className="academy-lesson-header"><span className="academy-kicker">{selectedTrack.title}, lesson {selectedTrack.lessons.findIndex((lesson) => lesson.id === selectedLesson.id) + 1}</span><span className="badge">{selectedLesson.minutes} MIN READ</span></div>
           <h1>{selectedLesson.title}</h1><p className="lede">{selectedLesson.goal}</p><button className={`academy-save-lesson${lessonSaved ? " is-saved" : ""}`} aria-pressed={lessonSaved} onClick={() => setLessonSaved(toggleBookmark({ id: `lesson:${selectedLesson.id}`, kind: "lesson", title: selectedLesson.title, trackId: selectedTrack.id }))}><Icon name="bookmark" size={15}/>{lessonSaved ? "Saved to Bookmarks" : "Save lesson"}</button>
-          {selectedLesson.tools && selectedLesson.tools.length > 0 && <section className="academy-lesson-tools"><span className="academy-kicker">TOOLS YOU WILL NEED</span><div>{selectedLesson.tools.map((tool) => <span key={tool}>{tool}</span>)}</div></section>}
-          {selectedLesson.setupSteps && selectedLesson.setupSteps.length > 0 && <section className="academy-step-guide"><span className="academy-kicker">FOLLOW THESE STEPS IN ORDER</span><ol>{selectedLesson.setupSteps.map((step, index) => <li key={step}><b>{String(index + 1).padStart(2, "0")}</b><span>{step}</span></li>)}</ol></section>}
+          {selectedLesson.tools && selectedLesson.tools.length > 0 && <section className="academy-lesson-tools"><span className="academy-kicker">Tools you will need</span><div>{selectedLesson.tools.map((tool) => <span key={tool}>{tool}</span>)}</div></section>}
+          {selectedLesson.setupSteps && selectedLesson.setupSteps.length > 0 && <section className="academy-step-guide"><span className="academy-kicker">Follow these steps in order</span><ol>{selectedLesson.setupSteps.map((step, index) => <li key={step}><b>{String(index + 1).padStart(2, "0")}</b><span>{step}</span></li>)}</ol></section>}
           <div className="academy-lesson-content">
             {selectedLesson.sections.map((section, index) => <article className="academy-content-section" key={section.heading}><span className="academy-content-number">0{index + 1}</span><div><h2>{section.heading}</h2><p>{section.body}</p>{section.bullets && <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}</div></article>)}
           </div>
-          <div className="academy-exercise"><span className="academy-kicker">PUT IT INTO PRACTICE</span><h2>Your exercise</h2><p>{selectedLesson.exercise}</p>{selectedLesson.deliverable && <div className="academy-deliverable"><b>What you should finish:</b> {selectedLesson.deliverable}</div>}</div>
-          <section className="academy-practice-submit"><div><span className="academy-kicker">YOUR WORKSPACE</span><h2>Show what you learned</h2><p>Write what you created, the steps you followed, and what you checked. This saves on this device only. It is not sent to Gemini or another AI service.</p></div><textarea value={practiceEntry.text} onChange={(event) => updatePractice(event.target.value)} rows={6} maxLength={12000} placeholder="I started by…
+          <div className="academy-exercise"><span className="academy-kicker">Put it into practice</span><h2>Your exercise</h2><p>{selectedLesson.exercise}</p>{selectedLesson.deliverable && <div className="academy-deliverable"><b>What you should finish:</b> {selectedLesson.deliverable}</div>}</div>
+          <section className="academy-practice-submit"><div><span className="academy-kicker">Your workspace</span><h2>Show what you learned</h2><p>Write what you created, the steps you followed, and what you checked. This saves on this device only. It is not sent to Gemini or another AI service.</p></div><textarea value={practiceEntry.text} onChange={(event) => updatePractice(event.target.value)} rows={6} maxLength={12000} placeholder="I started by…
 I used…
 I checked…
 One thing I would improve is…" aria-label="Write your practice work"/><div className="academy-practice-actions"><span>{practiceEntry.text.trim().length} / 60 minimum characters {practiceIsSaved ? "· Saved" : "· Not saved yet"}</span><button className="btn btn-primary" onClick={savePractice}>Save my practice <Icon name="check" size={15}/></button></div>{practiceMessage && <p className={`academy-practice-message ${practiceIsSaved ? "saved" : ""}`} role="status">{practiceMessage}</p>}{selectedLesson.qualityChecks && selectedLesson.qualityChecks.length > 0 && <div className="academy-quality-checks"><b>Check your work before moving on</b><ul>{selectedLesson.qualityChecks.map((check) => <li key={check}>{check}</li>)}</ul></div>}</section>
-          {selectedLesson.template && <div className="academy-template-panel"><div><span className="academy-kicker">TAKEAWAY TEMPLATE</span><h2>{selectedLesson.template.title}</h2><p className="muted">Copy this starting point and adapt it to your client's tools and process.</p></div><pre>{selectedLesson.template.content}</pre><CopyButton text={selectedLesson.template.content} label="Copy this template" /></div>}
-          <div className="academy-quiz"><span className="academy-kicker">KNOWLEDGE CHECK</span><h2>{selectedLesson.quiz.question}</h2><div className="academy-quiz-options">{selectedLesson.quiz.options.map((option, index) => <button key={option} className={selectedAnswer === index ? "selected" : ""} aria-pressed={selectedAnswer === index} onClick={() => { setSelectedAnswer(index); setQuizChecked(false); }}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div>
+          {selectedLesson.template && <div className="academy-template-panel"><div><span className="academy-kicker">Takeaway template</span><h2>{selectedLesson.template.title}</h2><p className="muted">Copy this starting point and adapt it to your client's tools and process.</p></div><pre>{selectedLesson.template.content}</pre><CopyButton text={selectedLesson.template.content} label="Copy this template" /></div>}
+          <div className="academy-quiz"><span className="academy-kicker">Knowledge check</span><h2>{selectedLesson.quiz.question}</h2><div className="academy-quiz-options">{selectedLesson.quiz.options.map((option, index) => <button key={option} className={selectedAnswer === index ? "selected" : ""} aria-pressed={selectedAnswer === index} onClick={() => { setSelectedAnswer(index); setQuizChecked(false); }}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div>
             {quizChecked && <div className={`academy-quiz-feedback ${selectedAnswer === selectedLesson.quiz.answer ? "correct" : "incorrect"}`}><strong>{selectedAnswer === selectedLesson.quiz.answer ? "Correct — well done." : "Not quite. Give it another try."}</strong><p>{selectedLesson.quiz.explanation}</p></div>}
             <p className="academy-completion-hint">To complete this lesson: save at least 60 characters in your practice workspace and choose the correct quiz answer.</p>
             <div className="academy-quiz-actions"><button className="btn btn-ghost" disabled={selectedAnswer === null} onClick={() => setQuizChecked(true)}>Check answer</button><button className="btn btn-primary" disabled={!quizChecked || selectedAnswer !== selectedLesson.quiz.answer || !practiceIsSaved} onClick={completeLesson}>{progress[selectedLesson.id] ? "Completed ✓" : "Complete lesson"}<Icon name="arrow" size={16} /></button></div>

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { copyText } from "../lib/brief";
 
-type IconName = "upload" | "file" | "link" | "check" | "alert" | "info" | "copy" | "chev" | "shield" | "spark" | "x" | "plus" | "lock" | "mic" | "download" | "play" | "volume" | "refresh" | "book" | "stop" | "arrow" | "user" | "trash" | "keyboard" | "palette" | "briefcase" | "camera" | "back" | "calendar" | "bookmark" | "chart" | "compass" | "star" | "grid" | "shopping-bag" | "film" | "mail" | "search";
+type IconName = "upload" | "file" | "link" | "check" | "alert" | "info" | "copy" | "chev" | "shield" | "spark" | "x" | "plus" | "lock" | "mic" | "download" | "play" | "volume" | "refresh" | "book" | "stop" | "arrow" | "user" | "trash" | "keyboard" | "palette" | "briefcase" | "camera" | "back" | "calendar" | "bookmark" | "chart" | "compass" | "star" | "grid" | "shopping-bag" | "film" | "mail" | "search" | "pause" | "globe" | "users";
 
 const PATHS: Record<IconName, ReactNode> = {
   upload: <><path d="M12 15V4" /><path d="m7 9 5-5 5 5" /><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></>,
@@ -24,6 +24,9 @@ const PATHS: Record<IconName, ReactNode> = {
   refresh: <><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8" /><path d="M4 4v4h4" /><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16" /><path d="M20 20v-4h-4" /></>,
   book: <><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" /><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" /></>,
   stop: <rect x="6.5" y="6.5" width="11" height="11" rx="2" />,
+  pause: <><rect x="7" y="5.5" width="3.5" height="13" rx="1" /><rect x="13.5" y="5.5" width="3.5" height="13" rx="1" /></>,
+  globe: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5z" /></>,
+  users: <><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" /><circle cx="16.5" cy="9.5" r="2.6" /><path d="M15.5 14.2c2.6-.2 4.6 1.4 5 4.3" /></>,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   user: <><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></>,
   trash: <><path d="M5 7h14M10 11v6M14 11v6" /><path d="M6.5 7l1 12.5h9l1-12.5M9.5 7V4.5h5V7" /></>,

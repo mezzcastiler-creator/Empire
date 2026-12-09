@@ -11,6 +11,7 @@ export const KEYS = {
   sprint: "interviewmate.tools.sprint.v1",
   mock: "interviewmate.tools.mock.v1",
   onboarding: "interviewmate.tools.onboarding.v1",
+  roadmap: "interviewmate.tools.roadmap.v1",
   academyProgress: "interviewmate.academy.progress.v1",
 } as const;
 

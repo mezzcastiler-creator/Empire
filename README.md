@@ -1,8 +1,19 @@
-# InterviewMate AI v3.8 — VA Career Studio
+# InterviewMate AI v3.9 — VA Career Studio
 
 **Learn a skill. Build proof. Prepare for your first client.**
 
 InterviewMate AI is an original VA training and interview-preparation platform. It is designed for people starting with no VA knowledge and guides them from understanding the role, choosing a niche, setting up tools, practising real workflows, building an honest portfolio, applying for work, and preparing for client interviews.
+
+## What's new in v3.9
+
+Full list with the reason for each change: `docs/WHAT-CHANGED-AND-WHY-v3.9.md`.
+
+- **Interview simulator:** the interviewer asks each question out loud, captions appear word by word, and every answer gets a plain review (speed, filler words, what to improve).
+- **Tagalog help for live interviews:** what the question really means in Tagalog, plus three short lines in simple English built from your own profile, a teleprompter, and rescue phrases. Works offline.
+- **Who is speaking?** Share the Zoom, Meet or Teams tab on a laptop and the coach tells the interviewer's voice from yours by audio channel (not voice recognition; nothing is recorded).
+- **First Client Roadmap:** tool #16, ten plain steps with scripts from zero to your first client talk.
+- **Readable everywhere:** no more tiny spaced-out capital labels, higher contrast, larger small text, a "what is a VA?" section for complete beginners, and a side scroll indicator on phones.
+- **Owner setup check:** open `/?setup-check` on your Netlify site to confirm Supabase sign-up and the PayMongo webhook are wired correctly. It never shows a key. Taglish steps: `docs/NETLIFY-TEST-GUIDE.md`.
 
 ## What's new in v3.8
 
@@ -10,7 +21,7 @@ InterviewMate AI is an original VA training and interview-preparation platform. 
 - **Accounts:** forgot/reset password, email-link handling, resend confirmation, profile name, payment history and account deletion. No sign-up form is shown until Supabase is connected; an owner setup panel shows instead.
 - **Payments:** a payment history table, failed-payment records, refund status, a "confirming your payment" screen that waits for PayMongo's signed webhook, and a plans comparison page. Pro is prepaid and renewed manually.
 - **Pro content on the server:** the full Practice Lab, Interview Gym, mock client projects and guide parts 4–15 are no longer in the public bundle. A test scans the built site for locked text.
-- **15 career tools**, all working on the device: Niche Finder, Skills Assessment, Learning Planner (30-day roadmap), Free Tools Directory, VA Dictionary, Mock Client Projects, Onboarding Simulator, Client Communication Studio, Portfolio Builder, Application Tracker, Job Safety Center, First Client Sprint, Bookmarks & Notes, Progress Dashboard and Download Center.
+- **16 career tools**, all working on the device: First Client Roadmap (10 plain steps with scripts), Niche Finder, Skills Assessment, Learning Planner (30-day roadmap), Free Tools Directory, VA Dictionary, Mock Client Projects, Onboarding Simulator, Client Communication Studio, Portfolio Builder, Application Tracker, Job Safety Center, First Client Sprint, Bookmarks & Notes, Progress Dashboard and Download Center.
 - **Graphic Design VA guide** in the new 15-part format.
 
 Owner setup: [docs/OWNER-SETUP.md](docs/OWNER-SETUP.md). Change log: [docs/CHANGELOG-v3.8.0.md](docs/CHANGELOG-v3.8.0.md). Test results and what was not tested: [docs/QA-REPORT.md](docs/QA-REPORT.md).
@@ -44,7 +55,7 @@ Owner setup: [docs/OWNER-SETUP.md](docs/OWNER-SETUP.md). Change log: [docs/CHANG
 | Template Vault | 3 starter templates | All 31 templates |
 | Practice Lab | 2 sample scenarios | All 6 scenarios and feedback |
 | Interview Gym | 3 sample questions | All 22 questions, including first-client call practice |
-| Career tools (15) | All 15, saved on your device | All 15 |
+| Career tools (16) | All 16, saved on your device | All 16 |
 | Mock client projects | 2 fictional briefs | All 8 fictional briefs |
 | 15-part niche guide (Graphic Design VA) | Parts 1–3 and the outline | All 15 parts, with a fictional client example and an original video script |
 | Client Launchpad | Preview of outputs | Editable offer, outreach, portfolio, and 30-day builders |

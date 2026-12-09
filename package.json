@@ -1,7 +1,7 @@
 {
   "name": "interviewmate-ai",
   "private": true,
-  "version": "3.8.0",
+  "version": "3.9.0",
   "type": "module",
   "description": "A practical VA career studio and evidence-based AI interview companion.",
   "scripts": {

@@ -2,7 +2,10 @@
 //
 // Privacy and platform facts this module respects:
 //  - It only starts from a user tap (start()), and the browser asks for microphone permission.
-//  - It hears only what the device microphone picks up. A website can't read Zoom's (or any other app's) internal audio.
+//  - By default it hears only what the device microphone picks up. A website can't read another app's
+//    audio unless the person shares it: on a laptop they can share the call's tab or system audio,
+//    and that track is then passed to recognition.start(track) where the browser supports it
+//    (browsers without that support ignore the track and keep using the microphone).
 //  - It stops when the page is hidden, and does not resume until the user taps again.
 //  - In Chrome, Web Speech recognition is processed by Google's speech service (audio leaves the device).
 
@@ -19,6 +22,8 @@ export interface SpeechCallbacks {
   onState: (state: MicState, message?: string) => void;
   /** Fires on any recognised speech, used for pause detection. */
   onActivity?: () => void;
+  /** Fires when a shared call-audio track could not be used and the microphone took over. */
+  onTrackFallback?: () => void;
 }
 
 // Minimal typings for the Web Speech API (not in TypeScript's DOM lib everywhere).
@@ -47,7 +52,7 @@ export interface RecognitionLike {
   onerror: ((e: RecErrorEvent) => void) | null;
   onend: (() => void) | null;
   onstart: (() => void) | null;
-  start(): void;
+  start(track?: MediaStreamTrack): void;
   stop(): void;
   abort(): void;
 }
@@ -94,6 +99,7 @@ export class SpeechListener {
   private lastFinal = "";
   private restarts: number[] = [];
   private gotSpeechSinceStart = false;
+  private track: MediaStreamTrack | null = null;
   private onVisibility = () => {
     if (document.visibilityState === "hidden" && this.wanted) {
       this.halt("paused", "Paused because you left this page. Tap Resume listening when you're back.");
@@ -111,6 +117,17 @@ export class SpeechListener {
     if (this.wanted) {
       this.rec?.abort(); // onend restarts it with the new language
     }
+  }
+
+  /** Recognise speech from a shared call-audio track instead of the microphone (null = microphone). */
+  setTrack(track: MediaStreamTrack | null) {
+    if (track === this.track) return;
+    this.track = track;
+    if (this.wanted) this.rec?.abort(); // onend restarts it with the new source
+  }
+
+  get usingTrack() {
+    return Boolean(this.track && this.track.readyState === "live");
   }
 
   /** Must be called from a user gesture. */
@@ -155,6 +172,7 @@ export class SpeechListener {
     if (!this.ctor || !this.wanted) return;
     const rec = new this.ctor();
     this.rec = rec;
+    const track = this.track && this.track.readyState === "live" ? this.track : null;
     rec.lang = this.lang;
     rec.continuous = true;
     rec.interimResults = true;
@@ -182,6 +200,12 @@ export class SpeechListener {
     };
     rec.onerror = (e) => {
       if (e.error === "no-speech" || e.error === "aborted") return; // onend will restart
+      if (track) {
+        // Recognition on the shared call audio failed: go back to the microphone and keep listening.
+        this.track = null;
+        this.cb.onTrackFallback?.();
+        return; // onend restarts with the microphone
+      }
       const known = ERROR_MESSAGES[e.error];
       this.halt(known?.state ?? "error", known?.message ?? `Speech recognition stopped (${e.error}).`);
     };
@@ -200,8 +224,19 @@ export class SpeechListener {
     };
 
     try {
-      rec.start();
+      if (track) rec.start(track);
+      else rec.start();
     } catch {
+      if (track) {
+        // The browser refused the shared track: fall back to the microphone.
+        this.track = null;
+        try {
+          rec.start();
+          return;
+        } catch {
+          /* fall through */
+        }
+      }
       this.halt("error", "Speech recognition couldn't start. Please try again.");
     }
   }

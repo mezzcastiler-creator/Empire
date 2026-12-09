@@ -1,4 +1,4 @@
-// Content for the 15 career tools. Everything here is general guidance written for beginners.
+// Content for the career tools. Everything here is general guidance written for beginners.
 // Businesses and people in examples are fictional. No invented statistics, rates or results.
 
 export interface NicheQuestion {

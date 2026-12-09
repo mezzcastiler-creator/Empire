@@ -1,10 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ExtractResult, Language } from "../../shared/types";
 import type { IllustrativeRaw } from "../live/demo";
 import { useSuggestions } from "../live/useSuggestions";
+import { SpeechListener, detectSupport, speechProvider, type MicState } from "../live/speech";
+import { speak, stopSpeaking, ttsSupported } from "../live/tts";
+import { reviewAnswer, type AnswerReview } from "../live/answerReview";
+import { useTaglish } from "../lib/lang";
 import { SuggestionCard } from "./SuggestionCard";
-import { Orb, type OrbState } from "./Orb";
+import { QuestionHelper, RescueTray } from "./InterviewHelp";
+import { InterviewerArt, YouArt } from "./landing/Illustrations";
 import { Icon, Notice } from "./ui";
+import "./interview.css";
+
+// The interview simulator: a call you take part in. A simulated interviewer asks each question out
+// loud with live captions; you answer out loud (speech-to-text) or by typing; you get Tagalog help,
+// simple English lines and friendly feedback after each answer. Questions are scripted and the
+// interviewer is a browser voice: it is practice, and it says so.
 
 export interface ScriptedQuestion {
   question: string;
@@ -23,203 +34,335 @@ interface Props {
   onExit: () => void;
 }
 
-const ttsSupported = () => typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+type Phase = "ready" | "asking" | "answer" | "review" | "finished";
 
-function speak(text: string) {
-  if (!ttsSupported()) return;
-  const synth = window.speechSynthesis;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  const voices = synth.getVoices();
-  const v = voices.find((x) => /en[-_](US|GB|AU|PH)/i.test(x.lang) && /female|samantha|google/i.test(x.name)) ?? voices.find((x) => /^en/i.test(x.lang));
-  if (v) u.voice = v;
-  u.rate = 0.98;
-  u.pitch = 1;
-  synth.speak(u);
+interface Result {
+  question: string;
+  answer: string;
+  review: AnswerReview;
 }
 
+const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
 export function DemoInterview({ profile, questions, sample, personName, language, onSetup, onLive, onExit }: Props) {
-  const [index, setIndex] = useState(-1);
+  const [taglish] = useTaglish();
+  const [phase, setPhase] = useState<Phase>("ready");
+  const [index, setIndex] = useState(0);
   const [shown, setShown] = useState("");
-  const [typing, setTyping] = useState(false);
   const [voice, setVoice] = useState(ttsSupported());
+  const [slow, setSlow] = useState(false);
+  const [talking, setTalking] = useState(false);
+  const [answer, setAnswer] = useState("");
+  const [interim, setInterim] = useState("");
+  const [mic, setMic] = useState<MicState>("idle");
+  const [micMsg, setMicMsg] = useState<string | undefined>();
+  const [typing, setTyping] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [askConsent, setAskConsent] = useState(false);
+  const [started, setStarted] = useState<number | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const [results, setResults] = useState<Result[]>([]);
+  const [review, setReview] = useState<AnswerReview | null>(null);
+  const support = useMemo(detectSupport, []);
   const { items, ask, regenerate, clear } = useSuggestions(profile, language, sample);
-  const timer = useRef<number | undefined>(undefined);
+  const reveal = useRef<number | undefined>(undefined);
+  // Each question gets a token; timers from an earlier question check it and do nothing once stale.
+  const askToken = useRef(0);
+  const timers = useRef<number[]>([]);
+  const listener = useRef<SpeechListener | null>(null);
+  const answerRef = useRef("");
+  answerRef.current = answer;
+  const q = questions[index];
+  const recording = mic === "listening" || mic === "requesting";
 
-  useEffect(
-    () => () => {
-      window.clearInterval(timer.current);
-      if (ttsSupported()) window.speechSynthesis.cancel();
-    },
-    [],
-  );
+  useEffect(() => {
+    const l = new SpeechListener({
+      onInterim: (t) => setInterim(t),
+      onFinal: (t) => setAnswer((a) => `${a}${a ? " " : ""}${t}`.trim()),
+      onState: (state, message) => { setMic(state); setMicMsg(message); },
+    }, "en-PH");
+    listener.current = l;
+    return () => { l.stop(); window.clearInterval(reveal.current); timers.current.forEach((t) => window.clearTimeout(t)); askToken.current++; stopSpeaking(); };
+  }, []);
 
-  function askQuestion(i: number) {
-    const q = questions[i];
-    if (!q) return;
-    setIndex(i);
-    setShown("");
-    setTyping(true);
-    if (voice) speak(q.question);
-    window.clearInterval(timer.current);
-    let n = 0;
-    // Reveal the words roughly at speaking pace, like a live caption.
-    const words = q.question.split(" ");
-    timer.current = window.setInterval(() => {
-      n++;
-      setShown(words.slice(0, n).join(" "));
-      if (n >= words.length) {
-        window.clearInterval(timer.current);
-        setTyping(false);
-        ask(q.question, { illustrative: q.illustrative });
-      }
-    }, 230);
+  useEffect(() => {
+    if (phase !== "answer" || !started) return;
+    const t = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(t);
+  }, [phase, started]);
+
+  const elapsed = started ? Math.max(0, Math.round((now - started) / 1000)) : 0;
+
+  function clearTimers() {
+    window.clearInterval(reveal.current);
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
   }
 
-  const done = index >= questions.length - 1 && !typing && items[0]?.status !== "loading";
-  const current = questions[index];
+  function later(fn: () => void, ms: number) {
+    timers.current.push(window.setTimeout(fn, ms));
+  }
 
-  const orbState: OrbState = typing ? "listening" : items[0]?.status === "loading" ? "processing" : items[0]?.status === "done" ? "answering" : "idle";
-  const orbLabel = typing ? "Hearing the simulated question…" : items[0]?.status === "loading" ? "Thinking…" : items[0]?.status === "done" ? "Answer ready" : "Ready";
+  function revealByTimer(text: string, onDone: () => void) {
+    const words = text.split(" ");
+    const token = askToken.current;
+    let n = 0;
+    window.clearInterval(reveal.current);
+    reveal.current = window.setInterval(() => {
+      if (token !== askToken.current) { window.clearInterval(reveal.current); return; }
+      n++;
+      setShown(words.slice(0, n).join(" "));
+      if (n >= words.length) { window.clearInterval(reveal.current); onDone(); }
+    }, slow ? 320 : 240);
+  }
+
+  function beginAnswer(qi: number) {
+    setTalking(false);
+    setPhase("answer");
+    setStarted(Date.now());
+    setNow(Date.now());
+    const item = questions[qi];
+    if (item) ask(item.question, { illustrative: item.illustrative });
+  }
+
+  function askQuestion(qi: number) {
+    const item = questions[qi];
+    if (!item) return;
+    listener.current?.stop();
+    stopSpeaking();
+    clearTimers();
+    const token = ++askToken.current;
+    setIndex(qi);
+    setPhase("asking");
+    setShown("");
+    setAnswer("");
+    setInterim("");
+    setReview(null);
+    setTyping(false);
+    setStarted(null);
+    const text = item.question;
+    if (voice && ttsSupported()) {
+      let gotWord = false;
+      let finished = false;
+      const finish = () => {
+        if (finished || token !== askToken.current) return;
+        finished = true;
+        clearTimers();
+        setShown(text);
+        beginAnswer(qi);
+      };
+      setTalking(true);
+      const ok = speak(text, {
+        rate: slow ? 0.8 : 0.95,
+        onWord: (charIndex) => {
+          if (token !== askToken.current) return;
+          gotWord = true;
+          const end = text.indexOf(" ", charIndex + 1);
+          setShown(text.slice(0, end === -1 ? text.length : end));
+        },
+        onEnd: finish,
+      });
+      // Some voices never report word timings: fall back to a timed caption.
+      later(() => { if (!gotWord && !finished && token === askToken.current) revealByTimer(text, () => undefined); }, 700);
+      if (!ok) { finished = true; revealByTimer(text, () => beginAnswer(qi)); return; }
+      // Safety net if the voice never reports the end.
+      later(finish, Math.max(6000, text.split(" ").length * 650));
+    } else {
+      setTalking(true);
+      revealByTimer(text, () => beginAnswer(qi));
+    }
+  }
+
+  function repeat() {
+    if (!q) return;
+    if (voice && ttsSupported()) {
+      setTalking(true);
+      speak(q.question, { rate: slow ? 0.8 : 0.95, onEnd: () => setTalking(false) });
+    }
+  }
+
+  function startRecording() {
+    if (!consent) { setAskConsent(true); return; }
+    stopSpeaking();
+    setTyping(false);
+    listener.current?.start();
+  }
+
+  function finishAnswer() {
+    listener.current?.stop();
+    const text = `${answerRef.current} ${interim}`.trim();
+    setInterim("");
+    const r = reviewAnswer(text, elapsed, profile);
+    setReview(r);
+    setResults((list) => [...list.filter((x) => x.question !== q.question), { question: q.question, answer: text, review: r }]);
+    setPhase("review");
+  }
+
+  function restart() {
+    listener.current?.stop();
+    askToken.current++;
+    clearTimers();
+    stopSpeaking();
+    clear();
+    setResults([]);
+    setReview(null);
+    setAnswer("");
+    setShown("");
+    setIndex(0);
+    setPhase("ready");
+  }
+
+  const last = index >= questions.length - 1;
+  const latest = items[0];
+  const provider = speechProvider();
+  const youState = recording ? "Speaking" : phase === "answer" ? "Your turn" : "Listening";
 
   return (
-    <main>
-      <header className="step-head demo-head">
-        <Orb state={orbState} size="md" />
-        <span className="sim-label" aria-live="polite">
-          {orbLabel}
-        </span>
-        <p className="eyebrow" style={{ marginTop: 14 }}>{sample ? "Live Interview Demo" : "Practice interview"}</p>
-        <h2>{sample ? <>See the copilot <em>in action.</em></> : <>Practise with a <em>simulated interviewer.</em></>}</h2>
-        <p>
-          A simulated interviewer asks questions out loud. InterviewMate reads each one and suggests a short answer based on{" "}
-          {sample ? "a sample candidate's resume" : "your reviewed profile"}.
-        </p>
+    <main className="sim">
+      <header className="sim-head">
+        <h2>{sample ? "Interview simulator" : "Practice interview"}: practise a real-feeling call.</h2>
+        <p>The interviewer speaks out loud. You answer out loud or by typing, with Tagalog help and simple English lines on screen. After each answer you get friendly feedback.</p>
+        {taglish && <p className="sim-tl" lang="tl">Parang totoong interview: magsasalita ang interviewer, at sasagot ka. May tulong sa Tagalog at simpleng English.</p>}
       </header>
 
-      <Notice>
-        <p>
-          <b>This is a simulation.</b> The questions are scripted and read aloud by your browser's text-to-speech. No microphone is used here.
+      <section className={`sim-call phase-${phase}`} aria-label="Simulated video call">
+        <div className="sim-bar">
+          <span className="sim-rec" aria-hidden="true" />
+          <span className="sim-bar-title">Practice call</span>
+          <span className="sim-count">Question {Math.min(index + 1, questions.length)} of {questions.length}</span>
+          {phase === "answer" && <span className="sim-timer" aria-label={`Answer time ${fmt(elapsed)}`}>{fmt(elapsed)}</span>}
+          <span className="sim-sample">{sample ? "Fictional" : "Practice"}</span>
+        </div>
+        <div className="sim-tiles">
+          <figure className={`sim-tile${talking ? " is-speaking" : ""}`}>
+            <InterviewerArt className="sim-art" />
+            <figcaption><span>Jordan, interviewer</span>{talking && <em>speaking</em>}</figcaption>
+          </figure>
+          <figure className={`sim-tile sim-you${recording ? " is-speaking" : ""}${phase === "answer" && !recording ? " is-turn" : ""}`}>
+            <YouArt className="sim-art" />
+            <figcaption><span>You</span><em className={phase === "answer" || recording ? "" : "is-quiet"}>{youState}</em></figcaption>
+          </figure>
+        </div>
+        <p className="sim-caption" aria-live="polite">
+          {phase === "ready" ? <span className="sim-muted">Press Start. The interviewer will ask {questions.length} questions out loud.</span> : <><b>Jordan:</b> {shown}{phase === "asking" && <span className="lc-caret" aria-hidden="true" />}</>}
         </p>
-      </Notice>
+        <div className="sim-controls">
+          {phase === "ready" && <button className="btn btn-primary" onClick={() => askQuestion(0)}><Icon name="play" size={16} /> Start the interview</button>}
+          {(phase === "asking" || phase === "answer") && <button className="btn btn-ghost btn-sm" onClick={repeat} disabled={!voice}><Icon name="refresh" size={15} /> Repeat question</button>}
+          {ttsSupported() && <button className="btn btn-text btn-sm" aria-pressed={slow} onClick={() => setSlow(!slow)}>{slow ? "Slow voice: on" : "Slow voice: off"}</button>}
+          {ttsSupported() ? (
+            <button className="btn btn-text btn-sm" aria-pressed={!voice} onClick={() => { if (voice) stopSpeaking(); setVoice(!voice); }}>
+              <Icon name="volume" size={15} /> {voice ? "Voice on" : "Voice off"}
+            </button>
+          ) : <span className="badge">Voice unavailable in this browser</span>}
+        </div>
+      </section>
 
-      {sample && (
-        <details className="card-quiet" style={{ marginBottom: 18 }}>
-          <summary style={{ cursor: "pointer", listStyle: "none", display: "flex", alignItems: "center", gap: 10, fontWeight: 700 }}>
-            <Icon name="user" /> Sample candidate: {personName} <span className="badge sample">Fictional</span>
-          </summary>
-          <div style={{ marginTop: 12, fontSize: 15 }}>
-            <p className="muted" style={{ margin: "0 0 8px" }}>{profile.candidate.summary}</p>
-            <ul className="bullets">
-              {profile.candidate.experience.map((e, i) => (
-                <li key={i}>
-                  {e.role}, {e.organization} ({e.period})
-                </li>
-              ))}
-            </ul>
-            <p className="small muted" style={{ margin: "8px 0 0" }}>
-              Applying for: {profile.job.title}, {profile.job.company}
-            </p>
+      {(phase === "answer" || phase === "review") && q && (
+        <div className="sim-grid">
+          <div className="sim-main">
+            {phase === "answer" && (
+              <section className="sim-answer" aria-label="Your answer">
+                <div className="sim-answer-head">
+                  <b>Your answer</b>
+                  <small>{elapsed < 30 ? "Aim for 30 to 90 seconds" : elapsed <= 90 ? "Good length so far" : "Try to wrap up"}</small>
+                </div>
+                {askConsent && !consent && (
+                  <div className="sim-consent">
+                    <p>When you answer out loud, {provider.browser} turns your voice into text using {provider.provider}. InterviewMate doesn't save the audio or the text.</p>
+                    <div className="sim-row">
+                      <button className="btn btn-primary btn-sm" onClick={() => { setConsent(true); setAskConsent(false); stopSpeaking(); listener.current?.start(); }}>OK, answer out loud</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => { setAskConsent(false); setTyping(true); }}>Type instead</button>
+                    </div>
+                  </div>
+                )}
+                {typing || !support.speech ? (
+                  <textarea className="textarea sim-text" value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Type your answer here, the way you would say it." aria-label="Your answer" />
+                ) : (
+                  <div className={`sim-live${recording ? " is-on" : ""}`} aria-live="polite">
+                    {answer || interim ? <p>{answer} <span className="sim-interim">{interim}</span></p> : <p className="sim-muted">{recording ? "Listening… start speaking." : "Tap Answer out loud and speak, or type instead."}</p>}
+                  </div>
+                )}
+                {micMsg && !recording && mic !== "idle" && <Notice kind="info">{micMsg}</Notice>}
+                <div className="sim-row">
+                  {support.speech && !typing && (recording
+                    ? <button className="btn btn-danger btn-sm" onClick={finishAnswer}><Icon name="stop" size={15} /> Done answering</button>
+                    : <button className="btn btn-primary btn-sm" onClick={startRecording}><Icon name="mic" size={15} /> Answer out loud</button>)}
+                  {(typing || !support.speech) && <button className="btn btn-primary btn-sm" onClick={finishAnswer} disabled={answer.trim().length < 2}>Done answering</button>}
+                  {support.speech && !recording && <button className="btn btn-ghost btn-sm" onClick={() => setTyping(!typing)}>{typing ? "Answer out loud instead" : "Type instead"}</button>}
+                  {!recording && <button className="btn btn-text btn-sm" onClick={finishAnswer}>Skip</button>}
+                </div>
+              </section>
+            )}
+
+            {phase === "review" && review && (
+              <section className="sim-review" aria-label="Feedback on your answer">
+                <div className="sim-answer-head"><b>How it went</b><small>{review.seconds} seconds, {review.words} words{review.wpm ? `, about ${review.wpm} words a minute` : ""}</small></div>
+                <ul className="sim-tips">
+                  {review.tips.map((tip) => (
+                    <li key={tip.text} className={`is-${tip.kind}`}>
+                      <Icon name={tip.kind === "good" ? "check" : "info"} size={15} />
+                      <span>{tip.text}{taglish && <small lang="tl">{tip.tl}</small>}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="sim-row">
+                  {!last
+                    ? <button className="btn btn-primary btn-sm" onClick={() => askQuestion(index + 1)}>Next question <Icon name="arrow" size={15} /></button>
+                    : <button className="btn btn-primary btn-sm" onClick={() => setPhase("finished")}>See my summary <Icon name="arrow" size={15} /></button>}
+                  <button className="btn btn-ghost btn-sm" onClick={() => askQuestion(index)}><Icon name="refresh" size={15} /> Try this one again</button>
+                </div>
+              </section>
+            )}
+
+            <QuestionHelper key={q.question} question={q.question} profile={profile} personName={sample ? personName : undefined} />
           </div>
-        </details>
+
+          <div className="sim-side">
+            <RescueTray />
+            {latest && (
+              <details className="sim-full">
+                <summary>Full answer from {sample ? "the sample profile" : "your profile"} <Icon name="chev" size={16} /></summary>
+                <SuggestionCard key={latest.id} item={latest} latest hero={false} onRegenerate={(style) => regenerate(latest.id, style)} />
+              </details>
+            )}
+          </div>
+        </div>
       )}
 
-      <section className="stage" aria-label="Simulated interview">
-        <div className="stage-top">
-          <div className={`avatar ${typing ? "speaking" : ""}`}>J</div>
-          <div style={{ flex: 1 }}>
-            <strong>Jordan · Interviewer</strong>
-            <span>Simulated · {profile.job.company.replace(/ \(fictional\)$/, "")}</span>
-          </div>
-          {ttsSupported() ? (
-            <button className="icon-btn" aria-pressed={voice} aria-label={voice ? "Mute interviewer voice" : "Unmute interviewer voice"} onClick={() => {
-              if (voice) window.speechSynthesis.cancel();
-              setVoice(!voice);
-            }}>
-              <Icon name="volume" />
-              {!voice && <span className="sr-only">Muted</span>}
-            </button>
-          ) : (
-            <span className="badge">Voice unavailable</span>
-          )}
-        </div>
-        <div className="stage-q" aria-live="polite">
-          <p className="label">Interviewer transcript</p>
-          {index < 0 ? (
-            <p className="muted" style={{ fontFamily: "var(--sans)", fontSize: 16, fontWeight: 500 }}>
-              Tap Start to hear the first question.
-            </p>
-          ) : (
-            <p>
-              {shown}
-              {typing && <span className="caret" />}
-            </p>
-          )}
-        </div>
-        <div className="qdots" aria-label={`Question ${Math.max(index + 1, 0)} of ${questions.length}`}>
-          {questions.map((_, i) => (
-            <i key={i} className={i === index ? "on" : i < index ? "done" : ""} />
-          ))}
-        </div>
-        <div className="stage-controls">
-          {index < 0 ? (
-            <button className="btn btn-primary btn-block" onClick={() => askQuestion(0)}>
-              <Icon name="play" size={16} /> Start the interview
-            </button>
-          ) : (
-            <>
-              <button className="btn btn-primary" style={{ flex: 1 }} disabled={typing || index >= questions.length - 1} onClick={() => askQuestion(index + 1)}>
-                Next question <Icon name="arrow" size={16} />
-              </button>
-              <button className="btn btn-ghost" disabled={typing} onClick={() => current && voice && speak(current.question)} aria-label="Repeat question">
-                <Icon name="refresh" size={16} /> Repeat
-              </button>
-            </>
-          )}
-        </div>
-      </section>
-
-      <section style={{ marginTop: 20 }} aria-label="Suggested answers">
-        {items.map((it, i) => (
-          <SuggestionCard key={it.id} item={it} latest={i === 0} hero={i === 0} onRegenerate={(st) => regenerate(it.id, st)} />
-        ))}
-      </section>
-
-      {done && (
-        <section className="card fade-in" style={{ marginTop: 22 }}>
-          <h3>{sample ? "That's the copilot." : "Practice complete."}</h3>
-          <p className="muted" style={{ marginTop: 4 }}>
-            {sample
-              ? "In a real interview, Live mode listens through your microphone, detects each question, and suggests an answer from your own resume."
-              : "Run it again any time, or switch to Live mode for your real interview."}
-          </p>
+      {phase === "finished" && (
+        <section className="card sim-summary fade-in" aria-label="Practice summary">
+          <h3>{sample ? "That's the simulator." : "Practice complete."} Well done.</h3>
+          <p className="muted">You answered {results.filter((r) => r.review.words > 0).length} of {questions.length} questions. Practise the ones marked below once more, out loud.</p>
+          <ol className="sim-summary-list">
+            {results.map((r) => {
+              const fixes = r.review.tips.filter((t) => t.kind === "fix").length;
+              return <li key={r.question}><b>{r.question}</b><small>{r.review.words ? `${r.review.seconds} seconds, ${r.review.words} words. ${fixes ? `${fixes} thing${fixes > 1 ? "s" : ""} to improve.` : "Looks good."}` : "Skipped"}</small></li>;
+            })}
+          </ol>
           <div className="cta-stack" style={{ marginTop: 16 }}>
-            {onSetup && (
-              <button className="btn btn-primary" onClick={onSetup}>
-                Set up my interview
-              </button>
-            )}
-            <button className="btn btn-ghost" onClick={onLive}>
-              <Icon name="mic" size={16} /> Try Live mode{sample ? " with this sample" : ""}
-            </button>
-            <button
-              className="btn btn-text"
-              onClick={() => {
-                clear();
-                setIndex(-1);
-                setShown("");
-              }}
-            >
-              Restart
-            </button>
+            <button className="btn btn-primary" onClick={onLive}><Icon name="mic" size={16} /> Try the live copilot{sample ? " with this sample" : ""}</button>
+            {onSetup && <button className="btn btn-ghost" onClick={onSetup}>Set up my own interview</button>}
+            <button className="btn btn-text" onClick={restart}>Practise again</button>
           </div>
         </section>
       )}
 
-      <div style={{ marginTop: 24 }}>
-        <button className="btn btn-text" onClick={onExit}>
-          ← Back
-        </button>
+      {phase === "ready" && (
+        <section className="sim-intro">
+          <div><Icon name="volume" size={18} /><span><b>Hear the question</b><small>Read out loud by your browser's voice, with captions.</small></span></div>
+          <div><Icon name="mic" size={18} /><span><b>Answer your way</b><small>Out loud (speech-to-text) or by typing.</small></span></div>
+          <div><Icon name="spark" size={18} /><span><b>Get help and feedback</b><small>Tagalog meaning, simple lines, then tips.</small></span></div>
+        </section>
+      )}
+
+      <Notice>
+        <p><b>This is practice.</b> The questions are scripted and the interviewer is your browser's voice. {sample ? "The sample candidate is fictional." : "Answers are built from the profile you reviewed."} For a real call, use the live copilot.</p>
+      </Notice>
+
+      <div className="sim-foot">
+        <button className="btn btn-text" onClick={() => { listener.current?.stop(); stopSpeaking(); onExit(); }}>← Back</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => { listener.current?.stop(); stopSpeaking(); onLive(); }}><Icon name="mic" size={15} /> Open the live copilot</button>
       </div>
     </main>
   );

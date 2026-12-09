@@ -12,6 +12,7 @@ import { KEYS, downloadText, readStored, uid, useStored, type Bookmark } from ".
 import type { AuthSession } from "../lib/auth";
 import { useProContent } from "../lib/proContent";
 import { TOOL_CATALOG, type ToolId } from "../careers/catalog";
+import { FirstClientRoadmap } from "./FirstClientRoadmap";
 import { CopyButton, Icon } from "./ui";
 
 export type { ToolId };
@@ -20,13 +21,14 @@ const TOOLS = TOOL_CATALOG;
 
 const trackTitle = (id: string) => FREE_TRACKS.find((track) => track.id === id)?.title ?? id;
 
-export function CareerTools({ session, initialTool, onBack, onOpenTrack, onUpgrade, onMicTest }: {
+export function CareerTools({ session, initialTool, onBack, onOpenTrack, onUpgrade, onMicTest, onDemo }: {
   session: AuthSession | null;
   initialTool?: ToolId;
   onBack: () => void;
   onOpenTrack: (trackId: string) => void;
   onUpgrade: () => void;
   onMicTest: () => void;
+  onDemo: () => void;
 }) {
   const [tool, setTool] = useState<ToolId | null>(initialTool ?? null);
   const topRef = useRef<HTMLDivElement>(null);
@@ -38,8 +40,8 @@ export function CareerTools({ session, initialTool, onBack, onOpenTrack, onUpgra
     {!current ? <>
       <button className="btn btn-text tools-back" onClick={onBack}><Icon name="back" size={16} /> Back</button>
       <header className="tools-head">
-        <p className="eyebrow">CAREER TOOLS</p>
-        <h1>Fifteen tools that take you from <em>first lesson</em> to <em>first client.</em></h1>
+        <p className="eyebrow">Career tools</p>
+        <h1>{TOOL_CATALOG.length} free tools that take you from <em>first lesson</em> to <em>first client.</em></h1>
         <p className="lede">Everything here works now, for free, and saves only on this device. Nothing you type is sent to a server or an AI.</p>
       </header>
       {["Start", "Learn", "Practise", "Get hired", "Organise"].map((group) => <section key={group} className="tools-group" aria-labelledby={`tools-${group}`}>
@@ -52,7 +54,7 @@ export function CareerTools({ session, initialTool, onBack, onOpenTrack, onUpgra
       </section>)}
     </> : <>
       <button className="btn btn-text tools-back" onClick={() => setTool(null)}><Icon name="back" size={16} /> All tools</button>
-      <header className="tools-tool-head"><span className="tools-card-icon"><Icon name={current.icon} size={22} /></span><div><p className="eyebrow">{current.group.toUpperCase()}</p><h1>{current.name}</h1></div></header>
+      <header className="tools-tool-head"><span className="tools-card-icon"><Icon name={current.icon} size={22} /></span><div><p className="eyebrow">{current.group}</p><h1>{current.name}</h1></div></header>
       {tool === "niche" && <NicheFinder onOpenTrack={onOpenTrack} />}
       {tool === "skills" && <SkillsAssessment onOpenTrack={onOpenTrack} />}
       {tool === "directory" && <ToolDirectory />}
@@ -68,6 +70,7 @@ export function CareerTools({ session, initialTool, onBack, onOpenTrack, onUpgra
       {tool === "downloads" && <DownloadCenter isPro={pro.membership === "pro"} toolkit={pro.toolkit} onUpgrade={onUpgrade} />}
       {tool === "mock" && <MockProjects projects={pro.studio.mockProjects} isPro={pro.membership === "pro"} onUpgrade={onUpgrade} />}
       {tool === "sprint" && <FirstClientSprint onMicTest={onMicTest} onOpenTool={setTool} />}
+      {tool === "roadmap" && <FirstClientRoadmap onOpenTool={setTool} onMicTest={onMicTest} onAcademy={() => onOpenTrack("start-here-zero-to-va")} onDemo={onDemo} />}
     </>}
   </main>;
 }
@@ -241,7 +244,7 @@ function MessageStudio() {
       <div className="tools-seg" role="radiogroup" aria-label="Tone">{(["friendly", "formal"] as const).map((item) => <button key={item} role="radio" aria-checked={tone === item} className={tone === item ? "is-picked" : ""} onClick={() => setTone(item)}>{item === "friendly" ? "Friendly" : "Formal"}</button>)}</div>
       {template.fields.map((field) => <label key={field}>{field}<input value={values[field] ?? ""} onChange={(event) => setValues((current) => ({ ...current, [field]: event.target.value }))} /></label>)}
     </div>
-    <div className="tools-output"><span className="eyebrow">YOUR MESSAGE</span><pre>{message}</pre><CopyButton text={message} label="Copy message" /><p className="tools-muted">Read it once more before sending, and change anything that doesn't sound like you.</p></div>
+    <div className="tools-output"><span className="eyebrow">Your message</span><pre>{message}</pre><CopyButton text={message} label="Copy message" /><p className="tools-muted">Read it once more before sending, and change anything that doesn't sound like you.</p></div>
   </Panel>;
 }
 
@@ -299,7 +302,7 @@ function LearningPlanner({ onOpenTrack }: { onOpenTrack: (id: string) => void })
       <div className="tools-meter" aria-label={`${completed} of 30 days done`}><span style={{ width: `${(completed / 30) * 100}%` }} /></div>
       <b>{completed}/30</b>
     </div>
-    {nextDay && <div className="tools-today"><span className="eyebrow">{plan.start && todayIndex >= 1 && todayIndex <= 30 ? `TODAY IS DAY ${todayIndex}` : "NEXT UP"}</span><p><b>Day {nextDay.day}:</b> {nextDay.task}</p></div>}
+    {nextDay && <div className="tools-today"><span className="eyebrow">{plan.start && todayIndex >= 1 && todayIndex <= 30 ? `Today is day ${todayIndex}` : "Next up"}</span><p><b>Day {nextDay.day}:</b> {nextDay.task}</p></div>}
     <ol className="tools-days">{ROADMAP_30.map((day) => <li key={day.day} className={plan.done[day.day] ? "is-done" : day.day === todayIndex ? "is-today" : ""}>
       <label><input type="checkbox" checked={Boolean(plan.done[day.day])} onChange={(event) => setPlan((current) => ({ ...current, done: { ...current.done, [day.day]: event.target.checked } }))} /><span><b>Day {day.day}{plan.start ? ` · ${new Date(`${addDays(plan.start, day.day - 1)}T00:00:00`).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}` : ""}</b>{day.task}</span></label>
       {day.track && <button className="btn btn-text btn-sm" onClick={() => onOpenTrack(day.track!)}>Open lesson</button>}
@@ -360,7 +363,7 @@ function ProgressDashboard({ onOpenTool }: { onOpenTool: (id: ToolId) => void })
     : { text: "Keep your sprint going and follow up on applications.", tool: "sprint" as ToolId };
   return <Panel>
     <div className="tools-tiles">{tiles.map((tile) => <button key={tile.label} className="tools-tile" onClick={() => onOpenTool(tile.tool)}><b>{tile.value}</b><small>{tile.label}</small></button>)}</div>
-    <div className="tools-today"><span className="eyebrow">YOUR NEXT STEP</span><p>{nextStep.text}</p><button className="btn btn-primary btn-sm" onClick={() => onOpenTool(nextStep.tool)}>Go <Icon name="arrow" size={14} /></button></div>
+    <div className="tools-today"><span className="eyebrow">Your next step</span><p>{nextStep.text}</p><button className="btn btn-primary btn-sm" onClick={() => onOpenTool(nextStep.tool)}>Go <Icon name="arrow" size={14} /></button></div>
     <p className="tools-muted">These numbers come from this device only. Signed-in Pro members also sync lesson progress to the cloud.</p>
   </Panel>;
 }

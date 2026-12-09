@@ -61,13 +61,13 @@ export function ProFeatureGate({
     return () => { cancelled = true; };
   }, [session?.access_token, retry]);
 
-  if (status === "checking") return <main className="pro-gate-page"><section className="pro-gate-card"><span className="pro-gate-icon"><Icon name="shield" size={25}/></span><span className="academy-kicker">SECURE MEMBERSHIP CHECK</span><h1>Checking your Pro access…</h1><p>We're verifying your account before opening {feature.toLowerCase()}.</p></section></main>;
+  if (status === "checking") return <main className="pro-gate-page"><section className="pro-gate-card"><span className="pro-gate-icon"><Icon name="shield" size={25}/></span><span className="academy-kicker">Secure membership check</span><h1>Checking your Pro access…</h1><p>We're verifying your account before opening {feature.toLowerCase()}.</p></section></main>;
   if (status === "active") return <>{children}</>;
 
   return <main className="pro-gate-page">
     <section className="pro-gate-card">
       <span className="pro-gate-icon"><Icon name="lock" size={25}/></span>
-      <span className="academy-kicker">INTERVIEWMATE PRO FEATURE</span>
+      <span className="academy-kicker">InterviewMate Pro feature</span>
       <h1>Your first client interview deserves more than guesswork.</h1>
       <p className="pro-gate-lede">{feature} is included in Pro Career Studio. Free members can try the scripted demo, sample lessons, and microphone test before upgrading.</p>
       <div className="pro-gate-benefits">

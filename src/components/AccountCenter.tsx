@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { SetupCheck } from "./SetupCheck";
 import {
   DELETE_CONFIRMATION, authConfigured, deleteAccount, referralCode, registerAccount, requestPasswordReset,
   resendVerification, setNewPassword, signInAccount, signOutAccount, updateProfileName, type AuthSession,
@@ -324,7 +325,7 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
         <button className="account-close" type="button" aria-label="Close account window" onClick={onClose}><Icon name="x" size={18} /></button>
         <div className="account-modal-head">
           <span className="account-brand-mark" aria-hidden="true">IM</span>
-          <p className="v35-kicker"><span /> YOUR CAREER STUDIO ACCOUNT</p>
+          <p className="v35-kicker"><span /> Your career studio account</p>
           <h2 id="account-title">{heading}</h2>
           <p>{session ? "Your membership, profile and payments in one place." : "Save your learning journey and keep your membership in one place."}</p>
         </div>
@@ -359,10 +360,10 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
 
         {session && tab !== "reset" && (
           <div className="account-signed-in">
-            <div className="account-user-row"><span className="account-avatar" aria-hidden="true">{nameOf(session).slice(0, 1).toUpperCase() || session.user.email?.slice(0, 1).toUpperCase() || "U"}</span><span><b>{nameOf(session) || "Your account"}</b><small>{session.user.email}</small></span><span className="account-status-chip">SIGNED IN</span></div>
+            <div className="account-user-row"><span className="account-avatar" aria-hidden="true">{nameOf(session).slice(0, 1).toUpperCase() || session.user.email?.slice(0, 1).toUpperCase() || "U"}</span><span><b>{nameOf(session) || "Your account"}</b><small>{session.user.email}</small></span><span className="account-status-chip">Signed in</span></div>
             <div className="account-membership-status">
               <span className="membership-orbit" aria-hidden="true">✦</span>
-              <div><small>YOUR MEMBERSHIP</small><b>{billingLoading ? "Checking access…" : isPro ? (billing?.plan_id === "pro-annual" ? "Pro · 365 days" : "Pro · 30 days") : "Free Studio"}</b><span>{isPro && billing?.current_period_end ? `Access until ${new Date(billing.current_period_end).toLocaleDateString("en-PH", { dateStyle: "long" })}. Renew manually any time.` : billing?.current_period_end ? `Your Pro access ended on ${new Date(billing.current_period_end).toLocaleDateString("en-PH", { dateStyle: "long" })}.` : "Upgrade whenever you're ready."}</span></div>
+              <div><small>Your membership</small><b>{billingLoading ? "Checking access…" : isPro ? (billing?.plan_id === "pro-annual" ? "Pro for 365 days" : "Pro for 30 days") : "Free Studio"}</b><span>{isPro && billing?.current_period_end ? `Access until ${new Date(billing.current_period_end).toLocaleDateString("en-PH", { dateStyle: "long" })}. Renew manually any time.` : billing?.current_period_end ? `Your Pro access ended on ${new Date(billing.current_period_end).toLocaleDateString("en-PH", { dateStyle: "long" })}.` : "Upgrade whenever you're ready."}</span></div>
               <span className={`account-state-dot ${isPro ? "active" : ""}`} />
             </div>
             <div className="account-tabs account-tabs-signed" role="tablist">
@@ -382,13 +383,13 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
               <h3 id="history-title">Payment history</h3>
               {historyError ? <p className="account-muted">{historyError}</p> : history === null ? <p className="account-muted">Loading…</p> : history.length === 0 ? <p className="account-muted">No payments yet.</p> : (
                 <ul>{history.map((row) => <li key={row.reference_number}>
-                  <span><b>{row.plan_id === "pro-annual" ? "Pro · 365 days" : "Pro · 30 days"}</b><small>{new Date(row.created_at).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" })} · {row.reference_number}{row.payment_method ? ` · ${PAYMENT_METHOD_LABELS[row.payment_method]?.split(" (")[0] ?? row.payment_method}` : ""}</small>{row.failure_message && <small className="account-fail">{row.failure_message}</small>}</span>
+                  <span><b>{row.plan_id === "pro-annual" ? "Pro for 365 days" : "Pro for 30 days"}</b><small>{new Date(row.created_at).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" })} · {row.reference_number}{row.payment_method ? ` · ${PAYMENT_METHOD_LABELS[row.payment_method]?.split(" (")[0] ?? row.payment_method}` : ""}</small>{row.failure_message && <small className="account-fail">{row.failure_message}</small>}</span>
                   <span className={`account-pay-status is-${row.status}`}>{STATUS_LABEL[row.status] ?? row.status}</span>
                   <strong>{pesos(row.amount_php)}</strong>
                 </li>)}</ul>
               )}
             </section>
-            <div className="account-invite-card"><div><small>INVITE A FRIEND</small><b>Learn together.</b><span>Your invite code: <strong>{code}</strong></span></div><button onClick={inviteFriends}>{inviteCopied ? "Copied!" : "Share invite"}<Icon name="arrow" size={15} /></button></div>
+            <div className="account-invite-card"><div><small>Invite a friend</small><b>Learn together.</b><span>Your invite code: <strong>{code}</strong></span></div><button onClick={inviteFriends}>{inviteCopied ? "Copied!" : "Share invite"}<Icon name="arrow" size={15} /></button></div>
             <button className="account-logout" onClick={logout}>Sign out</button>
             <details className="account-danger">
               <summary>Delete my account</summary>
@@ -406,14 +407,14 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
             <div className="account-plans-heading"><small>MEMBERSHIP</small><h3>Free to start. Pro when you're ready.</h3><p>Pro switches on only after PayMongo confirms your payment.{onComparePlans && <> <button className="account-text-button inline" onClick={() => { onClose(); onComparePlans(); }}>Compare Free and Pro</button></>}</p></div>
             <div className="account-plan-grid">
               {PLAN_CARDS.map((plan) => <article className={`account-plan ${plan.featured ? "featured" : ""}`} key={plan.id}>
-                {plan.featured && <span className="account-plan-ribbon">MOST CHOSEN</span>}
+                {plan.featured && <span className="account-plan-ribbon">Most chosen</span>}
                 <h4>{plan.name}</h4><p>{plan.description}</p><div className="account-plan-price">{pesos(priceFor(plan.id))}<small>{plan.cadence}</small></div>
                 <ul>{plan.features.map((feature) => <li key={feature}><Icon name="check" size={14} />{feature}</li>)}</ul>
                 {plan.id === "free" ? <button className="account-plan-button free-plan" onClick={onClose}>{plan.action}</button> : <button className="account-plan-button" disabled={busy || checkoutLoading || !checkoutReady} onClick={() => subscribe(plan.id)}>{busy ? "Opening checkout…" : checkoutLoading ? "Checking setup…" : !checkoutReady ? "Checkout not connected yet" : isPro ? `Renew: add ${plan.id === "pro-annual" ? 365 : 30} days` : plan.action}<Icon name="arrow" size={14} /></button>}
               </article>)}
             </div>
             {!checkoutReady && !checkoutLoading && <OwnerSetup checks={setupChecks} checkout />}
-            <div className="account-payment-methods"><small>HOW YOU CAN PAY</small><div>{methods.map((method) => <span key={method}>{PAYMENT_METHOD_LABELS[method] ?? method}</span>)}</div><p>{RENEWAL_NOTE}</p></div>
+            <div className="account-payment-methods"><small>How you can pay</small><div>{methods.map((method) => <span key={method}>{PAYMENT_METHOD_LABELS[method] ?? method}</span>)}</div><p>{RENEWAL_NOTE}</p></div>
           </div>
         )}
       </section>
@@ -432,5 +433,6 @@ function OwnerSetup({ checks, checkout = false }: { checks: SetupChecks | null; 
       <li><span className={checks?.privateAI ? "ready" : "optional"}>{checks?.privateAI ? "✓" : "·"}</span><span><b>Optional: paid Gemini</b><small>{checks?.privateAI ? "Paid Gemini configured" : "Not needed. The local interview coach works without it."}</small></span></li>
     </ul>
     <p className="account-setup-footnote">Owner guide: docs/OWNER-SETUP.md. Never paste keys or passwords into this page or into a chat.</p>
+    <SetupCheck compact />
   </div>;
 }

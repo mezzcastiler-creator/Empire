@@ -49,7 +49,7 @@ export function Hub({ profile, onLive, onPractice, onPrep, onEdit, onMicTest, on
         <button className="action-card primary" onClick={onLive}>
           <span className="ic"><Icon name="mic" size={22} /></span>
           <span>
-            <strong>Start Live Interview Copilot <span className="hub-pro-label">PRO</span></strong>
+            <strong>Start Live Interview Copilot <span className="hub-pro-label">Pro</span></strong>
             <span className="sub">Automatically detect client questions and get profile-based answer guidance in real time</span>
           </span>
           <Icon name="arrow" />
@@ -65,7 +65,7 @@ export function Hub({ profile, onLive, onPractice, onPrep, onEdit, onMicTest, on
         <button className="action-card" onClick={onPractice}>
           <span className="ic"><Icon name="play" size={20} /></span>
           <span>
-            <strong>Practise with a simulated interviewer <span className="hub-pro-label">PRO</span></strong>
+            <strong>Practise with a simulated interviewer <span className="hub-pro-label">Pro</span></strong>
             <span className="sub">Run personalised mock interviews and review answers built from your profile</span>
           </span>
           <Icon name="arrow" />
@@ -73,7 +73,7 @@ export function Hub({ profile, onLive, onPractice, onPrep, onEdit, onMicTest, on
         <button className="action-card" onClick={onPrep}>
           <span className="ic"><Icon name="book" size={20} /></span>
           <span>
-            <strong>Interview Preparation <span className="hub-pro-label">PRO</span></strong>
+            <strong>Interview Preparation <span className="hub-pro-label">Pro</span></strong>
             <span className="sub">Get role-fit analysis, skill gaps, recruiter view, and a personalised STAR answer pack</span>
           </span>
           <Icon name="arrow" />

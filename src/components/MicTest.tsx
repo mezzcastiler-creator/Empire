@@ -143,7 +143,7 @@ function MicInputSignalTest() {
     <h3>Does your microphone actually receive sound?</h3>
     <p className="muted">Tap the test, then speak for six seconds. If this meter moves, your microphone works even if the browser's speech-to-text service is unavailable.</p>
     <div className="mic-signal-meter" role="meter" aria-label="Microphone sound level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={level}>
-      <i style={{ width: `${level}%` }}/>
+      <i style={{ transform: `scaleX(${level / 100})` }}/>
     </div>
     <div className="mic-signal-status">
       <b>{state === "requesting" ? "Requesting permission…" : state === "testing" ? "Listening to microphone input…" : state === "heard" ? "Sound detected" : state === "silent" ? "No sound detected" : state === "error" ? "Microphone unavailable" : "Ready to test"}</b>
@@ -519,7 +519,7 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
             ))}
           </div>
         </> : <div className="mic-pro-lock">
-          <span className="academy-kicker">{proStatus === "checking" ? "CHECKING MEMBERSHIP" : "PRO FEATURE"}</span>
+          <span className="academy-kicker">{proStatus === "checking" ? "Checking membership" : "Pro feature"}</span>
           <h4>{proStatus === "checking" ? "Verifying your access…" : "Your personal answer coach is part of Pro."}</h4>
           <p>Free members can test the microphone and browser speech recognition, and try the fictional demo. Pro unlocks answers built from your own reviewed profile and the live interview copilot.</p>
           <button className="btn btn-primary" onClick={onUpgrade}>Unlock Pro <Icon name="lock" size={14}/></button>

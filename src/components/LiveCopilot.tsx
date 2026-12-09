@@ -10,6 +10,9 @@ import { SuggestionCard } from "./SuggestionCard";
 import { Orb, type OrbState } from "./Orb";
 import { Waveform } from "./Waveform";
 import { VoiceConsent } from "./VoiceConsent";
+import { CallAudioLink } from "./CallAudioLink";
+import { QuestionHelper, RescueTray } from "./InterviewHelp";
+import { SpeakerSense, canShareCallAudio, type LinkError, type Speaker } from "../live/speakerSense";
 import { Icon, Notice } from "./ui";
 
 interface Props {
@@ -29,6 +32,8 @@ interface Line {
   id: string;
   text: string;
   kind: "speech" | "question";
+  /** Who was speaking, when the call audio is linked. */
+  who?: Speaker;
 }
 
 interface Pending extends DetectedQuestion {
@@ -71,6 +76,16 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
   const [online, setOnline] = useState(typeof navigator === "undefined" ? true : navigator.onLine);
   const [now, setNow] = useState(Date.now());
   const [justAnswered, setJustAnswered] = useState(false);
+  const shareSupported = useMemo(canShareCallAudio, []);
+  const sense = useRef<SpeakerSense | null>(null);
+  const [senseReady, setSenseReady] = useState<SpeakerSense | null>(null);
+  const [callLinked, setCallLinked] = useState(false);
+  const [linking, setLinking] = useState(false);
+  const [linkError, setLinkError] = useState<LinkError | undefined>();
+  const [usingTrack, setUsingTrack] = useState(false);
+  const callLinkedRef = useRef(false);
+  callLinkedRef.current = callLinked;
+  const utteranceStart = useRef<number | null>(null);
   const speakTimer = useRef<number | undefined>(undefined);
   const markSpeech = () => {
     setSpeaking(true);
@@ -125,14 +140,24 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
       {
         onInterim: (t) => {
           setInterim(t);
-          if (t) markSpeech();
+          if (t) {
+            markSpeech();
+            if (utteranceStart.current === null) utteranceStart.current = Date.now();
+          }
         },
         onFinal: (text) => {
           markSpeech();
-          setLines((ls) => [...ls, { id: crypto.randomUUID(), text, kind: "speech" as const }].slice(-200));
+          const end = Date.now();
+          const begin = utteranceStart.current ?? end - 2500;
+          utteranceStart.current = null;
+          const who: Speaker | undefined = callLinkedRef.current && sense.current ? sense.current.speakerBetween(begin - 400, end) : undefined;
+          setLines((ls) => [...ls, { id: crypto.randomUUID(), text, kind: "speech" as const, who }].slice(-200));
+          // With the call audio linked, your own answers never become questions to answer.
+          if (who === "you") return;
           const q = detector.current.push(text);
           if (q) onDetected(q);
         },
+        onTrackFallback: () => setUsingTrack(false),
         onActivity: () => {
           window.clearTimeout(pauseTimer.current);
           pauseTimer.current = window.setTimeout(() => {
@@ -164,6 +189,41 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const instance = new SpeakerSense();
+    instance.onEnded = () => {
+      setCallLinked(false);
+      setUsingTrack(false);
+      listener.current?.setTrack(null);
+    };
+    sense.current = instance;
+    setSenseReady(instance);
+    return () => instance.stop();
+  }, []);
+
+  async function linkCall() {
+    if (!sense.current) return;
+    setLinkError(undefined);
+    setLinking(true);
+    try {
+      await sense.current.linkCall();
+      setCallLinked(true);
+      const track = sense.current.callTrack;
+      listener.current?.setTrack(track);
+      setUsingTrack(Boolean(track));
+    } catch (err) {
+      setLinkError(((err as Error).message as LinkError) || "failed");
+    } finally {
+      setLinking(false);
+    }
+  }
+  function unlinkCall() {
+    sense.current?.unlinkCall();
+    listener.current?.setTrack(null);
+    setCallLinked(false);
+    setUsingTrack(false);
+  }
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" });
@@ -326,10 +386,12 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
         <Notice kind="info">{sample ? "Fictional demo mode is ready. It uses InterviewMate's sample profile and scripted examples; no real resume or candidate data is needed." : "Local Pro answer-coach mode is active. It uses the profile you reviewed in the browser and does not call Gemini. These are structured answer drafts, not generative-AI responses. Paid Gemini can optionally add generative enhancement."}</Notice>
       )}
       <section className="mic-quick-guide" aria-label="Before you start listening">
-        <b>Automatic listening — no speaker button needed</b>
-        <p>Tap Start listening once. InterviewMate checks the transcript for question-like phrases and usually ignores ordinary first-person answer statements. It does not identify a person's voice, so review uncertain detections before using an answer.</p>
-        <p>For Zoom or Meet on the same Android phone, the browser cannot capture the other app's internal audio. Join the call on another device with speaker audio, or type the question below.</p>
+        <b>Automatic listening, no buttons during the call</b>
+        <p>Tap Start listening once. InterviewMate finds the interviewer's questions by their wording and shows what each one means in Tagalog, with simple English you can say back. On a laptop, link the call audio below and it also shows <b>who is speaking</b>, so your own answers are never treated as questions.</p>
+        <p>For Zoom or Meet on the same phone, the browser can't hear the other app. Join the call on another device with the speaker on, or type the question below.</p>
       </section>
+
+      <CallAudioLink supported={shareSupported} sense={senseReady} error={linkError} busy={linking} usingTrack={usingTrack} onLink={linkCall} onUnlink={unlinkCall} />
       <section className="live-mode-card" aria-label="Automatic answer settings">
         <label className="switch">
           <span><b>Automatically answer clear interview questions</b><span className="micsub">{mode === "auto" ? "ON · Likely questions generate automatically. Unclear or incomplete speech waits for your review." : "OFF · Review each detected question and tap Answer this."}</span></span>
@@ -389,6 +451,8 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
           </section>
         ) : null}
 
+        {latest && <QuestionHelper key={latest.question} question={latest.question} profile={profile} personName={sample ? personName : undefined} />}
+
         <section aria-label="Suggested answers">
           {latest ? (
             <SuggestionCard key={latest.id} item={latest} latest hero onRegenerate={(style) => regenerate(latest.id, style)} />
@@ -419,10 +483,12 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
           )}
         </section>
 
+        <RescueTray defaultOpen={items.length > 0} />
+
         <section className="card auto-detect-note" aria-label="Automatic question detection">
-          <span className="field-label"><Icon name="spark" size={16}/> Automatic question detection</span>
-          <p>There is no need to mark whether you or the interviewer is speaking. InterviewMate looks for question wording and keeps ordinary answer statements out of the answer queue when it can.</p>
-          <small>Voice identity is not available from the browser's standard speech-recognition API. If a sentence is ambiguous, check the detected text before generating an answer.</small>
+          <span className="field-label"><Icon name="spark" size={16}/> How questions are found</span>
+          <p>InterviewMate looks for question wording ("how would you…", "tell me about…") and keeps ordinary answer statements out of the queue. {callLinked ? "With the call audio linked, it also ignores anything said while you were the one speaking." : "On a laptop, link the call audio to also tell the interviewer and you apart."}</p>
+          <small>Speaker detection compares the call's audio with your microphone. It does not recognise or store anyone's voice. If a sentence is unclear, check the detected text before you use an answer.</small>
         </section>
 
         <section className="manual" aria-label="Type a question">
@@ -459,8 +525,8 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
               <p className="empty">{support.speech ? "Tap Start listening. Recognised speech will appear here." : "Type a question above to get a suggested answer."}</p>
             )}
             {lines.map((l) => (
-              <div key={l.id} className={`tline ${l.kind === "question" ? "isq" : ""}`}>
-                <span>{l.text}</span>
+              <div key={l.id} className={`tline ${l.kind === "question" ? "isq" : ""}${l.who ? ` who-${l.who}` : ""}`}>
+                <span>{l.who && l.who !== "silent" && <b className="tline-who">{l.who === "interviewer" ? "Interviewer" : "You"}</b>}{l.text}</span>
                 <button className="btn btn-text" onClick={() => ask(l.text, { context: context(), illustrative: illustrativeFor(l.text) })}>
                   {l.kind === "question" ? "Answer" : "Use as question"}
                 </button>
@@ -510,9 +576,12 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
             How listening works <Icon name="chev" />
           </summary>
           <ul className="bullets" style={{ marginTop: 10 }}>
-            <li>It hears only what <b>this device's microphone</b> picks up. A website can't read Zoom's or any other app's internal audio.</li>
+            <li>By default it hears what <b>this device's microphone</b> picks up. A website can't read another app's sound unless you share it.</li>
             <li>
-              <b>It does not identify speaker voices.</b> It classifies the words it hears: question-like interviewer prompts are flagged, while ordinary first-person answer statements are usually ignored. If you ask a question yourself or the speech is incomplete, it may still need your review.
+              <b>Who's speaking:</b> on a laptop, share the call's tab audio (or system audio on Windows). The interviewer's voice arrives on that channel and yours on the microphone, so each line is labelled by channel. It does not recognise voices, and nothing is recorded.
+            </li>
+            <li>
+              Without the call audio linked, it classifies the words: question-like interviewer prompts are flagged, while ordinary first-person answers are usually ignored. If you ask a question yourself, it may still need your review.
             </li>
             <li>
               <b>Zoom on the same Android phone usually won't work:</b> the call holds the microphone, and listening pauses when you switch apps. Join the interview on a laptop or

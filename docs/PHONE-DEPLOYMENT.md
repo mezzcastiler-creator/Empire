@@ -36,7 +36,7 @@ The project ZIP contains source code, Netlify Functions, and configuration. It i
 
 Only upload the contents of a successful build output folder (`dist`) to a manual static deploy. A `dist` folder must first be created by running `npm ci` and `npm run build` in a build environment. The source ZIP does not contain that build output.
 
-A Drop deploy is a **limited front-end demo**: the home page, free lessons, the 15 career tools, the microphone test and the scripted demo work, but accounts, payments, Pro content and AI answers do not, because Drop does not run Netlify Functions. Label it as a demo wherever you share it.
+A Drop deploy is a **limited front-end demo**: the home page, free lessons, the 16 career tools, the microphone test and the scripted demo work, but accounts, payments, Pro content and AI answers do not, because Drop does not run Netlify Functions. Label it as a demo wherever you share it.
 
 ## Required environment variables
 

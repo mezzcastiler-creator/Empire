@@ -1,6 +1,6 @@
 # Owner setup: accounts and payments (v3.8)
 
-This page is for the site owner. Until these steps are done, the site still works: free lessons, the 15 career tools, the microphone test and the scripted demo all run without an account. The account dialog shows a setup notice instead of a sign-up form, and Pro checkout stays switched off.
+This page is for the site owner. Until these steps are done, the site still works: free lessons, the 16 career tools, the microphone test and the scripted demo all run without an account. The account dialog shows a setup notice instead of a sign-up form, and Pro checkout stays switched off.
 
 **Never paste keys or passwords into the website, a chat or a public repository.** Keys go only into Netlify's environment variables.
 
@@ -48,6 +48,8 @@ Detailed provider notes (business-type rules, eligibility, launch checklist): `d
 Anything that starts with `VITE_` ends up in the public JavaScript. Only the Supabase URL and anon key may start with `VITE_`.
 
 ## 4. Check it in a preview before going live
+
+First open `https://YOUR-SITE/?setup-check` and press **Run the check**. It confirms the variables, the Supabase tables, sign-up settings and the PayMongo webhook for that exact address, and shows only ready or not ready, never a key. Simple Taglish steps: `docs/NETLIFY-TEST-GUIDE.md`.
 
 Use a Netlify deploy preview with **test** keys:
 

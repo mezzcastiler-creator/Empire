@@ -21,11 +21,11 @@ export const PLAN_CARDS: PlanCard[] = [
     cadence: "forever",
     description: "Learn how the studio teaches and find the VA path that fits you.",
     features: [
-      "Zero-to-first-client journey and 30-day roadmap",
+      "First Client Roadmap (10 plain steps) and the 30-day learning plan",
       "First 3 Start Here lessons + 1 sample lesson in every niche",
-      "All 15 career tools on your own device",
+      "All 16 career tools on your own device",
       "2 Practice Lab scenarios, 3 Interview Gym questions, 2 mock client projects",
-      "Microphone test and the scripted interview demo",
+      "Microphone test and the interview simulator with Tagalog help",
     ],
     action: "Continue free",
   },
@@ -66,13 +66,14 @@ export interface ComparisonRow {
 }
 
 export const COMPARISON: ComparisonRow[] = [
-  { feature: "Zero to Your First VA Client journey (18 steps)", free: "yes", pro: "yes" },
+  { feature: "First Client Roadmap (10 plain steps, with scripts)", free: "yes", pro: "yes" },
+  { feature: "Interview simulator with Tagalog help and rescue phrases", free: "yes", pro: "yes" },
   { feature: "30-day beginner roadmap", free: "yes", pro: "yes" },
-  { feature: "Start Here beginner lessons", free: "sample", pro: "yes", note: "Free: first 3 lessons" },
+  { feature: "Start Here: Zero to Your First VA Client (18 lessons)", free: "sample", pro: "yes", note: "Free: first 3 lessons and the full outline" },
   { feature: "Niche learning paths (34 paths, 88 lessons)", free: "sample", pro: "yes", note: "Free: 1 sample lesson per niche" },
   { feature: "Full 15-part niche guides", free: "sample", pro: "yes", note: "Free: outline and first parts" },
   { feature: "Template vault (31 templates)", free: "sample", pro: "yes", note: "Free: 3 starter templates" },
-  { feature: "Career tools (all 15)", free: "yes", pro: "yes", note: "Saved on your device" },
+  { feature: "Career tools (all 16)", free: "yes", pro: "yes", note: "Saved on your device" },
   { feature: "Mock client projects", free: "sample", pro: "yes", note: "Free: 2 projects" },
   { feature: "Practice Lab scenarios", free: "sample", pro: "yes", note: "Free: 2 scenarios" },
   { feature: "Interview Gym question bank", free: "sample", pro: "yes", note: "Free: 3 questions" },

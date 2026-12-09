@@ -56,7 +56,7 @@ h1 em, h2 em, h3 em { color: var(--accent-ink); }
 /* ---------- Buttons ---------- */
 .btn-primary { color: #fff; background: var(--violet-grad); box-shadow: 0 10px 24px -14px rgba(80, 48, 181, 0.85); }
 .btn-primary:hover { background: linear-gradient(135deg, #8466f0 0%, #5a3ac4 100%); }
-.btn-primary:disabled { opacity: 0.5; }
+.btn-primary:disabled { color: var(--ink-3); background: var(--stone); box-shadow: none; cursor: not-allowed; }
 .btn-gold { color: var(--ink); background: linear-gradient(180deg, #ffffff, #efe9ff); box-shadow: inset 0 0 0 1px rgba(118, 84, 232, 0.28), 0 10px 26px -14px rgba(118, 84, 232, 0.6); }
 .btn-ghost { border-color: var(--line-strong); color: var(--ink); background: rgba(255, 255, 255, 0.8); }
 .btn-ghost:hover { border-color: var(--accent); color: var(--accent-ink); }
@@ -66,7 +66,7 @@ h1 em, h2 em, h3 em { color: var(--accent-ink); }
 .v35-btn-primary:hover { background: linear-gradient(135deg, #8466f0 0%, #5a3ac4 100%); }
 .v35-btn-ghost { color: var(--ink); background: #fff; border: 1px solid var(--line-strong); box-shadow: none; }
 .v35-btn-ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-ink); }
-.v35-btn-ghost:disabled { opacity: 0.5; }
+.v35-btn-ghost:disabled { color: var(--ink-3); background: var(--pearl-2); border-color: var(--line); cursor: not-allowed; }
 
 /* ==========================================================================
    Top bar: pearl glass with ink text
@@ -139,7 +139,7 @@ html:not(.lx-scrolled) .shell.is-landing .topbar-actions .top-link.account-link 
   box-shadow: inset -22px -28px 56px rgba(50, 30, 120, 0.45), inset 14px 18px 40px rgba(255, 255, 255, 0.6), 0 30px 80px -20px rgba(118, 84, 232, 0.5);
 }
 .academy-hero h1 { color: var(--ink); }
-.academy-hero h1 em { background: var(--iri-deep); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.academy-hero h1 em { color: var(--accent-ink); }
 .academy-hero .eyebrow, .academy-detail-hero .academy-kicker { color: var(--accent-ink); }
 .academy-hero .lede { color: var(--ink-2); }
 .academy-hero .btn-primary { color: #fff; background: var(--violet-grad); box-shadow: 0 12px 28px -14px rgba(80, 48, 181, 0.85); }
@@ -297,7 +297,7 @@ html[data-motion="reduced"] .account-spinner { animation: none; border-top-color
 .account-danger label { display: grid; gap: 6px; color: var(--ink-2); font-size: 13.5px; }
 .account-danger input { min-height: 46px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px; }
 .account-delete-button { justify-self: start; min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; color: #fff; background: #b2405e; font-weight: 700; cursor: pointer; }
-.account-delete-button:disabled { opacity: 0.45; cursor: not-allowed; }
+.account-delete-button:disabled { color: var(--ink-3); background: var(--stone); border-color: var(--line); cursor: not-allowed; }
 @media (max-width: 560px) {
   .account-form-inline { grid-template-columns: minmax(0, 1fr); }
   .account-history li { grid-template-columns: minmax(0, 1fr) auto; }
@@ -315,7 +315,7 @@ html[data-motion="reduced"] .account-spinner { animation: none; border-top-color
 /* ---------- Plans page ---------- */
 .plans-head { max-width: 760px; margin: 8px 0 28px; }
 .plans-head h1 { margin: 0; font-size: clamp(34px, 5vw, 56px); line-height: 1.04; }
-.plans-head h1 em { background: var(--iri-deep); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.06em; }
+.plans-head h1 em { color: var(--accent-ink); }
 .plans-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 .plans-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px; border-radius: 26px; background: linear-gradient(160deg, #ffffff, #f8f5ff); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
 .plans-card h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
@@ -347,7 +347,7 @@ html[data-motion="reduced"] .account-spinner { animation: none; border-top-color
 .plans-row > span:first-child { display: grid; gap: 2px; color: var(--ink); }
 .plans-row small { color: var(--ink-3); font-size: 12.5px; }
 .plans-row > span:not(:first-child) { justify-self: center; }
-.plans-row-head { color: var(--ink-3); background: var(--gold-tint-2); font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.plans-row-head { color: var(--ink-3); background: var(--gold-tint-2); font-size: 13.5px; font-weight: 700; }
 .plans-mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; font-weight: 700; }
 .plans-mark.is-yes { color: #fff; background: var(--violet-grad); }
 .plans-mark.is-sample { color: var(--accent-ink); background: var(--pearl-2); }
@@ -366,9 +366,9 @@ html[data-motion="reduced"] .account-spinner { animation: none; border-top-color
 /* ---------- Career tools ---------- */
 .tools-head { max-width: 780px; margin: 8px 0 26px; }
 .tools-head h1, .tools-tool-head h1 { margin: 0; font-size: clamp(32px, 4.8vw, 54px); line-height: 1.05; }
-.tools-head h1 em { background: var(--iri-deep); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.06em; }
+.tools-head h1 em { color: var(--accent-ink); }
 .tools-group { margin-top: 26px; }
-.tools-group h2 { margin: 0 0 12px; color: var(--ink-3); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.tools-group h2 { margin: 0 0 12px; color: var(--ink-3); font-size: 14px; font-weight: 700; }
 .tools-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tools-card {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) 18px; align-items: center; gap: 14px; min-height: 84px; padding: 16px; text-align: left;
@@ -448,7 +448,7 @@ html[data-motion="reduced"] .account-spinner { animation: none; border-top-color
 .tools-span { grid-column: 1 / -1; }
 .tools-check { display: flex !important; align-items: center; gap: 10px !important; font-weight: 500 !important; }
 .tools-warn { margin: 0; padding: 12px 14px; border-radius: 14px; color: #7a5a14; background: #fff8e6; box-shadow: inset 0 0 0 1px #f0dfb2; font-size: 14px; line-height: 1.55; }
-.tools-fictional { margin: 0; padding: 10px 14px; border-radius: 12px; color: var(--accent-ink); background: var(--pearl-2); font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; }
+.tools-fictional { margin: 0; padding: 10px 14px; border-radius: 12px; color: var(--accent-ink); background: var(--pearl-2); font-size: 13.5px; font-weight: 700; }
 .tools-search { display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 14px; background: #fff; color: var(--ink-3); }
 .tools-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(118, 84, 232, 0.12); }
 .tools-panel .tools-search input { border: 0 !important; padding-left: 0 !important; box-shadow: none !important; outline: 0; }
@@ -496,7 +496,7 @@ html[data-motion="reduced"] .account-spinner { animation: none; border-top-color
 .tools-planner-head { align-items: end; }
 .tools-planner-head label { flex: 0 0 auto; }
 .tools-meter { flex: 1 1 160px; height: 10px; overflow: hidden; border-radius: 999px; background: var(--pearl-2); }
-.tools-meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #3fb7bf); transition: width 0.4s; }
+.tools-meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #3fb7bf); }
 .tools-today { display: grid; gap: 6px; padding: 16px 18px; border-radius: 18px; color: #fbfaff; background: radial-gradient(80% 100% at 100% 0%, rgba(118, 84, 232, 0.6), transparent 60%), linear-gradient(160deg, #2e2c63, #1d1c40); }
 .tools-today .eyebrow { margin: 0; color: var(--champ); }
 .tools-today p { margin: 0; color: rgba(251, 250, 255, 0.9); line-height: 1.55; }
@@ -609,3 +609,131 @@ mark.hl { background: linear-gradient(180deg, transparent 58%, rgba(187, 165, 25
 .academy-completion-hint { color: var(--ink-3); }
 .account-setup-checklist p, .account-setup-checklist small { color: var(--ink-3); }
 .account-setup-checklist li small, .account-setup-checklist li span small { color: var(--ink-3); }
+
+/* ===== v3.9 readability sweep =====
+   Every rule below fixes text that was found too faint by a pixel check of every screen
+   (old cream/cyan colours meant for the former dark surfaces, and light greys). */
+.academy-outcome { color: var(--ink-2); border-color: var(--line-strong); background: rgba(255,255,255,.78); box-shadow: 0 8px 22px rgba(80,48,181,.06); }
+.academy-outcome b { color: var(--ink); }
+.academy-outcome svg { color: var(--accent); }
+.academy-detail-hero .academy-course-meta, .academy-course-meta { color: var(--ink-3); }
+.academy-hero .eyebrow, .academy-detail-hero .academy-kicker, .academy-start-copy .academy-kicker { color: var(--accent-ink); }
+.academy-start-points span { color: var(--ink-2); border-color: var(--line-strong); background: rgba(255,255,255,.7); }
+.academy-start-action > span { color: var(--ink-3); }
+.studio-chip.gold { color: #6b4e12; border-color: rgba(168,129,47,.35); background: #fbf3df; }
+.academy-step-guide li b, .classroom-step-list li b { background: var(--accent-ink); color: #fff; }
+.academy-tab-pro { font-size: 11px; padding: 2px 7px; background: var(--accent-ink); color: #fff; }
+.academy-quiz-options button > span { color: var(--accent-ink); background: var(--pearl-2, #f1ecff); border-color: var(--line-strong); }
+.academy-content-number, .academy-content-section li::marker, .roadmap-weeks article > span { color: var(--accent-ink); }
+.academy-lesson-row > svg, .academy-note svg, .academy-side-skills svg, .academy-starter-checks svg, .classroom-track > svg, .trust svg, .account-plan li svg { color: var(--accent); }
+/* Muted text on light surfaces: one readable grey (about 5.9:1 on white). */
+.academy-lesson-copy small, .academy-promo-counts span, .membership-price small, .studio-footnote, .academy-course-progress > div,
+.academy-completion-hint, .studio-actions, .account-setup-checklist li small, .auto-detect-note small, .studio-word-meter,
+.academy-practice-actions > span, .pro-gate-benefits small, .account-payment-methods > small, .account-payment-methods p,
+.classroom-lesson-picker > span, .mobile-main-menu button span, .academy-subhead span, .account-setup-checklist > p,
+.academy-empty, .academy-side-progress span, .v35-feature-card p, .academy-finder-options small, .account-modal-head > p:last-child,
+.academy-brand, .v35-milestone p, .academy-starter-tools small, .mic-signal-status span, .account-plan > p,
+.account-membership-status span:not(.membership-orbit), .account-plans-heading p, .account-tabs button, .classroom-no-results,
+.v35-answer-foot, .account-invite-card span, .account-user-row small, .classroom-track small, .account-plan-price small,
+.classroom-library-heading small, .footer-brand small, .milestone-foot, .account-legal, .academy-search, .classroom-search { color: var(--ink-3); }
+.account-membership-status small, .classroom-lesson-picker button b, .classroom-track-number, .feature-tag, .account-setup-checklist li > span.optional { color: var(--accent-ink); }
+.account-invite-card small { color: #8a3a6c; }
+.account-status-chip, .v35-answer-foot span:first-child { color: #1f6b5c; }
+.feature-2 .feature-tag, .v35-niche-card.cyan { color: #146b80; }
+.feature-3 .feature-tag, .v35-niche-card.coral { color: #a83a63; }
+.feature-4 .feature-tag, .v35-niche-card.gold { color: #7a5410; }
+.input::placeholder, .textarea::placeholder, .classroom-search input::placeholder, input::placeholder, textarea::placeholder { color: #6f6c85; opacity: 1; }
+.membership-card li::before { color: var(--accent); }
+
+/* ==========================================================================
+   v3.9 · Scroll rail: tells phone visitors the page continues
+   ========================================================================== */
+.scroll-rail {
+  --rail-h: min(52vh, 440px); --thumb: 30px;
+  position: fixed; z-index: 60; right: max(5px, env(safe-area-inset-right)); top: 50%; width: var(--thumb); height: var(--rail-h); translate: 0 -50%; pointer-events: none;
+}
+.scroll-rail-track { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; translate: -50% 0; border-radius: 3px; overflow: hidden; background: rgba(118, 84, 232, 0.16); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.scroll-rail-track i { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(180deg, #bba5ff, #7654e8 50%, #2b8f99); transform-origin: 50% 0; transform: scaleY(var(--rail-p, 0)); }
+.scroll-rail-btn {
+  position: absolute; left: 0; top: calc((var(--rail-h) - var(--thumb)) * var(--rail-p, 0));
+  pointer-events: auto; display: grid; place-items: center; width: var(--thumb); height: var(--thumb); padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  color: #5030b5; background: rgba(255, 255, 255, 0.96);
+  box-shadow: inset 0 0 0 1.5px rgba(118, 84, 232, 0.45), 0 8px 20px -8px rgba(36, 35, 75, 0.6);
+  transition: box-shadow 0.3s;
+}
+/* a larger invisible hit area, so the small thumb is easy to tap */
+.scroll-rail-btn::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
+.scroll-rail-btn:hover { box-shadow: inset 0 0 0 1.5px #7654e8, 0 10px 24px -8px rgba(36, 35, 75, 0.7); }
+.scroll-rail-btn:focus-visible { outline: 3px solid #7654e8; outline-offset: 3px; }
+.scroll-rail-btn svg { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.scroll-rail-btn.is-top svg { transform: rotate(180deg); }
+.scroll-rail-btn.is-hint { animation: railHint 2.2s ease-in-out 1s infinite; }
+@keyframes railHint { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 8px; } }
+@media (min-width: 1081px) { .scroll-rail { --thumb: 34px; right: 10px; } }
+/* Phones: smaller and tighter to the edge, so the thumb never sits on top of words. */
+@media (max-width: 720px) {
+  .scroll-rail { --thumb: 22px; right: max(2px, env(safe-area-inset-right)); }
+  .scroll-rail-track { width: 2px; }
+  .scroll-rail-btn svg { width: 12px; height: 12px; }
+  .scroll-rail-btn::before { inset: -11px; }
+}
+html[data-motion="reduced"] .scroll-rail-btn { animation: none; }
+@media print { .scroll-rail { display: none; } }
+
+/* ==========================================================================
+   v3.9 · First Client Roadmap tool
+   ========================================================================== */
+.roadmap-intro p { margin: 0; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+.roadmap-tl { margin: 10px 0 0 !important; padding: 10px 14px; border-radius: 12px; color: #4a2142 !important; background: rgba(233, 168, 215, 0.18); box-shadow: inset 0 0 0 1px rgba(180, 82, 159, 0.2); font-size: 15px !important; }
+.roadmap-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 16px; }
+.roadmap-meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.roadmap-lang { margin-top: 0; }
+.roadmap-list { list-style: none; display: grid; gap: 10px; margin: 22px 0 18px; padding: 0; }
+.roadmap-step { border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.3s; }
+.roadmap-step.is-open { box-shadow: inset 0 0 0 1.5px rgba(118, 84, 232, 0.45), 0 20px 40px -30px rgba(80, 48, 181, 0.5); }
+.roadmap-head { display: grid; grid-template-columns: 36px minmax(0, 1fr) 20px; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; border-radius: inherit; color: var(--ink); background: none; font: inherit; text-align: left; cursor: pointer; }
+.roadmap-n { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; background: var(--violet-grad, linear-gradient(135deg, #7654e8, #5030b5)); font-size: 15px; font-weight: 700; }
+.roadmap-step.is-done .roadmap-n { background: linear-gradient(135deg, #3fb7bf, #2b7f99); }
+.roadmap-title small { display: block; color: var(--ink-3); font-size: 12.5px; font-weight: 600; }
+.roadmap-title b { display: block; margin-top: 2px; font-size: 17px; line-height: 1.3; }
+.roadmap-chev { color: var(--ink-3); transition: transform 0.3s; }
+.roadmap-step.is-open .roadmap-chev { transform: rotate(180deg); }
+.roadmap-body { padding: 0 16px 18px 66px; }
+.roadmap-why { margin: 0; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+.roadmap-todo { list-style: none; display: grid; gap: 8px; margin: 14px 0 0; padding: 0; }
+.roadmap-todo label { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border-radius: 12px; color: var(--ink); background: var(--pearl-2, #f6f2ff); font-size: 15px; line-height: 1.45; cursor: pointer; }
+.roadmap-todo input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: #5030b5; }
+.roadmap-todo input:checked + span { color: var(--ink-3); text-decoration: line-through; text-decoration-color: rgba(80, 48, 181, 0.4); }
+.roadmap-script { margin-top: 14px; padding: 14px; border-radius: 14px; background: linear-gradient(160deg, #fbfaff, #f1ecff); box-shadow: inset 0 0 0 1px rgba(80, 48, 181, 0.16); }
+.roadmap-script-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.roadmap-script-head b { color: #4527a8; font-size: 14px; }
+.roadmap-script p { margin: 6px 0; color: var(--ink); font-size: 15.5px; line-height: 1.6; }
+.roadmap-script small { color: var(--ink-3); font-size: 13px; }
+.roadmap-tip { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+.roadmap-tip svg { flex: none; margin-top: 3px; color: var(--accent); }
+.roadmap-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+@media (max-width: 760px) {
+  .roadmap-head { padding: 12px; gap: 12px; }
+  .roadmap-body { padding: 0 12px 16px; }
+  .roadmap-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ==========================================================================
+   v3.9 design pass from the official Impeccable and Hallmark skills (app-wide)
+   ========================================================================== */
+/* Disabled account controls change fill, ink and cursor, not opacity alone. */
+.account-refresh:disabled, .account-submit:disabled, .account-plan-button:disabled {
+  opacity: 1; color: var(--ink-3); background: var(--stone); border-color: var(--line-strong); box-shadow: none; cursor: not-allowed;
+}
+/* Keyboard focus is an outline ring, shown instantly. */
+input:focus-visible, textarea:focus-visible, select:focus-visible, .input:focus-visible, .textarea:focus-visible, .select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+/* The live meter moves with transform (no layout work 14 times a second). */
+.mic-signal-meter i { width: 100%; }
+/* Browser surfaces in the palette: caret, native checkboxes and radios, scrollbars, links. */
+html { scrollbar-color: var(--line-strong) transparent; }
+input, textarea, [contenteditable] { caret-color: var(--accent); }
+input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--accent); }
+a { text-underline-offset: 0.2em; }
+.tabular, time, .sim-timer, .tools-tile b { font-variant-numeric: tabular-nums; }

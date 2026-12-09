@@ -1,14 +1,15 @@
-// The 15 career tools, described once. Kept apart from CareerTools.tsx so the home page can
+// The 16 career tools, described once. Kept apart from CareerTools.tsx so the home page can
 // list them without loading the tools themselves (that screen is lazy-loaded).
 import type { Icon } from "../components/ui";
 
 export type ToolId =
   | "niche" | "skills" | "directory" | "portfolio" | "tracker" | "safety" | "messages" | "onboarding"
-  | "dictionary" | "planner" | "notes" | "progress" | "downloads" | "mock" | "sprint";
+  | "dictionary" | "planner" | "notes" | "progress" | "downloads" | "mock" | "sprint" | "roadmap";
 
 type IconName = Parameters<typeof Icon>[0]["name"];
 
 export const TOOL_CATALOG: { id: ToolId; name: string; line: string; icon: IconName; group: string }[] = [
+  { id: "roadmap", name: "First Client Roadmap", line: "Ten plain steps from zero to your first client talk.", icon: "compass", group: "Start" },
   { id: "niche", name: "Niche Finder", line: "Six questions to find the VA work that fits you.", icon: "compass", group: "Start" },
   { id: "skills", name: "Skills Assessment", line: "Rate 12 skills and see what to learn next.", icon: "chart", group: "Start" },
   { id: "planner", name: "Learning Planner", line: "A 30-day roadmap, one hour a day.", icon: "calendar", group: "Start" },

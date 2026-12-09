@@ -19,7 +19,7 @@ export function PlansPage({ onBack, onChoose }: { onBack: () => void; onChoose: 
   return <main className="plans-page light-surface">
     <button className="btn btn-text plans-back" onClick={onBack}><Icon name="back" size={16} /> Back</button>
     <header className="plans-head">
-      <p className="eyebrow">MEMBERSHIP</p>
+      <p className="eyebrow">Membership</p>
       <h1>Start free. <em>Go Pro</em> when you're ready to land a client.</h1>
       <p className="lede">Free lets you learn the basics and use every career tool. Pro opens the full library, every practice set and the live interview copilot.</p>
     </header>

@@ -23,19 +23,22 @@ import { AccountCenter, type AccountNotice, type AccountTab } from "./components
 import { PlansPage } from "./components/PlansPage";
 import type { ToolId } from "./components/CareerTools";
 import { Notice } from "./components/ui";
+import { ScrollRail } from "./components/ScrollRail";
+import { SetupCheck } from "./components/SetupCheck";
 import { completeAuthRedirect, restoreSession, type AuthSession } from "./lib/auth";
 
 // The Academy carries the full lesson catalogue, so it loads only when opened.
 const CareerTools = lazy(() => import("./components/CareerTools").then((module) => ({ default: module.CareerTools })));
 const Academy = lazy(() => import("./components/Academy").then((m) => ({ default: m.Academy })));
 
-type View = "plans" | "tools" | "landing" | "demo" | "demo-live" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
+type View = "setup-check" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
 
 const idle = <T,>(): SectionState<T> => ({ status: "idle", progress: 0 });
 const errorMessage = (err: unknown) => (err instanceof AppError ? err.message : "Something unexpected went wrong. Please try again.");
 
 export default function App() {
-  const [view, setView] = useState<View>("landing");
+  // Owners open /?setup-check to test their Netlify settings before launch.
+  const [view, setView] = useState<View>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("setup-check") ? "setup-check" : "landing"));
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountTab, setAccountTab] = useState<AccountTab>("signin");
@@ -294,7 +297,7 @@ export default function App() {
         {mobileMenuOpen && (
           <nav id="mobile-main-menu" className="mobile-main-menu" aria-label="Mobile navigation">
             {view !== "academy" && <button onClick={() => openAcademy(view)}>VA Academy <span>Learn skills and build your portfolio</span></button>}
-            {view !== "tools" && <button onClick={() => openTools(view)}>Career tools <span>15 free tools: niche finder, tracker, scam checker…</span></button>}
+            {view !== "tools" && <button onClick={() => openTools(view)}>Career tools <span>16 free tools: first-client roadmap, niche finder, scam checker…</span></button>}
             {view === "landing" && <button onClick={() => setView("resume")}>Interview setup <span>Prepare using your own background</span></button>}
             {profile && view !== "hub" && <button onClick={() => setView("hub")}>My interview <span>Open your interview workspace</span></button>}
             <button onClick={() => openPlans(view)}>Membership & pricing <span>Compare Free Studio and Pro access</span></button>
@@ -314,6 +317,7 @@ export default function App() {
       {stepIndex >= 0 && <Stepper current={stepIndex} />}
 
       <div className={`page${view === "academy" || view === "landing" || view === "tools" || view === "plans" ? " page-wide" : ""}`} key={view}>
+      {(view === "landing" || view === "plans" || view === "tools") && <ScrollRail watch={view} />}
       {view === "plans" && <PlansPage onBack={() => setView(plansBack)} onChoose={(planId) => { if (planId === "free") { openAcademy("plans"); return; } setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }} />}
       {view === "tools" && (
         <Suspense fallback={<p className="faint" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening your career tools…</p>}>
@@ -324,6 +328,7 @@ export default function App() {
             onOpenTrack={(trackId) => openAcademy("tools", trackId)}
             onUpgrade={() => openPlans("tools")}
             onMicTest={() => openMicTest("tools")}
+            onDemo={() => setView("demo")}
           />
         </Suspense>
       )}
@@ -463,6 +468,13 @@ export default function App() {
             onExit={() => setView("hub")}
           />
         </ProFeatureGate>
+      )}
+
+      {view === "setup-check" && (
+        <div className="setup-check-page">
+          <button className="btn btn-ghost" onClick={() => setView("landing")}>Back to the site</button>
+          <SetupCheck />
+        </div>
       )}
 
       {view === "academy" && (
