@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AnalysisResult, ExtractResult, GenerateRequest, Language, Materials, QuestionSet } from "../shared/types";
 import { normalizeAnalysis, normalizeExtract, normalizeQuestions } from "../shared/validate";
 import { AppError, PREVIEW, generate, getStatus } from "./lib/api";
@@ -18,10 +18,12 @@ import { DemoInterview } from "./components/DemoInterview";
 import { LiveCopilot } from "./components/LiveCopilot";
 import { Results, type ResultStage, type SectionState } from "./components/Results";
 import { MicTest } from "./components/MicTest";
-import { Academy } from "./components/Academy";
 import { AccountCenter } from "./components/AccountCenter";
 import { Notice } from "./components/ui";
 import { restoreSession, type AuthSession } from "./lib/auth";
+
+// The Academy carries the full lesson catalogue, so it loads only when opened.
+const Academy = lazy(() => import("./components/Academy").then((m) => ({ default: m.Academy })));
 
 type View = "landing" | "demo" | "demo-live" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
 
@@ -232,9 +234,11 @@ export default function App() {
     <div className="shell">
       <header className="topbar">
         <button className="brand" onClick={home} aria-label="InterviewMate AI home">
-          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 13.5c3.2 0 4.1-3.6 6.2-6.2C9.9 5.2 11.6 4 14 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="13.6" cy="4" r="1.9" fill="#e9793a" /></svg>
+          </span>
           <span className="brand-name">
-            InterviewMate <span>AI</span>
+            InterviewMate<sup>AI</sup>
           </span>
         </button>
         <nav className="topbar-actions desktop-nav" aria-label="Main navigation">
@@ -398,7 +402,11 @@ export default function App() {
         />
       )}
 
-      {view === "academy" && <Academy onBack={() => setView(academyBack)} session={authSession} />}
+      {view === "academy" && (
+        <Suspense fallback={<p className="faint" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening the VA Academy…</p>}>
+          <Academy onBack={() => setView(academyBack)} session={authSession} />
+        </Suspense>
+      )}
 
       {view === "prep" && profile && (
         <Results

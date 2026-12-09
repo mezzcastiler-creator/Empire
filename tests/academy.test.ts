@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { TRACKS, TOOLKIT } from "../src/academy/catalog";
+import { ACADEMY_COUNTS } from "../src/academy/counts";
 
 describe("VA Academy content library", () => {
   it("contains the expected range of learning paths and practical lessons", () => {
     expect(TRACKS).toHaveLength(34);
     expect(TRACKS.reduce((sum, track) => sum + track.lessons.length, 0)).toBe(88);
     expect(TOOLKIT).toHaveLength(31);
+  });
+
+  it("keeps the home-page headline numbers in step with the catalogue", () => {
+    expect(ACADEMY_COUNTS.paths).toBe(TRACKS.length);
+    expect(ACADEMY_COUNTS.lessons).toBe(TRACKS.reduce((sum, track) => sum + track.lessons.length, 0));
+    expect(ACADEMY_COUNTS.templates).toBe(TOOLKIT.length);
   });
 
   it("uses unique identifiers across tracks, lessons, and templates", () => {

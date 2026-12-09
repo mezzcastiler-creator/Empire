@@ -68,6 +68,8 @@ const ADDRESSES_YOU = /\b(you|your|you've|you're|you'd|yourself|ka|mo|ikaw|iyong
 const CANDIDATE_START = /^(i|i'm|i've|i'd|i'll|im|my|we|we're|we've|our|in my|at my|for me|honestly i|so i|and i|ako|ang ginawa ko|sa akin|noong ako)\b/i;
 const SELF_QUESTION = /\b(what|how|why|where|when) (did|do|would|could|should|can|have) (i|we)\b|\bwhat (i|we) (did|do)\b/i;
 const FIRST_PERSON = /\b(i|i'm|i've|i'd|me|my|mine|we|our|us)\b/gi;
+// Short prompts that are complete on their own ("Tell me about yourself"), so they are not treated as cut-off fragments.
+const COMPLETE_SHORT_PROMPT = /\b(yourself|about you|your (background|experience|strengths?|weakness(es)?|goals?|career|availability)|ikaw|sarili mo)$/i;
 
 /**
  * Scores how likely a sentence is an interviewer question (0–1). Heuristic, not speaker identification:
@@ -94,7 +96,7 @@ export function scoreQuestion(sentence: string): QuestionScore {
     score -= 0.35;
     reasons.push("sounds cut off before the question finished");
   }
-  if (!qmark && words.length < 6) {
+  if (!qmark && words.length < 6 && !COMPLETE_SHORT_PROMPT.test(s)) {
     score -= 0.15;
     reasons.push("short spoken fragment without a question mark");
   }

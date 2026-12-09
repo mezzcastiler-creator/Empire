@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { findNames, findNumbers, nameKnown, normalizeSuggestion, profileSources, verifyAnswer } from "../shared/copilot";
 import { DEMO_PROFILE, DEMO_QUESTIONS } from "../src/live/demo";
+import { COMMUNITY_PROFILE } from "./fixtures/community-profile";
 
-const P = DEMO_PROFILE;
+// Engine tests use a fictional experienced profile; the beginner demo profile is checked separately below.
+const P = COMMUNITY_PROFILE;
 const v = (answer: string, claims: { text: string; source: string }[], question = "Tell me about your experience") =>
   verifyAnswer({ answer, claims, question, profile: P });
 
@@ -150,7 +152,7 @@ describe("normalizeSuggestion", () => {
 
   it("all illustrative demo answers verify without invented names, numbers or dates", () => {
     for (const q of DEMO_QUESTIONS) {
-      const s = normalizeSuggestion(q.illustrative, P, q.question);
+      const s = normalizeSuggestion(q.illustrative, DEMO_PROFILE, q.question);
       const invented = s.unsupported.filter((u) => u.kind !== "claim");
       expect(invented, q.question).toEqual([]);
       expect(s.verified.length, q.question).toBeGreaterThan(0);

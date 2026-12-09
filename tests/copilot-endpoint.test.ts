@@ -3,7 +3,8 @@ import { buildCopilotPrompt, canUseFreeTierCopilot, suggestAnswer, validateCopil
 import { consumeQuota, hashIp, quotaRules, type QuotaStore } from "../netlify/lib/quota";
 import { throttle } from "../netlify/lib/guard";
 import { DEMO_PROFILE, DEMO_QUESTIONS } from "../src/live/demo";
-import { isDemoProfile, isSafeDemoQuestion } from "../shared/demo-profile";
+import { DEMO_FREE_QUESTIONS, isDemoProfile, isSafeDemoQuestion } from "../shared/demo-profile";
+import { COMMUNITY_PROFILE } from "./fixtures/community-profile";
 import type { CopilotRequest } from "../shared/types";
 
 function valid(body: unknown): CopilotRequest {
@@ -11,7 +12,9 @@ function valid(body: unknown): CopilotRequest {
   if (!r.ok) throw new Error(r.error);
   return r.value;
 }
-const base = { question: "Can you tell me about your experience managing an online community?", language: "english", profile: DEMO_PROFILE };
+const base = { question: "Can you tell me about your experience managing an online community?", language: "english", profile: COMMUNITY_PROFILE };
+// The free tier is limited to the built-in beginner demo profile and its exact sample questions.
+const demoBase = { question: DEMO_FREE_QUESTIONS[0], language: "english", profile: DEMO_PROFILE };
 
 const goodJson = JSON.stringify({
   question: "Tell me about your community experience",
@@ -55,15 +58,16 @@ describe("free-tier demo profile gate", () => {
     expect(isDemoProfile(DEMO_PROFILE)).toBe(true);
     expect(DEMO_QUESTIONS.every((item) => isSafeDemoQuestion(item.question))).toBe(true);
     expect(isDemoProfile({ ...DEMO_PROFILE, candidate: { ...DEMO_PROFILE.candidate, summary: "A real candidate summary" } })).toBe(false);
-    expect(canUseFreeTierCopilot(valid({ ...base, demoMode: true }))).toBe(true);
-    expect(canUseFreeTierCopilot(valid(base))).toBe(false);
-    expect(canUseFreeTierCopilot(valid({ ...base, demoMode: true, context: "Earlier question mentioned a personal employer." }))).toBe(false);
-    expect(canUseFreeTierCopilot(valid({ ...base, demoMode: true, question: "Can you tell me about your real experience at Acme?" }))).toBe(false);
-    expect(canUseFreeTierCopilot(valid({ ...base, demoMode: true, profile: { ...DEMO_PROFILE, candidate: { ...DEMO_PROFILE.candidate, summary: "A real candidate summary" } } }))).toBe(false);
+    expect(canUseFreeTierCopilot(valid({ ...demoBase, demoMode: true }))).toBe(true);
+    expect(canUseFreeTierCopilot(valid(demoBase))).toBe(false);
+    expect(canUseFreeTierCopilot(valid({ ...base, demoMode: true }))).toBe(false);
+    expect(canUseFreeTierCopilot(valid({ ...demoBase, demoMode: true, context: "Earlier question mentioned a personal employer." }))).toBe(false);
+    expect(canUseFreeTierCopilot(valid({ ...demoBase, demoMode: true, question: "Can you tell me about your real experience at Acme?" }))).toBe(false);
+    expect(canUseFreeTierCopilot(valid({ ...demoBase, demoMode: true, profile: { ...DEMO_PROFILE, candidate: { ...DEMO_PROFILE.candidate, summary: "A real candidate summary" } } }))).toBe(false);
   });
 
   it("preserves the demo marker through request validation", () => {
-    const r = validateCopilotRequest({ ...base, demoMode: true });
+    const r = validateCopilotRequest({ ...demoBase, demoMode: true });
     expect(r.ok && r.value.demoMode).toBe(true);
   });
 });
