@@ -9,6 +9,7 @@ import { Pearl } from "./landing/Pearl";
 import { useLuxe } from "./landing/useLuxe";
 import { LiveCallShowcase } from "./landing/LiveCallShowcase";
 import { VaExplainer } from "./landing/VaExplainer";
+import { StartHere } from "./landing/StartHere";
 import { useTaglish } from "../lib/lang";
 import "./landing/landing.css";
 import "./landing/landing-bright.css";
@@ -140,6 +141,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
             <button className="lx-btn lx-btn-pearl" onClick={onAcademy} data-magnet>Start learning free <Arrow /></button>
             <button className="lx-btn lx-btn-glass" onClick={onDemo}><Icon name="play" size={15} /> Try the interview demo</button>
           </div>
+          <a className="lx-start-link lx-in" style={{ "--d": "840ms" } as CSSProperties} href="#start">New to all this? See the 5 first steps <span aria-hidden="true">↓</span></a>
         </div>
         <dl className="lx-stats lx-in" style={{ "--d": "900ms" } as CSSProperties}>
           {stats.map((s) => (
@@ -149,6 +151,8 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
         </dl>
         <div className="lx-cue" aria-hidden="true"><span className="lx-cue-line"><span /></span><small>Scroll</small></div>
       </section>
+
+      <StartHere onAcademy={onAcademy} onMicTest={onMicTest} onDemo={onDemo} onNiche={() => onTools("niche")} onRoadmap={() => onTools("roadmap")} />
 
       {/* ---------- Niche marquee ---------- */}
       <section className="lx-marquee" data-scene="through" aria-label="VA specialisations you can learn" data-section>

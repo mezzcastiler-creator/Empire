@@ -21,4 +21,4 @@ Read this first when you come back. It says what is done and what is next.
 
 ## Not tested yet
 - Real phone mic recording on iPhone Safari and Android Chrome (tested only in headless Chromium).
-- Push to GitHub is blocked (Claude GitHub App not installed on the repo).
+- Saved on GitHub: branch `claude/bold-planck-36uecy`.
