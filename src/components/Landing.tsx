@@ -4,6 +4,9 @@ import { getMotionPref, setMotionPref, useMotion, type MotionPref } from "../lib
 import { ACADEMY_COUNTS } from "../academy/counts";
 import { Icon } from "./ui";
 
+/** Public media folder, resolved against the build base so the page works under any path. */
+const MEDIA = `${import.meta.env.BASE_URL}media/`;
+
 // Home page. Structure follows an editorial monochrome layout: an inset hero with real footage,
 // a black statement band whose words fill in as you scroll, then calm paper sections.
 // Everything decorative is CSS; the only media is one self-hosted, muted, looping video.
@@ -85,14 +88,14 @@ function Footage({ className, eager = false }: { className?: string; eager?: boo
     return () => io.disconnect();
   }, [play]);
 
-  const poster = small ? "/media/hero-poster-960.jpg" : "/media/hero-poster.jpg";
+  const poster = small ? `${MEDIA}hero-poster-960.jpg` : `${MEDIA}hero-poster.jpg`;
   return (
     <div ref={wrap} className={`lp-footage${ready ? " is-ready" : ""}${className ? ` ${className}` : ""}`} aria-hidden="true">
       <img src={poster} alt="" width={small ? 960 : 1600} height={small ? 640 : 1066} decoding="async" fetchPriority={eager ? "high" : "auto"} loading={eager ? "eager" : "lazy"} />
       {play && (
         <video
           ref={video}
-          src={small ? "/media/hero-960.mp4" : "/media/hero-1600.mp4"}
+          src={small ? `${MEDIA}hero-960.mp4` : `${MEDIA}hero-1600.mp4`}
           muted
           loop
           playsInline
@@ -305,7 +308,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onAccount, onPlans }: {
             <p>Labelled practice projects, checklists, reports and case studies that show what you can actually do.</p>
           </article>
           <article className="lp-card lp-card-photo" data-rv>
-            <img src="/media/path-detail.jpg" alt="" width={900} height={882} loading="lazy" decoding="async" />
+            <img src={`${MEDIA}path-detail.jpg`} alt="" width={900} height={882} loading="lazy" decoding="async" />
             <span className="lp-card-tag">Practise</span>
             <h3>Prepare for the first client call</h3>
             <p>Common client questions, discovery calls, scope talks and live interview listening, with honest answer guidance.</p>
