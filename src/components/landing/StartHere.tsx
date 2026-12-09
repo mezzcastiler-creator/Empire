@@ -11,7 +11,10 @@ type StepId = "learn" | "mic" | "practise" | "niche" | "plan";
 const KEY = "im-start-steps";
 
 function loadDone(): StepId[] {
-  try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; }
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(KEY) || "[]");
+    return Array.isArray(saved) ? saved.filter((x): x is StepId => typeof x === "string") : [];
+  } catch { return []; }
 }
 
 export function StartHere({ onAcademy, onMicTest, onDemo, onNiche, onRoadmap }: {
