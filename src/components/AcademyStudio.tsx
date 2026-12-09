@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { TRACKS } from "../academy/catalog";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { AcademyTrack } from "../academy/catalog";
 import { CopyButton, Icon } from "./ui";
 
 export type AcademyStudioTab = "practice" | "interview" | "launch" | "videos" | "membership";
@@ -105,49 +105,56 @@ const CHECKLIST = [
   "I know my availability, time zone, service boundaries, and next learning goal."
 ];
 
-function PracticeLab() {
+function PracticeLab({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: () => void }) {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const item = SCENARIOS[index];
+  useEffect(() => { setIndex(0); setChoice(null); setChecked(false); setScore(0); setFinished(false); }, [isPro]);
+  const availableScenarios = isPro ? SCENARIOS : SCENARIOS.slice(0, 1);
+  const activeIndex = Math.min(index, availableScenarios.length - 1);
+  const item = availableScenarios[activeIndex];
   function check() {
     if (choice === null || checked) return;
     setChecked(true);
     if (choice === item.answer) setScore((value) => value + 1);
   }
   function next() {
-    if (index === SCENARIOS.length - 1) { setFinished(true); return; }
-    setIndex((value) => value + 1); setChoice(null); setChecked(false);
+    if (activeIndex === availableScenarios.length - 1) { setFinished(true); return; }
+    setIndex(activeIndex + 1); setChoice(null); setChecked(false);
   }
   function restart() { setIndex(0); setChoice(null); setChecked(false); setScore(0); setFinished(false); }
   return <section className="studio-page">
     <div className="studio-intro"><span className="academy-kicker">REAL-WORLD DECISION PRACTICE</span><h2>Practice the work before a client pays for it.</h2><p>Short simulations help you practise judgement, communication, accuracy, and professional boundaries. Each scenario uses fictional information.</p></div>
-    {finished ? <div className="studio-result"><div className="studio-result-orb">{score}/{SCENARIOS.length}</div><div><span className="academy-kicker">PRACTICE SESSION COMPLETE</span><h3>{score === SCENARIOS.length ? "Excellent judgement." : score >= 4 ? "Strong progress." : "Keep practising."}</h3><p>You answered {score} of {SCENARIOS.length} scenarios correctly. Review the explanations and repeat the scenarios until the reasoning feels natural.</p><button className="btn btn-primary" onClick={restart}>Practise again</button></div></div> : <div className="studio-scenario">
-      <div className="studio-scenario-top"><span className="studio-chip">SCENARIO {String(index + 1).padStart(2, "0")} / {SCENARIOS.length}</span><span className="studio-chip soft">{item.category}</span></div>
+    {finished ? <div className="studio-result"><div className="studio-result-orb">{score}/{availableScenarios.length}</div><div><span className="academy-kicker">PRACTICE SESSION COMPLETE</span><h3>{score === availableScenarios.length ? "Excellent judgement." : score >= 4 ? "Strong progress." : "Keep practising."}</h3><p>You answered {score} of {availableScenarios.length} available scenarios correctly. Review the explanations and repeat the scenarios until the reasoning feels natural.</p><button className="btn btn-primary" onClick={restart}>Practise again</button>{!isPro && <button className="btn btn-ghost" onClick={onUpgrade}>Unlock all 6 scenarios <Icon name="lock" size={14}/></button>}</div></div> : <div className="studio-scenario">
+      <div className="studio-scenario-top"><span className="studio-chip">SCENARIO {String(activeIndex + 1).padStart(2, "0")} / {availableScenarios.length}</span><span className="studio-chip soft">{item.category}</span></div>
       <h3>{item.title}</h3><p className="studio-brief">{item.brief}</p><h4>{item.question}</h4>
       <div className="studio-options">{item.options.map((option, i) => <button key={option} className={`${choice === i ? "selected" : ""} ${checked && i === item.answer ? "is-correct" : checked && choice === i ? "is-wrong" : ""}`} onClick={() => { if (!checked) setChoice(i); }} aria-pressed={choice === i}><b>{String.fromCharCode(65 + i)}</b><span>{option}</span></button>)}</div>
       {checked && <div className={`studio-feedback ${choice === item.answer ? "good" : "needs-work"}`}><strong>{choice === item.answer ? "Good decision." : "Review the safer workflow."}</strong><p>{item.feedback}</p></div>}
-      <div className="studio-actions"><span>{checked ? `${score} correct so far` : "Choose the strongest response"}</span>{checked ? <button className="btn btn-primary" onClick={next}>{index === SCENARIOS.length - 1 ? "See result" : "Next scenario"}<Icon name="arrow" size={15}/></button> : <button className="btn btn-primary" disabled={choice === null} onClick={check}>Check decision</button>}</div>
+      <div className="studio-actions"><span>{checked ? `${score} correct so far` : "Choose the strongest response"}</span>{checked ? <button className="btn btn-primary" onClick={next}>{activeIndex === availableScenarios.length - 1 ? "See result" : "Next scenario"}<Icon name="arrow" size={15}/></button> : <button className="btn btn-primary" disabled={choice === null} onClick={check}>Check decision</button>}</div>
     </div>}
+    {!isPro && <div className="academy-pro-teaser"><div><span className="academy-kicker">PRO PRACTICE LIBRARY</span><b>5 additional client scenarios are locked.</b><p>Practise escalations, deadline risks, refund requests, lead quality, and privacy decisions with guided feedback.</p></div><button className="btn btn-primary" onClick={onUpgrade}>Unlock Practice Lab <Icon name="lock" size={14}/></button></div>}
   </section>;
 }
 
-function InterviewGym() {
+function InterviewGym({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: () => void }) {
+  const visibleGroups = isPro ? INTERVIEW_GROUPS : [{ ...INTERVIEW_GROUPS[0], questions: INTERVIEW_GROUPS[0].questions.slice(0, 3) }];
   const [groupId, setGroupId] = useState(INTERVIEW_GROUPS[0].id);
-  const group = INTERVIEW_GROUPS.find((item) => item.id === groupId) ?? INTERVIEW_GROUPS[0];
+  const group = visibleGroups.find((item) => item.id === groupId) ?? visibleGroups[0];
   const [questionIndex, setQuestionIndex] = useState(0);
-  const question = group.questions[questionIndex];
+  const activeQuestionIndex = Math.min(questionIndex, group.questions.length - 1);
+  const question = group.questions[activeQuestionIndex];
   const [draft, setDraft] = useState("");
   const [review, setReview] = useState([false, false, false, false]);
+  useEffect(() => { setGroupId(INTERVIEW_GROUPS[0].id); setQuestionIndex(0); setDraft(""); setReview([false, false, false, false]); }, [isPro]);
   const wordCount = draft.trim() ? draft.trim().split(/\s+/).length : 0;
   const reviewLabels = ["I answered the question directly.", "I used a real example or clearly stated that I am a beginner.", "I explained my own actions, not only what the team did.", "I included an outcome, learning, or practical next step."];
   function changeGroup(id: string) { setGroupId(id); setQuestionIndex(0); setDraft(""); setReview([false, false, false, false]); }
   function changeQuestion(next: number) { setQuestionIndex((next + group.questions.length) % group.questions.length); setDraft(""); setReview([false, false, false, false]); }
   return <section className="studio-page">
-    <div className="studio-intro"><span className="academy-kicker">INTERVIEW GYM · {INTERVIEW_GROUPS.reduce((sum, item) => sum + item.questions.length, 0)} QUESTIONS</span><h2>Build answers that sound like you.</h2><p>Practise one question at a time. Use the answer structure as a guide, then add details from your own experience. Do not memorise sample claims.</p></div>
-    <div className="studio-filter-row">{INTERVIEW_GROUPS.map((item) => <button key={item.id} className={`studio-filter ${groupId === item.id ? "active" : ""}`} onClick={() => changeGroup(item.id)}>{item.label}</button>)}</div>
+    <div className="studio-intro"><span className="academy-kicker">INTERVIEW GYM · {isPro ? INTERVIEW_GROUPS.reduce((sum, item) => sum + item.questions.length, 0) : "3 FREE SAMPLE QUESTIONS"}</span><h2>Build answers that sound like you.</h2><p>Practise one question at a time. Use the answer structure as a guide, then add details from your own experience. Do not memorise sample claims.</p></div>
+    <div className="studio-filter-row">{visibleGroups.map((item) => <button key={item.id} className={`studio-filter ${groupId === item.id ? "active" : ""}`} onClick={() => changeGroup(item.id)}>{item.label}</button>)}</div>
     <div className="studio-interview-card">
       <div className="studio-scenario-top"><span className="studio-chip">QUESTION {questionIndex + 1} / {group.questions.length}</span><span className="studio-chip soft">{group.label}</span></div>
       <h3>{question.q}</h3><div className="studio-coach-note"><b>What they are listening for</b><p>{question.why}</p></div>
@@ -160,10 +167,11 @@ function InterviewGym() {
       <div className="studio-actions"><span>{review.filter(Boolean).length}/4 self-checks completed</span><div><CopyButton text={draft} label="Copy answer"/><button className="btn btn-primary" onClick={() => changeQuestion(questionIndex + 1)}>Next question <Icon name="arrow" size={15}/></button></div></div>
     </div>
     <p className="studio-footnote">Tip: practise speaking your answer naturally. The goal is not to sound scripted; it is to make your real experience easy to understand.</p>
+    {!isPro && <div className="academy-pro-teaser"><div><span className="academy-kicker">PRO INTERVIEW LIBRARY</span><b>Unlock 20+ additional questions and guided client-call practice.</b><p>Includes behavioural questions, tool demonstrations, salary conversations, difficult client situations, first-client discovery calls, and structured self-review.</p></div><button className="btn btn-primary" onClick={onUpgrade}>Unlock Interview Gym <Icon name="lock" size={14}/></button></div>}
   </section>;
 }
 
-function Launchpad() {
+function Launchpad({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: () => void }) {
   const [name, setName] = useState("");
   const [niche, setNiche] = useState("General Virtual Assistance");
   const [client, setClient] = useState("small business owners");
@@ -179,6 +187,21 @@ function Launchpad() {
   const portfolio = `PRACTICE PORTFOLIO PROJECT\n\nBusiness: Fictional [business type]\nService focus: ${niche}\nProblem: [A realistic, clearly described workflow problem]\nDeliverables: 1) [Working sample] 2) [SOP or checklist] 3) [Client-facing handoff]\nTools: ${tools}\nQuality checks: [Accuracy] [Privacy] [Naming and handoff]\nLabel: SELF-INITIATED CONCEPT PROJECT — NOT PAID CLIENT WORK\nReflection: [What you learned and what you would improve with real client feedback]`;
   const output = outputTab === "offer" ? offer : outputTab === "outreach" ? outreach : portfolio;
   function toggleCheck(index: number, checked: boolean) { const next = checks.map((value, i) => i === index ? checked : value); setChecks(next); try { localStorage.setItem("interviewmate.launchpad.checks.v1", JSON.stringify(next)); } catch { /* Local progress remains available for this visit. */ } }
+  if (!isPro) return <section className="studio-page">
+    <div className="studio-intro"><span className="academy-kicker">CLIENT LAUNCHPAD · PRO</span><h2>Turn your skills into a client-ready offer.</h2><p>Build a focused service package, tailored outreach, an honest portfolio case study, and a 30-day application plan. The free preview shows the deliverables; Pro unlocks the editable builder.</p></div>
+    <div className="academy-launch-preview"><div><span className="academy-kicker">WHAT YOU WILL BUILD</span><h3>Your first client application pack</h3><ul><li>A niche-specific service offer with clear deliverables.</li><li>A personalised outreach message with a verified observation.</li><li>A portfolio brief that labels practice work honestly.</li><li>A readiness checklist and 30-day action roadmap.</li></ul></div><pre>{`SERVICE OFFER
+Who I help: [Client type]
+Problem: [Specific workflow]
+Deliverables: [3 measurable outputs]
+Proof: [Honest sample]
+
+OUTREACH
+Hi [Name], I noticed [verified observation]...
+
+PORTFOLIO
+Label: Self-initiated concept project`}</pre></div>
+    <button className="btn btn-primary" onClick={onUpgrade}>Unlock Client Launchpad <Icon name="lock" size={14}/></button>
+  </section>;
   return <section className="studio-page">
     <div className="studio-intro"><span className="academy-kicker">CLIENT-READY WORKSHOP</span><h2>Turn your skills into a clear first offer.</h2><p>Build a starter service offer, a tailored outreach draft, and an honest portfolio brief. Everything is generated in your browser; nothing is sent to a prospect.</p></div>
     <div className="launch-layout">
@@ -202,14 +225,14 @@ function Launchpad() {
   </section>;
 }
 
-function VideoClassroom({ onOpenLesson }: { onOpenLesson: (trackId: string, lessonId: string) => void }) {
-  const availableTracks = TRACKS;
+function VideoClassroom({ onOpenLesson, tracks, isPro, onUpgrade }: { onOpenLesson: (trackId: string, lessonId: string) => void; tracks: AcademyTrack[]; isPro: boolean; onUpgrade: () => void }) {
+  const availableTracks = tracks;
   const [trackQuery, setTrackQuery] = useState("");
   const visibleTracks = availableTracks.filter((item) => `${item.title} ${item.category}`.toLowerCase().includes(trackQuery.trim().toLowerCase()));
-  const [trackId, setTrackId] = useState(availableTracks[0]?.id ?? TRACKS[0].id);
-  const initialTrack = availableTracks.find((item) => item.id === trackId) ?? TRACKS[0];
+  const [trackId, setTrackId] = useState(availableTracks[0]?.id ?? "");
+  const initialTrack = availableTracks.find((item) => item.id === trackId) ?? availableTracks[0];
   const [lessonId, setLessonId] = useState(initialTrack.lessons[0]?.id ?? "");
-  const track = availableTracks.find((item) => item.id === trackId) ?? TRACKS.find((item) => item.id === trackId) ?? TRACKS[0];
+  const track = availableTracks.find((item) => item.id === trackId) ?? availableTracks[0];
   const lesson = track.lessons.find((item) => item.id === lessonId) ?? track.lessons[0];
   const scenes = lesson.sections;
   const [sceneIndex, setSceneIndex] = useState(0);
@@ -219,6 +242,12 @@ function VideoClassroom({ onOpenLesson }: { onOpenLesson: (trackId: string, less
   const [quizChecked, setQuizChecked] = useState(false);
   const scene = scenes[Math.min(sceneIndex, scenes.length - 1)];
   const progress = Math.round(((sceneIndex + 1) / scenes.length) * 100);
+  const playerRef = useRef<HTMLDivElement>(null);
+  const didMount = useRef(false);
+  useEffect(() => {
+    if (!didMount.current) { didMount.current = true; return; }
+    playerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [trackId, lessonId]);
 
   useEffect(() => {
     setVoiceAvailable(typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window);
@@ -228,7 +257,7 @@ function VideoClassroom({ onOpenLesson }: { onOpenLesson: (trackId: string, less
   function selectTrack(id: string) {
     window.speechSynthesis?.cancel();
     setSpeaking(false);
-    const nextTrack = availableTracks.find((item) => item.id === id) ?? TRACKS[0];
+    const nextTrack = availableTracks.find((item) => item.id === id) ?? availableTracks[0];
     setTrackId(id);
     setLessonId(nextTrack.lessons[0]?.id ?? "");
     setSceneIndex(0);
@@ -272,13 +301,13 @@ function VideoClassroom({ onOpenLesson }: { onOpenLesson: (trackId: string, less
   return <section className="studio-page original-classroom">
     <div className="studio-intro"><span className="academy-kicker">INTERVIEWMATE ORIGINAL CLASSROOM</span><h2>Start at the beginning. Follow every step.</h2><p>Choose any path, then select the exact lesson you want to learn. Every walkthrough uses our original examples, tool lists, beginner steps, and practice tasks. Turn on your device's voice narration for a spoken guide.</p></div>
     <div className="original-classroom-layout">
-      <aside className="classroom-library"><div className="classroom-library-heading"><span>START A WALKTHROUGH</span><small>{availableTracks.reduce((sum, item) => sum + item.lessons.length, 0)} GUIDED LESSONS</small></div>
+      <aside className="classroom-library"><div className="classroom-library-heading"><span>START A WALKTHROUGH</span><small>{isPro ? "88 GUIDED LESSONS" : "FREE SAMPLE WALKTHROUGHS"}</small></div>
         <label className="classroom-search"><Icon name="search" size={14}/><input value={trackQuery} onChange={(event) => setTrackQuery(event.target.value)} placeholder="Search a VA niche…" aria-label="Search original classes"/></label>
-        {visibleTracks.map((item) => <button key={item.id} className={`classroom-track ${item.id === trackId ? "active" : ""}`} onClick={() => selectTrack(item.id)}><span className="classroom-track-number">{String(availableTracks.findIndex((trackItem) => trackItem.id === item.id) + 1).padStart(2, "0")}</span><span><b>{item.title}</b><small>{item.lessons.length} lessons · {item.category}</small></span><Icon name="arrow" size={15}/></button>)}
+        {visibleTracks.map((item) => <button key={item.id} className={`classroom-track ${item.id === trackId ? "active" : ""}`} onClick={() => selectTrack(item.id)}><span className="classroom-track-number">{String(availableTracks.findIndex((trackItem) => trackItem.id === item.id) + 1).padStart(2, "0")}</span><span><b>{item.title}</b><small>{item.totalLessons ?? item.lessons.length} lessons · {isPro ? "full course" : "sample preview"} · {item.category}</small></span><Icon name="arrow" size={15}/></button>)}
         {visibleTracks.length === 0 && <p className="classroom-no-results">No learning paths match that search.</p>}
-        <div className="classroom-lesson-picker"><span>LESSONS IN THIS PATH · {track.lessons.length}</span>{track.lessons.map((item, index) => <button key={item.id} className={item.id === lesson.id ? "active" : ""} onClick={() => selectLesson(item.id)}><b>{String(index + 1).padStart(2, "0")}</b><span>{item.title}</span></button>)}</div>
+        <div className="classroom-lesson-picker"><span>{isPro ? `LESSONS IN THIS PATH · ${track.lessons.length}` : `FREE PREVIEW · ${track.lessons.length} OF ${track.totalLessons ?? track.lessons.length} LESSONS`}</span>{track.lessons.map((item, index) => <button key={item.id} className={item.id === lesson.id ? "active" : ""} onClick={() => selectLesson(item.id)}><b>{String(index + 1).padStart(2, "0")}</b><span>{item.title}</span></button>)}{!isPro && (track.totalLessons ?? track.lessons.length) > track.lessons.length && <button className="classroom-locked-lessons" onClick={onUpgrade}><Icon name="lock" size={14}/> {((track.totalLessons ?? track.lessons.length) - track.lessons.length)} more lessons · Pro</button>}</div>
       </aside>
-      <div className="classroom-player-column">
+      <div className="classroom-player-column" ref={playerRef}>
         <div className="classroom-screen">
           <div className="classroom-screen-top"><span><i/> ORIGINAL LESSON</span><span>{String(sceneIndex + 1).padStart(2, "0")} / {String(scenes.length).padStart(2, "0")}</span></div>
           <div className="classroom-screen-art"><div className="classroom-screen-orbit orbit-a"/><div className="classroom-screen-orbit orbit-b"/><div className="classroom-screen-core"><span>{String(sceneIndex + 1).padStart(2, "0")}</span><small>FIELD GUIDE</small></div><div className="classroom-scene-tag">{track.category.toUpperCase()}</div></div>
@@ -289,28 +318,29 @@ function VideoClassroom({ onOpenLesson }: { onOpenLesson: (trackId: string, less
         <div className="classroom-knowledge"><span className="academy-kicker">QUICK KNOWLEDGE CHECK</span><h3>{lesson.quiz.question}</h3><div className="classroom-quiz-options">{lesson.quiz.options.map((option, index) => <button key={option} className={`${quizChoice === index ? "selected" : ""} ${quizChecked && index === lesson.quiz.answer ? "correct" : quizChecked && quizChoice === index ? "wrong" : ""}`} onClick={() => { if (!quizChecked) setQuizChoice(index); }}><b>{String.fromCharCode(65 + index)}</b><span>{option}</span></button>)}</div>{quizChecked && <div className={`classroom-quiz-feedback ${quizChoice === lesson.quiz.answer ? "good" : "needs-work"}`}><b>{quizChoice === lesson.quiz.answer ? "That's right." : "Review the lesson and try again."}</b><p>{lesson.quiz.explanation}</p></div>}<button className="btn btn-primary" disabled={quizChoice === null} onClick={() => setQuizChecked(true)}>{quizChecked ? "Answer checked" : "Check my answer"}</button></div>
       </div>
     </div>
+    {!isPro && <div className="academy-pro-teaser"><div><span className="academy-kicker">FULL ORIGINAL CLASSROOM</span><b>Unlock all 88 guided lessons, full niche demonstrations, and complete practice tasks.</b><p>The free plan lets you sample the teaching format. Pro opens every step-by-step lesson and the full tool-by-tool workflow.</p></div><button className="btn btn-primary" onClick={onUpgrade}>Unlock all lessons <Icon name="lock" size={14}/></button></div>}
     <p className="studio-footnote">Narration uses your browser's built-in text-to-speech voice when supported. It is not a pre-recorded human video. The lesson text, examples, scene order, and practice task are original InterviewMate materials; no YouTube account or external video is required.</p>
   </section>;
 }
 
 function Membership() {
   return <section className="studio-page">
-    <div className="studio-intro"><span className="academy-kicker">MEMBERSHIP & ACCOUNT</span><h2>Start free. Upgrade when you need more.</h2><p>Create an account from the main navigation to save your membership, invite friends, and open secure checkout. Pro access is only activated after a verified payment notification.</p></div>
+    <div className="studio-intro"><span className="academy-kicker">MEMBERSHIP & ACCOUNT</span><h2>Start free. Upgrade when you need more.</h2><p>Once the site owner connects Supabase, create an account from the main navigation to save progress, manage membership, and use secure checkout. Pro access is only activated after a verified payment notification.</p></div>
     <div className="membership-grid">
-      <article className="membership-card free"><span className="studio-chip">FREE ACCESS</span><h3>Free Studio</h3><p className="membership-price">₱0 <small>/ forever</small></p><ul><li>Original learning paths and lessons</li><li>Practice Lab and Interview Gym</li><li>Original visual walkthroughs</li><li>Client Launchpad and templates</li><li>Private local interview practice coach and microphone test</li></ul><div className="membership-state"><Icon name="check" size={16}/> Available without payment</div></article>
-      <article className="membership-card pro"><span className="studio-chip gold">MEMBERSHIP</span><h3>InterviewMate Pro</h3><p className="membership-price">From ₱399 <small>/ 30-day access</small></p><ul><li>Everything in Free Studio</li><li>AI-powered resume and job-fit analysis (when AI is configured)</li><li>Custom live interview copilot for your own profile</li><li>Evidence-checked answer suggestions</li><li>Real-profile AI interview preparation</li></ul><div className="membership-state pending"><Icon name="lock" size={16}/> Requires account and verified checkout</div></article>
+      <article className="membership-card free"><span className="studio-chip">FREE ACCESS</span><h3>Free Studio</h3><p className="membership-price">₱0 <small>/ forever</small></p><ul><li>First 3 Start Here beginner lessons</li><li>One sample lesson in each VA niche</li><li>One practice scenario and 3 sample interview questions</li><li>3 starter templates and a classroom preview</li><li>Microphone hardware/speech test and fictional interview demo</li></ul><div className="membership-state"><Icon name="check" size={16}/> Available without payment</div></article>
+      <article className="membership-card pro"><span className="studio-chip gold">MEMBERSHIP</span><h3>InterviewMate Pro</h3><p className="membership-price">From ₱399 <small>/ 30-day access</small></p><ul><li>All 34 VA career paths and all 88 guided lessons</li><li>Full original classroom and every niche workflow</li><li>Complete Practice Lab and Interview Gym</li><li>Client Launchpad, all 31 templates, and portfolio builders</li><li>Live interview copilot with automatic question detection and local profile-based answer coach</li><li>Evidence-checked answer drafts based on your reviewed profile</li><li>Optional Gemini-powered resume analysis and generative answers when paid AI is configured</li><li>Cloud-synced learning progress and account benefits</li></ul><div className="membership-state pending"><Icon name="lock" size={16}/> Requires account and verified checkout</div></article>
     </div>
-    <div className="studio-feedback guide"><b>Payment transparency</b><p>PayMongo Hosted Checkout can present the payment methods enabled on the merchant account. QR Ph can be scanned using supported banks and e-wallet apps, including GoTyme. GCash and Maya require merchant approval and activation. QR Ph and GCash payments are prepaid access; automatic recurring charges are not enabled for these methods. See the membership window for current payment availability.</p></div>
+    <div className="studio-feedback guide"><b>Payment transparency</b><p>PayMongo Hosted Checkout shows only the methods enabled for the merchant. One QR Ph checkout can be scanned using supported apps including GCash, Maya, GoTyme, and participating banks. Separate GCash or Maya wallet buttons require merchant eligibility and activation. QR Ph payments are prepaid; automatic recurring charges are not enabled. See the membership window for current payment availability.</p></div>
   </section>;
 }
 
-export function AcademyStudio({ tab, onOpenLesson }: { tab: AcademyStudioTab; onOpenLesson: (trackId: string, lessonId: string) => void }) {
+export function AcademyStudio({ tab, onOpenLesson, tracks, isPro, onUpgrade }: { tab: AcademyStudioTab; onOpenLesson: (trackId: string, lessonId: string) => void; tracks: AcademyTrack[]; isPro: boolean; onUpgrade: () => void }) {
   const title = useMemo(() => ({ practice: "Practice Lab", interview: "Interview Gym", launch: "Client Launchpad", videos: "Original Classroom", membership: "Membership" }[tab]), [tab]);
   return <div className="academy-studio" aria-label={title}>
-    {tab === "practice" && <PracticeLab/>}
-    {tab === "interview" && <InterviewGym/>}
-    {tab === "launch" && <Launchpad/>}
-    {tab === "videos" && <VideoClassroom onOpenLesson={onOpenLesson}/> }
+    {tab === "practice" && <PracticeLab isPro={isPro} onUpgrade={onUpgrade}/>}
+    {tab === "interview" && <InterviewGym isPro={isPro} onUpgrade={onUpgrade}/>}
+    {tab === "launch" && <Launchpad isPro={isPro} onUpgrade={onUpgrade}/>}
+    {tab === "videos" && <VideoClassroom onOpenLesson={onOpenLesson} tracks={tracks} isPro={isPro} onUpgrade={onUpgrade}/> }
     {tab === "membership" && <Membership/>}
   </div>;
 }

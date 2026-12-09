@@ -28,7 +28,7 @@ interface Props {
 interface Line {
   id: string;
   text: string;
-  kind: "speech" | "question" | "mine";
+  kind: "speech" | "question";
 }
 
 interface Pending extends DetectedQuestion {
@@ -36,7 +36,6 @@ interface Pending extends DetectedQuestion {
 }
 
 type Mode = "confirm" | "auto";
-type Turn = "interviewer" | "me";
 
 const PAUSE_MS = 1600;
 const normaliseQuestion = (value: string) => value.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
@@ -57,11 +56,10 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
   const [micMsg, setMicMsg] = useState<string | undefined>(support.reason);
   const [lines, setLines] = useState<Line[]>([]);
   const [interim, setInterim] = useState("");
-  const [mode, setMode] = useState<Mode>("confirm");
-  const [turn, setTurn] = useState<Turn>("interviewer");
+  const [mode, setMode] = useState<Mode>("auto");
   const [pending, setPending] = useState<Pending[]>([]);
   const [askConsent, setAskConsent] = useState(false);
-  const [recLang, setRecLang] = useState("en-US");
+  const [recLang, setRecLang] = useState("en-PH");
   const [manual, setManual] = useState("");
   const [aiTier, setAiTier] = useState<"loading" | "free" | "paid" | "unknown">("loading");
   const { items, ask, regenerate, clear: clearAnswers } = useSuggestions(profile, language, sample, aiTier);
@@ -89,8 +87,6 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
   const listener = useRef<SpeechListener | null>(null);
   const modeRef = useRef(mode);
   modeRef.current = mode;
-  const turnRef = useRef(turn);
-  turnRef.current = turn;
   const linesRef = useRef<Line[]>([]);
   linesRef.current = lines;
   const pendingRef = useRef<Pending[]>([]);
@@ -101,8 +97,8 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
 
   const context = () =>
     linesRef.current
-      .filter((l) => l.kind !== "mine")
-      .map((l) => l.text)
+      .filter((line) => line.kind === "question")
+      .map((line) => line.text)
       .join(" ")
       .slice(-300);
 
@@ -114,11 +110,7 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
 
   function onDetected(q: DetectedQuestion) {
     const illustrative = illustrativeFor(q.text);
-    setLines((ls) => {
-      const lastQ = ls.map((l) => l.kind === "question").lastIndexOf(true);
-      const keep = ls.slice(0, lastQ + 1).concat(ls.slice(lastQ + 1).filter((l) => l.kind === "mine"));
-      return [...keep, { id: crypto.randomUUID(), text: q.text, kind: "question" }];
-    });
+    setLines((ls): Line[] => [...ls, { id: crypto.randomUUID(), text: q.text, kind: "question" as const }].slice(-200));
     // Auto mode answers only confident detections. Everything else waits for a tap.
     if (modeRef.current === "auto" && q.level === "likely") {
       askRef.current(q.text, { context: context(), illustrative });
@@ -137,11 +129,6 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
         },
         onFinal: (text) => {
           markSpeech();
-          if (turnRef.current === "me") {
-            // The user marked this as their own speech: show it, never treat it as a question.
-            setLines((ls) => [...ls, { id: crypto.randomUUID(), text, kind: "mine" as const }].slice(-200));
-            return;
-          }
           setLines((ls) => [...ls, { id: crypto.randomUUID(), text, kind: "speech" as const }].slice(-200));
           const q = detector.current.push(text);
           if (q) onDetected(q);
@@ -149,7 +136,6 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
         onActivity: () => {
           window.clearTimeout(pauseTimer.current);
           pauseTimer.current = window.setTimeout(() => {
-            if (turnRef.current === "me") return;
             const q = detector.current.flush();
             if (q) onDetected(q);
           }, PAUSE_MS);
@@ -164,7 +150,7 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
           }
           if (s !== "listening" && s !== "requesting") {
             window.clearTimeout(pauseTimer.current);
-            const q = turnRef.current === "interviewer" ? detector.current.flush() : null;
+            const q = detector.current.flush();
             if (q) onDetected(q);
           }
         },
@@ -235,13 +221,11 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
       : aiTier === "paid"
         ? { cls: "ok", text: "Online · paid AI configured" }
         : aiTier === "free"
-          ? { cls: "ok", text: "Online · free practice coach" }
+          ? { cls: "ok", text: sample ? "Online · scripted demo coach" : "Online · local Pro coach" }
           : { cls: "warn", text: "Online · local coach available" };
   const listeningPill =
     mic === "listening"
-      ? turn === "me"
-        ? { cls: "warn", text: "Ignoring your words" }
-        : { cls: "live", text: "Listening for questions" }
+      ? { cls: "live", text: "Auto-detecting questions" }
       : effectiveMic === "paused"
         ? { cls: "warn", text: "Paused" }
         : { cls: "", text: sessionEnd ? "Session ended" : "Not listening" };
@@ -266,15 +250,6 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
   function pause() {
     setUserPaused(true);
     listener.current?.stop();
-  }
-  function switchTurn(t: Turn) {
-    if (t === "me") {
-      // Close out whatever the interviewer said before handing over.
-      window.clearTimeout(pauseTimer.current);
-      const q = detector.current.flush();
-      if (q) onDetected(q);
-    }
-    setTurn(t);
   }
   function clearTranscript() {
     setLines([]);
@@ -348,19 +323,16 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
       </div>
 
       {aiTier !== "paid" && (
-        <Notice kind="info">Free practice mode is ready. Your custom question is answered by InterviewMate's local practice coach using the profile you reviewed; your resume and question are not sent to Gemini. These are guided drafts, not live generative-AI answers. The site owner can enable Pro AI later.</Notice>
+        <Notice kind="info">{sample ? "Fictional demo mode is ready. It uses InterviewMate's sample profile and scripted examples; no real resume or candidate data is needed." : "Local Pro answer-coach mode is active. It uses the profile you reviewed in the browser and does not call Gemini. These are structured answer drafts, not generative-AI responses. Paid Gemini can optionally add generative enhancement."}</Notice>
       )}
       <section className="mic-quick-guide" aria-label="Before you start listening">
-        <b>Before you start listening</b>
-        <ol>
-          <li>Allow microphone access. Start with confirmation mode; turn on auto-answer only after testing question detection.</li>
-          <li>Set <b>Who's speaking now?</b> to Interviewer while the client is talking; switch to I'm answering when you speak.</li>
-          <li>On one Android phone, this page cannot capture another app's internal Zoom/Meet audio. Use a second device on speaker, or type the question below.</li>
-        </ol>
+        <b>Automatic listening — no speaker button needed</b>
+        <p>Tap Start listening once. InterviewMate checks the transcript for question-like phrases and usually ignores ordinary first-person answer statements. It does not identify a person's voice, so review uncertain detections before using an answer.</p>
+        <p>For Zoom or Meet on the same Android phone, the browser cannot capture the other app's internal audio. Join the call on another device with speaker audio, or type the question below.</p>
       </section>
       <section className="live-mode-card" aria-label="Automatic answer settings">
         <label className="switch">
-          <span><b>Auto-generate answers for clear questions</b><span className="micsub">{mode === "auto" ? "ON · High-confidence questions generate immediately. Incomplete or uncertain speech still waits for your confirmation." : "OFF · Review each detected question and tap Answer this."}</span></span>
+          <span><b>Automatically answer clear interview questions</b><span className="micsub">{mode === "auto" ? "ON · Likely questions generate automatically. Unclear or incomplete speech waits for your review." : "OFF · Review each detected question and tap Answer this."}</span></span>
           <input type="checkbox" checked={mode === "auto"} onChange={(event) => setMode(event.target.checked ? "auto" : "confirm")} aria-label="Auto-generate answers for clear questions" />
         </label>
       </section>
@@ -392,14 +364,10 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
       <section className="ws-stage" aria-label="Listening status">
         <Orb state={orbState} size="sm" calm />
         <div>
-          <Waveform active={mic === "listening" && turn === "interviewer"} speaking={speaking} />
+          <Waveform active={mic === "listening"} speaking={speaking} />
           <p className="stage-caption">
             {mic === "listening"
-              ? turn === "me"
-                ? "Your turn: your words aren't treated as questions"
-                : speaking
-                  ? "Hearing speech…"
-                  : "Listening for the interviewer's next question"
+              ? speaking ? "Hearing speech…" : "Listening and detecting question-like phrases automatically"
               : latestStatus === "loading"
                 ? "Preparing an answer…"
                 : "Speech activity appears here while listening"}
@@ -414,7 +382,7 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
               <PendingCard key={p.id} p={p} onAnswer={(t) => answerPending(p, t)} onDismiss={() => setPending((ps) => ps.filter((x) => x.id !== p.id))} />
             ))}
           </section>
-        ) : interim && turn === "interviewer" ? (
+        ) : interim ? (
           <section className="ws-question card" style={{ padding: "14px 16px" }} aria-label="Hearing">
             <p className="label" style={{ margin: 0 }}>Hearing</p>
             <p className="q-big" style={{ color: "var(--ink-2)" }}>{interim}…</p>
@@ -451,18 +419,10 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
           )}
         </section>
 
-        <section className="card" style={{ padding: 18 }} aria-label="Who is speaking">
-          <span className="field-label">Who's speaking now?</span>
-          <div className="turns" role="group" aria-label="Speaking turn">
-            <button aria-pressed={turn === "interviewer"} onClick={() => switchTurn("interviewer")}>
-              Interviewer
-              <span>Listen for questions</span>
-            </button>
-            <button aria-pressed={turn === "me"} onClick={() => switchTurn("me")}>
-              I'm answering
-              <span>Ignore my words</span>
-            </button>
-          </div>
+        <section className="card auto-detect-note" aria-label="Automatic question detection">
+          <span className="field-label"><Icon name="spark" size={16}/> Automatic question detection</span>
+          <p>There is no need to mark whether you or the interviewer is speaking. InterviewMate looks for question wording and keeps ordinary answer statements out of the answer queue when it can.</p>
+          <small>Voice identity is not available from the browser's standard speech-recognition API. If a sentence is ambiguous, check the detected text before generating an answer.</small>
         </section>
 
         <section className="manual" aria-label="Type a question">
@@ -499,13 +459,11 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
               <p className="empty">{support.speech ? "Tap Start listening. Recognised speech will appear here." : "Type a question above to get a suggested answer."}</p>
             )}
             {lines.map((l) => (
-              <div key={l.id} className={`tline ${l.kind === "question" ? "isq" : l.kind === "mine" ? "mine" : ""}`}>
+              <div key={l.id} className={`tline ${l.kind === "question" ? "isq" : ""}`}>
                 <span>{l.text}</span>
-                {l.kind !== "mine" && (
-                  <button className="btn btn-text" onClick={() => ask(l.text, { context: context(), illustrative: illustrativeFor(l.text) })}>
-                    {l.kind === "question" ? "Answer" : "Answer this"}
-                  </button>
-                )}
+                <button className="btn btn-text" onClick={() => ask(l.text, { context: context(), illustrative: illustrativeFor(l.text) })}>
+                  {l.kind === "question" ? "Answer" : "Use as question"}
+                </button>
               </div>
             ))}
             {interim && <p className="interim">{interim}…</p>}
@@ -554,8 +512,7 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
           <ul className="bullets" style={{ marginTop: 10 }}>
             <li>It hears only what <b>this device's microphone</b> picks up. A website can't read Zoom's or any other app's internal audio.</li>
             <li>
-              <b>It can't tell voices apart.</b> Your own answers are transcribed too. Tap <b>I'm answering</b> while you speak so your words aren't treated as questions, and keep{" "}
-              <b>Confirm before answering</b> on.
+              <b>It does not identify speaker voices.</b> It classifies the words it hears: question-like interviewer prompts are flagged, while ordinary first-person answer statements are usually ignored. If you ask a question yourself or the speech is incomplete, it may still need your review.
             </li>
             <li>
               <b>Zoom on the same Android phone usually won't work:</b> the call holds the microphone, and listening pauses when you switch apps. Join the interview on a laptop or

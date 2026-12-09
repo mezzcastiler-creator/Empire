@@ -1,9 +1,9 @@
-# Speaker diarization: investigation (not implemented in v3.1)
+# Speaker diarization and automatic question detection
 
-**Goal:** answer only the interviewer's questions, never the candidate's own words.
+**v3.7 status:** The manual "Interviewer / I'm answering" toggle has been removed. Live Copilot listens continuously and classifies question-like phrases. High-confidence questions can trigger an answer automatically; uncertain fragments wait for review.
 
-## Why the current version can't do it
-The browser Web Speech API returns plain text with no speaker labels. Any "interviewer-only" claim built on it would be guesswork, so v3.1 uses confirmation, confidence scoring and a manual **I'm answering** toggle instead.
+## Important limitation
+The browser Web Speech API returns plain text with no speaker labels. The current v3.7 flow does **not** identify a voice as the client or the candidate. It uses question wording and confidence heuristics: ordinary statements are usually ignored, but a candidate who asks a question or an incomplete transcript can still be flagged. The interface must not claim true speaker diarization or promise that candidate speech can never trigger a suggestion.
 
 ## Real options
 
@@ -16,7 +16,7 @@ The browser Web Speech API returns plain text with no speaker labels. Any "inter
 | Gemini audio models | Send short audio clips for transcription plus speaker labelling. | Batch-style latency; free-tier data-use terms apply to the audio. |
 
 ## Recommended next step
-Prototype **two-channel desktop capture** (most reliable, no diarization guessing) and, separately, one streaming diarization provider with free credits. Measure, on real interview-style recordings: question recall, false triggers from the candidate, and added latency. Only enable "interviewer-only" wording if the measured false-trigger rate is low.
+Prototype **two-channel desktop capture** (most reliable, no diarization guessing) and, separately, one streaming diarization provider. Measure, on consented interview-style recordings: question recall, false triggers from the candidate, and added latency. Only enable "interviewer-only" wording if the measured false-trigger rate is low. The current auto-question classifier is a usability improvement, not a substitute for speaker diarization.
 
 ## New option to evaluate (not implemented)
 

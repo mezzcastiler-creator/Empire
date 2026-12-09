@@ -16,6 +16,7 @@ import { ProfileEditor } from "./components/ProfileEditor";
 import { Hub } from "./components/Hub";
 import { DemoInterview } from "./components/DemoInterview";
 import { LiveCopilot } from "./components/LiveCopilot";
+import { ProFeatureGate } from "./components/ProFeatureGate";
 import { Results, type ResultStage, type SectionState } from "./components/Results";
 import { MicTest } from "./components/MicTest";
 import { AccountCenter } from "./components/AccountCenter";
@@ -213,7 +214,6 @@ export default function App() {
 
   function openPrep() {
     setView("prep");
-    if (analysis.status === "idle" && role.status === "idle" && behavioral.status === "idle") runPrep(draft.language);
   }
 
   function restart() {
@@ -291,6 +291,7 @@ export default function App() {
           onVoiceConsent={() => setVoiceConsent(true)}
           onBack={() => setView(micTestBack)}
           onLive={() => setView(profile ? "live" : "demo-live")}
+          onUpgrade={() => { setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }}
         />
       )}
 
@@ -378,53 +379,81 @@ export default function App() {
       )}
 
       {view === "live" && profile && (
-        <LiveCopilot
-          profile={profile}
-          sample={false}
-          language={draft.language}
-          onLanguage={(l) => update({ language: l })}
-          onExit={() => setView("hub")}
-          onMicTest={() => openMicTest("live")}
-          voiceConsent={voiceConsent}
-          onVoiceConsent={() => setVoiceConsent(true)}
-        />
+        <ProFeatureGate
+          session={authSession}
+          feature="Your custom-profile live interview copilot"
+          onUpgrade={() => { setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }}
+          onTryDemo={() => setView("demo")}
+        >
+          <LiveCopilot
+            profile={profile}
+            sample={false}
+            language={draft.language}
+            onLanguage={(l) => update({ language: l })}
+            onExit={() => setView("hub")}
+            onMicTest={() => openMicTest("live")}
+            voiceConsent={voiceConsent}
+            onVoiceConsent={() => setVoiceConsent(true)}
+          />
+        </ProFeatureGate>
       )}
 
       {view === "practice" && profile && (
-        <DemoInterview
-          profile={profile}
-          questions={practiceQuestions(profile).map((question) => ({ question }))}
-          sample={false}
-          personName="You"
-          language={draft.language}
-          onLive={() => setView("live")}
-          onExit={() => setView("hub")}
-        />
+        <ProFeatureGate
+          session={authSession}
+          feature="Your personalised interview practice gym"
+          onUpgrade={() => { setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }}
+          onTryDemo={() => setView("demo")}
+        >
+          <DemoInterview
+            profile={profile}
+            questions={practiceQuestions(profile).map((question) => ({ question }))}
+            sample={false}
+            personName="You"
+            language={draft.language}
+            onLive={() => setView("live")}
+            onExit={() => setView("hub")}
+          />
+        </ProFeatureGate>
       )}
 
       {view === "academy" && (
         <Suspense fallback={<p className="faint" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening the VA Academy…</p>}>
-          <Academy onBack={() => setView(academyBack)} session={authSession} />
+          <Academy
+            onBack={() => setView(academyBack)}
+            onUpgrade={() => { setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }}
+            session={authSession}
+          />
         </Suspense>
       )}
 
       {view === "prep" && profile && (
-        <Results
-          profile={profile}
-          analysis={analysis}
-          behavioral={behavioral}
-          role={role}
-          language={prepLanguage}
-          onLanguage={(l) => {
-            update({ language: l });
-            runPrep(l);
+        <ProFeatureGate
+          session={authSession}
+          feature="Your personalised interview preparation and STAR answer pack"
+          onUpgrade={() => { setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }}
+          onTryDemo={() => setView("demo")}
+          onAccessGranted={() => {
+            if (analysis.status === "idle" && role.status === "idle" && behavioral.status === "idle") runPrep(draft.language);
           }}
-          onRetry={(stage) => runStage(stage, prepLanguage)}
-          onEditProfile={() => setView("profile")}
-          onRestart={restart}
-          onBack={() => setView("hub")}
-          localMode={localPrep}
-        />
+        >
+          <Results
+            profile={profile}
+            analysis={analysis}
+            behavioral={behavioral}
+            role={role}
+            language={prepLanguage}
+            onLanguage={(l) => {
+              update({ language: l });
+              runPrep(l);
+            }}
+            onRetry={(stage) => runStage(stage, prepLanguage)}
+            onEditProfile={() => setView("profile")}
+            onRestart={restart}
+            onBack={() => setView("hub")}
+            localMode={localPrep}
+          />
+        </ProFeatureGate>
       )}
       </div>
       {accountOpen && <AccountCenter session={authSession} onSessionChange={setAuthSession} onClose={() => setAccountOpen(false)} initialTab={accountTab} />}

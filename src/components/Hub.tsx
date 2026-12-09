@@ -49,8 +49,8 @@ export function Hub({ profile, onLive, onPractice, onPrep, onEdit, onMicTest, on
         <button className="action-card primary" onClick={onLive}>
           <span className="ic"><Icon name="mic" size={22} /></span>
           <span>
-            <strong>Start Live Interview Copilot</strong>
-            <span className="sub">Listen for questions and get short answers in real time</span>
+            <strong>Start Live Interview Copilot <span className="hub-pro-label">PRO</span></strong>
+            <span className="sub">Automatically detect client questions and get profile-based answer guidance in real time</span>
           </span>
           <Icon name="arrow" />
         </button>
@@ -58,23 +58,23 @@ export function Hub({ profile, onLive, onPractice, onPrep, onEdit, onMicTest, on
           <span className="ic"><Icon name="volume" size={20} /></span>
           <span>
             <strong>Test my microphone</strong>
-            <span className="sub">Check recognition, question detection and AI response time before the interview</span>
+            <span className="sub">Check microphone hardware and browser speech recognition. Personal answer suggestions require Pro.</span>
           </span>
           <Icon name="arrow" />
         </button>
         <button className="action-card" onClick={onPractice}>
           <span className="ic"><Icon name="play" size={20} /></span>
           <span>
-            <strong>Practise with a simulated interviewer</strong>
-            <span className="sub">Hear likely questions read aloud and see your suggested answers</span>
+            <strong>Practise with a simulated interviewer <span className="hub-pro-label">PRO</span></strong>
+            <span className="sub">Run personalised mock interviews and review answers built from your profile</span>
           </span>
           <Icon name="arrow" />
         </button>
         <button className="action-card" onClick={onPrep}>
           <span className="ic"><Icon name="book" size={20} /></span>
           <span>
-            <strong>Interview Preparation</strong>
-            <span className="sub">Role fit, gaps, recruiter view, likely questions with STAR answers</span>
+            <strong>Interview Preparation <span className="hub-pro-label">PRO</span></strong>
+            <span className="sub">Get role-fit analysis, skill gaps, recruiter view, and a personalised STAR answer pack</span>
           </span>
           <Icon name="arrow" />
         </button>
@@ -82,7 +82,7 @@ export function Hub({ profile, onLive, onPractice, onPrep, onEdit, onMicTest, on
           <span className="ic"><Icon name="spark" size={20} /></span>
           <span>
             <strong>VA Academy & Skills Library</strong>
-            <span className="sub">Explore 18 VA specialisations, 36 lessons, real-world practice labs, interview drills, video classes, and client-ready templates</span>
+            <span className="sub">Explore 34 VA paths, sample lessons, and Pro-only full courses, practice labs, interview drills, classroom walkthroughs, and 31 templates</span>
           </span>
           <Icon name="arrow" />
         </button>

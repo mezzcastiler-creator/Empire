@@ -31,3 +31,12 @@ Functions log only error categories (e.g. `model gemini-3.8-flash failed: rate_l
 
 ## Data storage
 No database. Nothing about the user is stored server-side; Blobs holds only the anonymous daily counters above.
+
+
+## v3.7 premium content boundary
+- The browser bundle imports only `src/academy/free-preview-data.json` through `src/academy/catalog.ts`.
+- Full paid lesson bodies and full template contents are stored under `netlify/lib/academy/` and imported only by the serverless `/api/academy-content` function.
+- That endpoint requires same-origin access, a signed-in Supabase bearer token, and an active Pro subscription verified server-side. Responses are `no-store`.
+- Do not import `netlify/lib/academy/catalog.ts` from any `src/` module. Doing so would expose premium course content in the public bundle.
+- Front-end locks are for UX only. The server endpoint and server-side AI endpoint guards are the access-control boundary.
+- Supabase service-role key, PayMongo secret key/webhook secret, and Gemini API key must remain server-side Netlify environment variables.

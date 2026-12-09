@@ -1,15 +1,16 @@
 {
   "name": "interviewmate-ai",
   "private": true,
-  "version": "3.6.0",
+  "version": "3.7.1",
   "type": "module",
   "description": "A practical VA career studio and evidence-based AI interview companion.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "build": "vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify": "npm run typecheck && npm test && vite build"
   },
   "engines": {
     "node": ">=20"

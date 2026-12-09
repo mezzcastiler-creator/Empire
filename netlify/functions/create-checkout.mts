@@ -39,7 +39,6 @@ export default async (req: Request) => {
     return json({ error: "Secure account and billing services are not configured yet. The site owner must complete the Supabase setup." }, 503);
   }
   if (!paymongoKey || !process.env.PAYMONGO_WEBHOOK_SECRET) return json({ error: "Secure checkout is not configured yet. The site owner must add the PayMongo secret key and webhook signing secret in Netlify." }, 503);
-  if (!process.env.GEMINI_API_KEY || process.env.GEMINI_TIER !== "paid") return json({ error: "Pro AI services are not configured yet. The site owner must activate the paid Gemini tier before accepting Pro payments." }, 503);
 
   const user = await authenticatedUser(req);
   if (!user) return json({ error: "Please sign in again before starting checkout." }, 401);

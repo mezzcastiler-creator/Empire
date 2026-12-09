@@ -100,7 +100,7 @@ export class SpeechListener {
     }
   };
 
-  constructor(private cb: SpeechCallbacks, private lang = "en-US", private ctor: RecognitionCtor | null = getRecognitionCtor()) {}
+  constructor(private cb: SpeechCallbacks, private lang = "en-PH", private ctor: RecognitionCtor | null = getRecognitionCtor()) {}
 
   get active() {
     return this.wanted;
@@ -122,6 +122,7 @@ export class SpeechListener {
     this.wanted = true;
     this.lastFinal = "";
     this.restarts = [];
+    this.gotSpeechSinceStart = false;
     document.addEventListener("visibilitychange", this.onVisibility);
     this.cb.onState("requesting");
     this.spawn();
@@ -158,7 +159,6 @@ export class SpeechListener {
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
-    this.gotSpeechSinceStart = false;
 
     rec.onstart = () => this.wanted && this.cb.onState("listening");
     rec.onresult = (e) => {

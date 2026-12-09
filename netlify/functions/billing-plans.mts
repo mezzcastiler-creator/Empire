@@ -10,14 +10,23 @@ export default async (req: Request) => {
   if (req.method !== "GET") return json({ error: "Method not allowed." }, 405);
   const ip = req.headers.get("x-nf-client-connection-ip") || "unknown";
   if (!throttle(`plans:${ip}`, 60, 60 * 1000)) return json({ error: "Too many requests." }, 429);
-  const checkoutReady = Boolean(
-    process.env.PAYMONGO_SECRET_KEY && process.env.PAYMONGO_WEBHOOK_SECRET &&
-    process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY &&
-    process.env.GEMINI_API_KEY && process.env.GEMINI_TIER === "paid"
+  const accounts = Boolean(
+    process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY &&
+    process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY
   );
+  const payments = Boolean(process.env.PAYMONGO_SECRET_KEY && process.env.PAYMONGO_WEBHOOK_SECRET);
+  const privateAI = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_TIER === "paid");
+  const missing = [
+    ...(!accounts ? ["Supabase browser and server credentials"] : []),
+    ...(!payments ? ["PayMongo secret key and webhook signing secret"] : []),
+  ];
+  // Pro Academy and the local live-interview coach can work without a paid LLM.
+  // Paid Gemini is an optional privacy-preserving enhancement for generative answers on real profiles.
+  const checkoutReady = accounts && payments;
   return json({
     currency: "PHP",
     checkoutReady,
+    setup: { accounts, payments, privateAI, missing },
     plans: {
       "pro-monthly": { amountPhp: configuredPrice("BILLING_PRO_MONTHLY_PHP", 399), days: 30 },
       "pro-annual": { amountPhp: configuredPrice("BILLING_PRO_ANNUAL_PHP", 3990), days: 365 },

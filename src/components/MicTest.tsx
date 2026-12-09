@@ -19,6 +19,7 @@ interface Props {
   onVoiceConsent: () => void;
   onBack: () => void;
   onLive: () => void;
+  onUpgrade: () => void;
 }
 
 type Check = "pass" | "fail" | "warn" | "pending";
@@ -52,12 +53,118 @@ function Row({ state, title, detail, tag }: { state: Check; title: string; detai
   );
 }
 
-export function MicTest({ profile, sample, personName, language, voiceConsent, onVoiceConsent, onBack, onLive }: Props) {
+
+type SignalState = "idle" | "requesting" | "testing" | "heard" | "silent" | "error";
+
+function MicInputSignalTest() {
+  const [state, setState] = useState<SignalState>("idle");
+  const [level, setLevel] = useState(0);
+  const [message, setMessage] = useState("This checks whether sound reaches the phone's microphone. It is separate from speech-to-text.");
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioRef = useRef<AudioContext | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const sawSound = useRef(false);
+
+  function release() {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    const ctx = audioRef.current;
+    audioRef.current = null;
+    if (ctx && ctx.state !== "closed") void ctx.close().catch(() => {});
+  }
+
+  useEffect(() => () => release(), []);
+
+  async function start() {
+    release();
+    setLevel(0);
+    sawSound.current = false;
+    setState("requesting");
+    setMessage("Waiting for microphone permission…");
+    try {
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        throw new Error("This browser cannot open the microphone here. Use the HTTPS site in Chrome and allow microphone access.");
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      streamRef.current = stream;
+      const context = new AudioContext();
+      audioRef.current = context;
+      await context.resume();
+      const source = context.createMediaStreamSource(stream);
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+      const samples = new Uint8Array(analyser.fftSize);
+      const startedAt = performance.now();
+      setState("testing");
+      setMessage("Speak normally for 6 seconds. Watch the meter move when the microphone receives your voice.");
+      const tick = () => {
+        analyser.getByteTimeDomainData(samples);
+        let sum = 0;
+        for (const sample of samples) {
+          const value = (sample - 128) / 128;
+          sum += value * value;
+        }
+        const rms = Math.sqrt(sum / samples.length);
+        setLevel(Math.min(100, Math.round(rms * 650)));
+        if (rms > 0.005) sawSound.current = true;
+        if (performance.now() - startedAt >= 6000) {
+          release();
+          setLevel(sawSound.current ? Math.max(12, Math.min(100, Math.round(rms * 650))) : 0);
+          setState(sawSound.current ? "heard" : "silent");
+          setMessage(sawSound.current
+            ? "Microphone input detected. The phone is receiving sound. Next, run the separate speech-recognition test."
+            : "The microphone permission opened, but no sound level was detected. Check mute, input selection, and whether another app is holding the microphone.");
+          return;
+        }
+        rafRef.current = requestAnimationFrame(tick);
+      };
+      rafRef.current = requestAnimationFrame(tick);
+    } catch (error) {
+      release();
+      setState("error");
+      setMessage(error instanceof Error ? error.message : "The microphone could not be opened.");
+    }
+  }
+
+  function stop() {
+    release();
+    setLevel(0);
+    setState("idle");
+    setMessage("Microphone input test stopped. You can run it again.");
+  }
+
+  return <section className="card mic-signal-card" aria-label="Microphone hardware input test">
+    <p className="label">Hardware check · independent from speech recognition</p>
+    <h3>Does your microphone actually receive sound?</h3>
+    <p className="muted">Tap the test, then speak for six seconds. If this meter moves, your microphone works even if the browser's speech-to-text service is unavailable.</p>
+    <div className="mic-signal-meter" role="meter" aria-label="Microphone sound level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={level}>
+      <i style={{ width: `${level}%` }}/>
+    </div>
+    <div className="mic-signal-status">
+      <b>{state === "requesting" ? "Requesting permission…" : state === "testing" ? "Listening to microphone input…" : state === "heard" ? "Sound detected" : state === "silent" ? "No sound detected" : state === "error" ? "Microphone unavailable" : "Ready to test"}</b>
+      <span>{state === "testing" ? `${level}% input level` : state === "heard" ? "Hardware input passed" : state === "silent" || state === "error" ? "Check the instructions below" : "6-second test"}</span>
+    </div>
+    <p className="mic-signal-message" role="status">{message}</p>
+    <div className="mic-signal-actions">
+      {state === "testing" || state === "requesting"
+        ? <button className="btn btn-danger btn-sm" onClick={stop}><Icon name="stop" size={15}/> Stop test</button>
+        : <button className="btn btn-primary btn-sm" onClick={start}><Icon name="mic" size={15}/> {state === "idle" ? "Test microphone input" : "Test again"}</button>}
+    </div>
+  </section>;
+}
+
+export function MicTest({ profile, sample, personName, language, voiceConsent, onVoiceConsent, onBack, onLive, onUpgrade }: Props) {
   const support = useMemo(detectSupport, []);
   const provider = useMemo(speechProvider, []);
   const secure = typeof window !== "undefined" && window.isSecureContext;
   const [perm, setPerm] = useState<"granted" | "denied" | "prompt" | "unknown">("unknown");
   const [ai, setAi] = useState<"checking" | "ready" | "missing" | "unreachable" | "restricted">("checking");
+  const [proStatus, setProStatus] = useState<"checking" | "active" | "free">(sample ? "active" : "checking");
   const [mic, setMic] = useState<MicState>(support.speech ? "idle" : "unsupported");
   const [micMsg, setMicMsg] = useState<string>();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -77,6 +184,23 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
   const silenceTimer = useRef<number | undefined>(undefined);
   const doneTimer = useRef<number | undefined>(undefined);
   const gotSpeech = useRef(false);
+
+  useEffect(() => {
+    if (sample) { setProStatus("active"); return; }
+    const session = readSession();
+    if (!session) { setProStatus("free"); return; }
+    let cancelled = false;
+    setProStatus("checking");
+    fetch("/api/billing-status", { headers: { Authorization: `Bearer ${session.access_token}` } })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({})) as { status?: string };
+        if (!response.ok) throw new Error("Membership could not be verified.");
+        return data;
+      })
+      .then((data) => { if (!cancelled) setProStatus(data.status === "active" ? "active" : "free"); })
+      .catch(() => { if (!cancelled) setProStatus("free"); });
+    return () => { cancelled = true; };
+  }, [sample]);
 
   useEffect(() => {
     let alive = true;
@@ -199,7 +323,7 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
         <h2>
           Check you're <em>ready</em> before the interview
         </h2>
-        <p>Check your microphone, question detection, and answer workflow. If your interview is running in Zoom or Meet on this same phone, this page cannot capture that app's internal audio; use a second device on speaker or type the question.</p>
+        <p>Check microphone hardware first, then browser speech recognition, question detection, and answer generation as separate steps. If your interview is running in Zoom or Meet on this same phone, this page cannot capture that app's internal audio; use a second device on speaker or type the question.</p>
       </header>
 
       <section className="card" aria-label="Readiness checks">
@@ -214,12 +338,12 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
         />
         <Row
           state={sentenceResult === "ok" ? "pass" : sentenceResult === "silent" || sentenceResult === "failed" ? "fail" : "pending"}
-          title="Recognition actually working"
+          title="Browser speech-to-text service"
           detail={
             sentenceResult === "ok"
               ? "Your speech was turned into text (see step 1)."
               : sentenceResult === "silent"
-                ? "The microphone opened but no speech was recognised."
+                ? "No transcript came back from the browser speech service. Use the separate hardware meter above to check whether the microphone itself is receiving sound."
                 : sentenceResult === "failed"
                   ? "The test stopped with an error."
                   : "Not tested yet. Only a real transcript proves this."
@@ -228,10 +352,10 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
         />
         <Row
           state={ai === "ready" ? "pass" : ai === "checking" ? "pending" : "warn"}
-          title="Generative AI service (optional)"
+          title="Optional Gemini generative AI"
           detail={
             ai === "ready"
-              ? "Paid AI and Pro access are configured. Step 3 measures real response time."
+              ? "Paid Gemini is configured. Pro members can use the optional generative answer enhancement."
               : ai === "checking"
                 ? "Checking…"
                 : ai === "missing"
@@ -239,12 +363,14 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
                     ? "Not connected in this preview. Deploy with a Gemini key to test the fictional demo."
                     : "The site owner hasn't added GEMINI_API_KEY yet."
                   : ai === "restricted"
-                    ? "Live generative AI requires a paid Gemini tier and active Pro membership. The free local practice coach is still available."
-                    : "The server couldn't be reached. The local practice coach is still available."
+                    ? "Paid Gemini is not enabled. Do not send real resumes or personal interview profiles through the unpaid tier. Pro members can still use the local profile-based answer coach without an AI API."
+                    : "The optional Gemini service couldn't be reached. The local Pro answer coach does not depend on it."
           }
-          tag={ai === "ready" ? "AI service configured" : ai === "checking" ? "Checking" : "Local coach available"}
+          tag={ai === "ready" ? "Configured" : ai === "checking" ? "Checking" : sample ? "Demo coach" : proStatus === "active" ? "Local Pro coach" : "Pro only"}
         />
       </section>
+
+      <MicInputSignalTest />
 
       {askConsent && !voiceConsent && (
         <VoiceConsent
@@ -302,8 +428,7 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
         {sentenceResult === "silent" && (
           <Notice kind="error">
             <p>
-              <b>Permission was granted, but nothing was recognised</b> in {NO_SPEECH_MS / 1000} seconds. Check the microphone isn't muted or used by another app (like Zoom), speak
-              closer, and try again.
+              <b>The speech service returned no transcript</b> in {NO_SPEECH_MS / 1000} seconds. First run the separate microphone input meter above. If that meter moves, your hardware works and the browser's speech-recognition service or language setting is the issue. Close apps using the mic, select English (Philippines) or Filipino, and try again.
             </p>
           </Notice>
         )}
@@ -377,21 +502,28 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
         </div>
       </section>
 
-      <section className="card" aria-label="Step 3: AI answer">
+      <section className="card" aria-label="Step 3: interview answer coach">
         <p className="label">Step 3</p>
         <h3>Get an interview answer suggestion</h3>
-        <p className="muted" style={{ margin: "4px 0 14px" }}>
-          Uses {sample ? <>the fictional sample profile ({personName})</> : "your reviewed profile"}. If paid AI is not enabled, InterviewMate uses a clearly labelled local practice draft instead.
-        </p>
-        {ai !== "ready" && <Notice kind="info">Local practice coach is available. It does not call Gemini and is not a generative-AI answer. Use it to structure your own honest response.</Notice>}
-        <button className="btn btn-gold btn-sm" disabled={!currentQ || items[0]?.status === "loading"} onClick={() => ask(currentQ, { force: true, illustrative: sample ? DEMO_QUESTIONS.find((item) => normaliseQuestion(item.question) === normaliseQuestion(currentQ))?.illustrative : undefined })}>
-          <Icon name="spark" size={16} /> {ai === "ready" ? "Generate AI answer" : "Build practice answer"}
-        </button>
-        <div style={{ marginTop: 16 }}>
-          {items.slice(0, 1).map((it) => (
-            <SuggestionCard key={it.id} item={it} latest onRegenerate={() => regenerate(it.id)} />
-          ))}
-        </div>
+        {sample || proStatus === "active" ? <>
+          <p className="muted" style={{ margin: "4px 0 14px" }}>
+            Uses {sample ? <>the fictional sample profile ({personName})</> : "your reviewed profile"}. If paid AI is not enabled, InterviewMate uses a clearly labelled local practice draft instead.
+          </p>
+          {ai !== "ready" && <Notice kind="info">Local answer coach is available. It does not call Gemini and is not a generative-AI answer. Use it to structure your own honest response.</Notice>}
+          <button className="btn btn-gold btn-sm" disabled={!currentQ || items[0]?.status === "loading"} onClick={() => ask(currentQ, { force: true, illustrative: sample ? DEMO_QUESTIONS.find((item) => normaliseQuestion(item.question) === normaliseQuestion(currentQ))?.illustrative : undefined })}>
+            <Icon name="spark" size={16} /> {ai === "ready" ? "Generate AI answer" : "Build practice answer"}
+          </button>
+          <div style={{ marginTop: 16 }}>
+            {items.slice(0, 1).map((it) => (
+              <SuggestionCard key={it.id} item={it} latest onRegenerate={() => regenerate(it.id)} />
+            ))}
+          </div>
+        </> : <div className="mic-pro-lock">
+          <span className="academy-kicker">{proStatus === "checking" ? "CHECKING MEMBERSHIP" : "PRO FEATURE"}</span>
+          <h4>{proStatus === "checking" ? "Verifying your access…" : "Your personal answer coach is part of Pro."}</h4>
+          <p>Free members can test the microphone and browser speech recognition, and try the fictional demo. Pro unlocks answers built from your own reviewed profile and the live interview copilot.</p>
+          <button className="btn btn-primary" onClick={onUpgrade}>Unlock Pro <Icon name="lock" size={14}/></button>
+        </div>}
       </section>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 22 }}>
