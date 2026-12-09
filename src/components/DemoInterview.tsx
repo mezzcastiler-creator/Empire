@@ -3,7 +3,7 @@ import type { ExtractResult, Language } from "../../shared/types";
 import type { IllustrativeRaw } from "../live/demo";
 import { useSuggestions } from "../live/useSuggestions";
 import { SpeechListener, detectSupport, speechProvider, type MicState } from "../live/speech";
-import { speak, stopSpeaking, ttsSupported } from "../live/tts";
+import { INTERVIEWERS, getInterviewer, preloadVoices, setInterviewer, speak, stopSpeaking, ttsSupported, type InterviewerId } from "../live/tts";
 import { reviewAnswer, type AnswerReview } from "../live/answerReview";
 import { useTaglish } from "../lib/lang";
 import { SuggestionCard } from "./SuggestionCard";
@@ -15,7 +15,9 @@ import "./interview.css";
 // The interview simulator: a call you take part in. A simulated interviewer asks each question out
 // loud with live captions; you answer out loud (speech-to-text) or by typing; you get Tagalog help,
 // simple English lines and friendly feedback after each answer. Questions are scripted and the
-// interviewer is a browser voice: it is practice, and it says so.
+// interviewer's voice is a natural recording made offline with an open-source voice model (the
+// browser's voice reads questions built from the person's own job post). It is practice, and it
+// says so.
 
 export interface ScriptedQuestion {
   question: string;
@@ -51,6 +53,8 @@ export function DemoInterview({ profile, questions, sample, personName, language
   const [shown, setShown] = useState("");
   const [voice, setVoice] = useState(ttsSupported());
   const [slow, setSlow] = useState(false);
+  const [who, setWho] = useState<InterviewerId>(getInterviewer);
+  const iv = INTERVIEWERS[who];
   const [talking, setTalking] = useState(false);
   const [answer, setAnswer] = useState("");
   const [interim, setInterim] = useState("");
@@ -82,6 +86,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
       onState: (state, message) => { setMic(state); setMicMsg(message); },
     }, "en-PH");
     listener.current = l;
+    void preloadVoices();
     return () => { l.stop(); window.clearInterval(reveal.current); timers.current.forEach((t) => window.clearTimeout(t)); askToken.current++; stopSpeaking(); };
   }, []);
 
@@ -153,6 +158,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
       };
       setTalking(true);
       const ok = speak(text, {
+        role: "interviewer",
         rate: slow ? 0.8 : 0.95,
         onWord: (charIndex) => {
           if (token !== askToken.current) return;
@@ -177,7 +183,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
     if (!q) return;
     if (voice && ttsSupported()) {
       setTalking(true);
-      speak(q.question, { rate: slow ? 0.8 : 0.95, onEnd: () => setTalking(false) });
+      speak(q.question, { role: "interviewer", rate: slow ? 0.8 : 0.95, onEnd: () => setTalking(false) });
     }
   }
 
@@ -221,7 +227,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
     <main className="sim">
       <header className="sim-head">
         <h2>{sample ? "Interview simulator" : "Practice interview"}: practise a real-feeling call.</h2>
-        <p>The interviewer speaks out loud. You answer out loud or by typing, with Tagalog help and simple English lines on screen. After each answer you get friendly feedback.</p>
+        <p>The interviewer asks each question out loud. You answer out loud or by typing, with simple English lines on screen to help you. After each answer you get friendly feedback.</p>
         {taglish && <p className="sim-tl" lang="tl">Parang totoong interview: magsasalita ang interviewer, at sasagot ka. May tulong sa Tagalog at simpleng English.</p>}
       </header>
 
@@ -235,8 +241,8 @@ export function DemoInterview({ profile, questions, sample, personName, language
         </div>
         <div className="sim-tiles">
           <figure className={`sim-tile${talking ? " is-speaking" : ""}`}>
-            <InterviewerArt className="sim-art" />
-            <figcaption><span>Jordan, interviewer</span>{talking && <em>speaking</em>}</figcaption>
+            <InterviewerArt className="sim-art" who={who} />
+            <figcaption><span>{iv.name}, interviewer</span>{talking && <em>speaking</em>}</figcaption>
           </figure>
           <figure className={`sim-tile sim-you${recording ? " is-speaking" : ""}${phase === "answer" && !recording ? " is-turn" : ""}`}>
             <YouArt className="sim-art" />
@@ -244,12 +250,21 @@ export function DemoInterview({ profile, questions, sample, personName, language
           </figure>
         </div>
         <p className="sim-caption" aria-live="polite">
-          {phase === "ready" ? <span className="sim-muted">Press Start. The interviewer will ask {questions.length} questions out loud.</span> : <><b>Jordan:</b> {shown}{phase === "asking" && <span className="lc-caret" aria-hidden="true" />}</>}
+          {phase === "ready" ? <span className="sim-muted">Press Start. The interviewer will ask {questions.length} questions out loud.</span> : <><b>{iv.name}:</b> {shown}{phase === "asking" && <span className="lc-caret" aria-hidden="true" />}</>}
         </p>
         <div className="sim-controls">
           {phase === "ready" && <button className="btn btn-primary" onClick={() => askQuestion(0)}><Icon name="play" size={16} /> Start the interview</button>}
           {(phase === "asking" || phase === "answer") && <button className="btn btn-ghost btn-sm" onClick={repeat} disabled={!voice}><Icon name="refresh" size={15} /> Repeat question</button>}
           {ttsSupported() && <button className="btn btn-text btn-sm" aria-pressed={slow} onClick={() => setSlow(!slow)}>{slow ? "Slow voice: on" : "Slow voice: off"}</button>}
+          {ttsSupported() && (
+            <div className="sim-who" role="group" aria-label="Interviewer voice">
+              {(Object.keys(INTERVIEWERS) as InterviewerId[]).map((id) => (
+                <button key={id} className={who === id ? "is-on" : ""} aria-pressed={who === id} onClick={() => { setInterviewer(id); setWho(id); }}>
+                  {INTERVIEWERS[id].name}<small>{id === "maya" ? "woman" : "man"}</small>
+                </button>
+              ))}
+            </div>
+          )}
           {ttsSupported() ? (
             <button className="btn btn-text btn-sm" aria-pressed={!voice} onClick={() => { if (voice) stopSpeaking(); setVoice(!voice); }}>
               <Icon name="volume" size={15} /> {voice ? "Voice on" : "Voice off"}
@@ -350,14 +365,14 @@ export function DemoInterview({ profile, questions, sample, personName, language
 
       {phase === "ready" && (
         <section className="sim-intro">
-          <div><Icon name="volume" size={18} /><span><b>Hear the question</b><small>Read out loud by your browser's voice, with captions.</small></span></div>
+          <div><Icon name="volume" size={18} /><span><b>Hear the question</b><small>A natural, human-sounding voice reads each question, with captions.</small></span></div>
           <div><Icon name="mic" size={18} /><span><b>Answer your way</b><small>Out loud (speech-to-text) or by typing.</small></span></div>
-          <div><Icon name="spark" size={18} /><span><b>Get help and feedback</b><small>Tagalog meaning, simple lines, then tips.</small></span></div>
+          <div><Icon name="spark" size={18} /><span><b>Get help and feedback</b><small>What it means, simple lines to say, then tips.</small></span></div>
         </section>
       )}
 
       <Notice>
-        <p><b>This is practice.</b> The questions are scripted and the interviewer is your browser's voice. {sample ? "The sample candidate is fictional." : "Answers are built from the profile you reviewed."} For a real call, use the live copilot.</p>
+        <p><b>This is practice.</b> The questions are scripted. The interviewer's voice is a recording made with an open-source voice model, not a real person{sample ? "" : " (questions built from your job post use your browser's voice)"}. {sample ? "The sample candidate is fictional." : "Answers are built from the profile you reviewed."} For a real call, use the live copilot.</p>
       </Notice>
 
       <div className="sim-foot">

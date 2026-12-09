@@ -128,7 +128,8 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
   const selectedLesson = selectedTrack.lessons.find((lesson) => lesson.id === lessonId) ?? selectedTrack.lessons[0];
   const startTrack = tracks.find((track) => track.id === "start-here-zero-to-va");
   const practiceEntry = practiceMap[selectedLesson.id] ?? { text: "", savedAt: null };
-  const practiceIsSaved = Boolean(practiceEntry.savedAt && practiceEntry.text.trim().length >= 60);
+  const practiceIsSaved = Boolean(practiceEntry.savedAt && practiceEntry.text.trim().length > 0);
+  const quizCorrect = quizChecked && selectedAnswer === selectedLesson.quiz.answer;
   const totalLessons = tracks.reduce((sum, track) => sum + (track.totalLessons ?? track.lessons.length), 0);
   const accessibleLessons = tracks.reduce((sum, track) => sum + track.lessons.length, 0);
   const completedLessons = tracks.flatMap((track) => track.lessons).filter((lesson) => progress[lesson.id]).length;
@@ -193,14 +194,13 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
   function updatePractice(text: string) {
     const next = { ...practiceMap, [selectedLesson.id]: { text, savedAt: null } };
     setPracticeMap(next);
-    setProgress((current) => ({ ...current, [selectedLesson.id]: false }));
     setPracticeMessage(null);
     try { localStorage.setItem(PRACTICE_KEY, JSON.stringify(next)); } catch { /* The practice draft remains in memory for this visit. */ }
   }
 
   function savePractice() {
-    if (practiceEntry.text.trim().length < 60) {
-      setPracticeMessage("Please write at least 60 characters. Explain what you did, what you checked, or what you would do next.");
+    if (!practiceEntry.text.trim()) {
+      setPracticeMessage("Write a few words first. Even one sentence is fine.");
       return;
     }
     const next = { ...practiceMap, [selectedLesson.id]: { text: practiceEntry.text.trim(), savedAt: Date.now() } };
@@ -210,11 +210,8 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
   }
 
   function completeLesson() {
-    if (!quizChecked || selectedAnswer !== selectedLesson.quiz.answer) return;
-    if (!practiceIsSaved) {
-      setPracticeMessage("Save your practice response first. A lesson is complete only after you try the task and pass the knowledge check.");
-      return;
-    }
+    // Beginners finish a lesson by passing the quick check. The written practice is optional.
+    if (!quizCorrect) return;
     setProgress((current) => ({ ...current, [selectedLesson.id]: true }));
     const index = selectedTrack.lessons.findIndex((lesson) => lesson.id === selectedLesson.id);
     const next = selectedTrack.lessons[index + 1];
@@ -380,7 +377,7 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
                   : <button className="academy-lesson-row academy-lesson-locked" key={outline.id} onClick={onUpgrade}><span className="academy-lesson-index locked"><Icon name="lock" size={14}/></span><span className="academy-lesson-copy"><strong>{outline.title}</strong><small>{outline.minutes} min · Full guided lesson, exercise, and assessment</small></span><span className="academy-unlock-label">Pro<Icon name="arrow" size={13}/></span></button>;
               })}
             </div>
-            <aside className="academy-side-card"><span className="academy-kicker">Skills you'll practise</span><div className="academy-side-skills">{selectedTrack.skills.map((skill) => <span key={skill}><Icon name="check" size={14} />{skill}</span>)}</div><div className="academy-side-divider" /><strong>How to get the most from this path</strong><p>Read the workflow, complete the exercise using a realistic scenario, then pass the knowledge check. Copy the templates and adapt them to each client's process.</p><div className="academy-side-progress"><b>{trackProgress(selectedTrack, progress).percent}%</b><span>{isPro ? "Path progress" : "Free preview progress"}</span></div>{!isPro && (selectedTrack.totalLessons ?? selectedTrack.lessons.length) > selectedTrack.lessons.length && <button className="btn btn-primary academy-side-upgrade" onClick={onUpgrade}>Unlock all {selectedTrack.totalLessons} lessons <Icon name="lock" size={14}/></button>}</aside>
+            <aside className="academy-side-card"><span className="academy-kicker">Skills you'll practise</span><div className="academy-side-skills">{selectedTrack.skills.map((skill) => <span key={skill}><Icon name="check" size={14} />{skill}</span>)}</div><div className="academy-side-divider" /><strong>How to get the most from this path</strong><p>Read the lesson, then answer the quick check to finish it. The practice task is optional, for when you feel ready. Copy the templates and adapt them to each client's process.</p><div className="academy-side-progress"><b>{trackProgress(selectedTrack, progress).percent}%</b><span>{isPro ? "Path progress" : "Free preview progress"}</span></div>{!isPro && (selectedTrack.totalLessons ?? selectedTrack.lessons.length) > selectedTrack.lessons.length && <button className="btn btn-primary academy-side-upgrade" onClick={onUpgrade}>Unlock all {selectedTrack.totalLessons} lessons <Icon name="lock" size={14}/></button>}</aside>
           </div>
         </section>
       )}
@@ -394,17 +391,23 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
           <div className="academy-lesson-content">
             {selectedLesson.sections.map((section, index) => <article className="academy-content-section" key={section.heading}><span className="academy-content-number">0{index + 1}</span><div><h2>{section.heading}</h2><p>{section.body}</p>{section.bullets && <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}</div></article>)}
           </div>
-          <div className="academy-exercise"><span className="academy-kicker">Put it into practice</span><h2>Your exercise</h2><p>{selectedLesson.exercise}</p>{selectedLesson.deliverable && <div className="academy-deliverable"><b>What you should finish:</b> {selectedLesson.deliverable}</div>}</div>
-          <section className="academy-practice-submit"><div><span className="academy-kicker">Your workspace</span><h2>Show what you learned</h2><p>Write what you created, the steps you followed, and what you checked. This saves on this device only. It is not sent to Gemini or another AI service.</p></div><textarea value={practiceEntry.text} onChange={(event) => updatePractice(event.target.value)} rows={6} maxLength={12000} placeholder="I started by…
-I used…
-I checked…
-One thing I would improve is…" aria-label="Write your practice work"/><div className="academy-practice-actions"><span>{practiceEntry.text.trim().length} / 60 minimum characters {practiceIsSaved ? "· Saved" : "· Not saved yet"}</span><button className="btn btn-primary" onClick={savePractice}>Save my practice <Icon name="check" size={15}/></button></div>{practiceMessage && <p className={`academy-practice-message ${practiceIsSaved ? "saved" : ""}`} role="status">{practiceMessage}</p>}{selectedLesson.qualityChecks && selectedLesson.qualityChecks.length > 0 && <div className="academy-quality-checks"><b>Check your work before moving on</b><ul>{selectedLesson.qualityChecks.map((check) => <li key={check}>{check}</li>)}</ul></div>}</section>
           {selectedLesson.template && <div className="academy-template-panel"><div><span className="academy-kicker">Takeaway template</span><h2>{selectedLesson.template.title}</h2><p className="muted">Copy this starting point and adapt it to your client's tools and process.</p></div><pre>{selectedLesson.template.content}</pre><CopyButton text={selectedLesson.template.content} label="Copy this template" /></div>}
-          <div className="academy-quiz"><span className="academy-kicker">Knowledge check</span><h2>{selectedLesson.quiz.question}</h2><div className="academy-quiz-options">{selectedLesson.quiz.options.map((option, index) => <button key={option} className={selectedAnswer === index ? "selected" : ""} aria-pressed={selectedAnswer === index} onClick={() => { setSelectedAnswer(index); setQuizChecked(false); }}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div>
-            {quizChecked && <div className={`academy-quiz-feedback ${selectedAnswer === selectedLesson.quiz.answer ? "correct" : "incorrect"}`}><strong>{selectedAnswer === selectedLesson.quiz.answer ? "Correct — well done." : "Not quite. Give it another try."}</strong><p>{selectedLesson.quiz.explanation}</p></div>}
-            <p className="academy-completion-hint">To complete this lesson: save at least 60 characters in your practice workspace and choose the correct quiz answer.</p>
-            <div className="academy-quiz-actions"><button className="btn btn-ghost" disabled={selectedAnswer === null} onClick={() => setQuizChecked(true)}>Check answer</button><button className="btn btn-primary" disabled={!quizChecked || selectedAnswer !== selectedLesson.quiz.answer || !practiceIsSaved} onClick={completeLesson}>{progress[selectedLesson.id] ? "Completed ✓" : "Complete lesson"}<Icon name="arrow" size={16} /></button></div>
+          <div className="academy-quiz"><span className="academy-kicker">Quick check</span><h2>{selectedLesson.quiz.question}</h2><p className="academy-quiz-hint">Tap the answer you think is right. You can try again as many times as you like.</p><div className="academy-quiz-options">{selectedLesson.quiz.options.map((option, index) => {
+              const state = quizChecked && selectedAnswer === index ? (index === selectedLesson.quiz.answer ? " is-right" : " is-wrong") : "";
+              return <button key={option} className={`${selectedAnswer === index ? "selected" : ""}${state}`} aria-pressed={selectedAnswer === index} onClick={() => { setSelectedAnswer(index); setQuizChecked(true); }}><span>{state === " is-right" ? <Icon name="check" size={14} /> : String.fromCharCode(65 + index)}</span>{option}</button>;
+            })}</div>
+            {quizChecked && selectedAnswer !== null && <div className={`academy-quiz-feedback ${quizCorrect ? "correct" : "incorrect"}`} role="status"><strong>{quizCorrect ? "Correct. Well done!" : "Not quite. Read the tip, then try another answer."}</strong><p>{selectedLesson.quiz.explanation}</p></div>}
+            <div className="academy-quiz-actions"><button className="btn btn-primary" disabled={!quizCorrect} onClick={completeLesson}>{progress[selectedLesson.id] ? "Completed ✓ Next lesson" : "Finish lesson"}<Icon name="arrow" size={16} /></button>{!quizCorrect && <span className="academy-completion-hint">Answer the quick check correctly to finish this lesson.</span>}</div>
           </div>
+          <details className="academy-optional">
+            <summary><span><span className="academy-kicker">Optional, for later</span><b>Try it yourself</b><small>Not needed to finish the lesson. Do it when you feel ready.</small></span><Icon name="chev" size={18} /></summary>
+            <div className="academy-optional-body">
+              <div className="academy-exercise"><h2>Your practice task</h2><p>{selectedLesson.exercise}</p>{selectedLesson.deliverable && <div className="academy-deliverable"><b>What to make:</b> {selectedLesson.deliverable}</div>}</div>
+              <section className="academy-practice-submit"><div><h3>Your notes (saved on this device)</h3><p>Not sure what to write? Finish these sentences: “I made…”, “My steps were…”, “I checked…”. One sentence is enough. Nothing is sent to an AI service.</p></div><textarea value={practiceEntry.text} onChange={(event) => updatePractice(event.target.value)} rows={5} maxLength={12000} placeholder="I made…
+My steps were…
+I checked…" aria-label="Your practice notes"/><div className="academy-practice-actions"><span>{practiceIsSaved ? "Saved on this device" : practiceEntry.text.trim() ? "Not saved yet" : "Optional"}</span><button className="btn btn-ghost" onClick={savePractice}>Save my notes <Icon name="check" size={15}/></button></div>{practiceMessage && <p className={`academy-practice-message ${practiceIsSaved ? "saved" : ""}`} role="status">{practiceMessage}</p>}{selectedLesson.qualityChecks && selectedLesson.qualityChecks.length > 0 && <div className="academy-quality-checks"><b>Check your work</b><ul>{selectedLesson.qualityChecks.map((check) => <li key={check}>{check}</li>)}</ul></div>}</section>
+            </div>
+          </details>
         </section>
       )}
     </main>

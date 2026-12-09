@@ -20,7 +20,7 @@ const HOW = [
 ];
 
 export function VaExplainer({ onRoadmap, onAcademy }: { onRoadmap: () => void; onAcademy: () => void }) {
-  const [taglish, setTaglish] = useTaglish();
+  const [taglish] = useTaglish();
   return (
     <section className="lx-section va" aria-labelledby="va-title" data-section>
       <div className="va-head" data-rv>
@@ -30,9 +30,6 @@ export function VaExplainer({ onRoadmap, onAcademy }: { onRoadmap: () => void; o
         <div className="va-def">
           <p>A VA helps a business with computer tasks, <b>from home</b>. You don't need a degree or experience. You need one skill, a laptop (or a phone to start), internet, and proof that you can do the work.</p>
           {taglish && <p className="va-tl" lang="tl"><span>Sa madaling salita</span> Tumutulong ka sa isang negosyo, madalas nasa ibang bansa, gamit ang computer. Sa bahay ka lang, at binabayaran ka nila.</p>}
-          <button className="va-lang" aria-pressed={taglish} onClick={() => setTaglish(!taglish)}>
-            <span className="va-lang-dot" aria-hidden="true" /> Taglish help {taglish ? "on" : "off"}
-          </button>
         </div>
       </div>
 

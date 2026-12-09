@@ -1,6 +1,7 @@
 // Owner-only setup check: asks the server whether sign-up and payments are wired correctly.
 // The server answers with states and plain hints only; no key is ever sent to the browser.
 import { useState } from "react";
+import { useTaglish } from "../lib/lang";
 import "./setup-check.css";
 
 type CheckState = "ok" | "missing" | "fix" | "warn" | "info";
@@ -18,6 +19,7 @@ const LABEL: Record<CheckState, string> = { ok: "Ready", missing: "Missing", fix
 
 export function SetupCheck({ compact = false }: { compact?: boolean }) {
   const [state, setState] = useState<"idle" | "loading" | "done" | "static" | "error">("idle");
+  const [taglish] = useTaglish();
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState("");
 
@@ -43,7 +45,7 @@ export function SetupCheck({ compact = false }: { compact?: boolean }) {
         <div>
           <h2 id="setup-check-title">Owner setup check</h2>
           <p>Checks that sign-up and payments are connected on this Netlify site. It shows only ready or not ready, never your keys.</p>
-          <p className="setup-check-tl" lang="tl">Pindutin para malaman kung tama ang settings mo sa Netlify bago mag-test.</p>
+          {taglish && <p className="setup-check-tl" lang="tl">Pindutin para malaman kung tama ang settings mo sa Netlify bago mag-test.</p>}
         </div>
         <button className="btn btn-primary" onClick={run} disabled={state === "loading"} aria-describedby="setup-check-status">
           {state === "loading" ? "Checking…" : state === "done" ? "Check again" : "Run the check"}
@@ -73,7 +75,7 @@ export function SetupCheck({ compact = false }: { compact?: boolean }) {
             if (!items.length) return null;
             return (
               <div className="setup-check-group" key={area.id}>
-                <h3>{area.title} <small lang="tl">{area.tl}</small></h3>
+                <h3>{area.title}{taglish && <small lang="tl"> {area.tl}</small>}</h3>
                 <ul>
                   {items.map((check) => (
                     <li key={check.id} className={`is-${check.state}`}>

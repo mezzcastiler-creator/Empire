@@ -91,7 +91,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
   const [ready, setReady] = useState<"checking" | "ai" | "local">("checking");
   const [pref, setPref] = useState<MotionPref>(getMotionPref());
   const motion = useMotion();
-  const [taglish, setTaglish] = useTaglish();
+  const [taglish] = useTaglish();
   const root = useRef<HTMLElement>(null);
   const heroScroll = useRef<((p: number) => void) | null>(null);
   useLuxe(root, motion, heroScroll);
@@ -140,9 +140,6 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
             <button className="lx-btn lx-btn-pearl" onClick={onAcademy} data-magnet>Start learning free <Arrow /></button>
             <button className="lx-btn lx-btn-glass" onClick={onDemo}><Icon name="play" size={15} /> Try the interview demo</button>
           </div>
-          <button className="lx-lang lx-in" style={{ "--d": "840ms" } as CSSProperties} aria-pressed={taglish} onClick={() => setTaglish(!taglish)}>
-            <Icon name="globe" size={14} /> Taglish help <b>{taglish ? "On" : "Off"}</b>
-          </button>
         </div>
         <dl className="lx-stats lx-in" style={{ "--d": "900ms" } as CSSProperties}>
           {stats.map((s) => (

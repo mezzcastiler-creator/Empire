@@ -1,3 +1,4 @@
+import { bestBrowserVoice } from "../live/tts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AcademyTrack } from "../academy/catalog";
 import type { InterviewGroup, PracticeScenario, StudioContent } from "../academy/studio-types";
@@ -190,6 +191,8 @@ function VideoClassroom({ onOpenLesson, tracks, isPro, onUpgrade }: { onOpenLess
     window.speechSynthesis.cancel();
     const narration = `${scene.heading}. ${scene.body} ${(scene.bullets ?? []).join(". ")}`;
     const utterance = new SpeechSynthesisUtterance(narration);
+    const voice = bestBrowserVoice();
+    if (voice) { utterance.voice = voice; utterance.lang = voice.lang; }
     utterance.rate = 0.94;
     utterance.pitch = 1;
     utterance.onend = () => setSpeaking(false);

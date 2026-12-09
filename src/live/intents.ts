@@ -37,8 +37,12 @@ export interface Decoded {
   intent: Intent | null;
   type: string;
   typeTl: string;
+  /** What the question is asking, in plain English (shown first). */
+  meaningEn: string;
   meaningTl: string;
   simple: string[];
+  /** A short tip in plain English, and the same tip in Tagalog. */
+  tipEn?: string;
   tip?: string;
   words: { en: string; tl: string }[];
 }
@@ -385,21 +389,85 @@ export function findIntent(question: string): Intent | null {
   return INTENTS.find((intent) => intent.match.some((re) => re.test(q))) ?? null;
 }
 
+// What each kind of question is asking, in plain English. Shown first; the Tagalog meaning is
+// shown only when the person turns Tagalog help on.
+const MEANING_EN: Record<string, (c: DecodeContext) => string> = {
+  "ask-us": () => "They are asking if you have questions for them. Asking one good question shows you are interested.",
+  intro: () => "They want to get to know you: who you are, what you can do, and why you are applying.",
+  tool: (c) => (c.tool ? `They want to know if you can use ${c.tool}, and what you have done with it.` : "They want to know which apps and tools you can use for work."),
+  "why-hire": () => "They are asking why they should choose you, and what you can bring to their team.",
+  "why-job": () => "They want to know why you want this job.",
+  company: () => "They want to know what you know about their company or business.",
+  experience: () => "They are asking if you have done this kind of work before, and for how long.",
+  strength: () => "They want to know what you are best at.",
+  weakness: () => "They are asking about a weakness, and what you are doing to improve it.",
+  timezone: () => "They are asking if you can work during their hours, even in a different time zone.",
+  hours: () => "They want to know how many hours a week you can work, and if you have other jobs or clients.",
+  availability: () => "They want to know when you can start, and which days and times you are free.",
+  english: () => "They are asking about your English and how you communicate.",
+  rate: () => "They are asking how much you want to be paid.",
+  setup: () => "They want to know if your internet and computer are reliable, and what your backup plan is.",
+  prioritise: () => "They want to know how you handle many tasks or deadlines at the same time.",
+  pressure: () => "They want to know how you work when things are busy or urgent.",
+  mistake: () => "They want to know what you do when you make a mistake at work.",
+  difficult: () => "They are asking how you deal with an upset or difficult client or customer.",
+  unclear: () => "They want to know what you do when instructions are not clear, or you don't know what to do.",
+  example: () => "They want a real example: what happened, what you did, and what the result was.",
+  learn: () => "They want to know how you learn a new tool or task, and how quickly.",
+  privacy: () => "They want to know how you keep a client's private information and passwords safe.",
+  communication: () => "They want to know how you give updates, and how fast you reply to messages.",
+  inbox: () => "They are asking how you would organise a client's email and calendar.",
+  social: () => "They are asking how you handle social media, or what you have done with it.",
+  support: () => "They want to know how you would answer and help customers.",
+  data: () => "They want to know how careful and quick you are with data entry and checking.",
+  store: () => "They are asking about online store work: products, listings and orders.",
+  leads: () => "They want to know how you would research and find leads (possible customers).",
+  remote: () => "They are asking if you can work on your own from home, without someone watching.",
+  organised: () => "They want to know how you keep your work neat and organised.",
+  goals: () => "They are asking about your future plans: where you see yourself in a few years.",
+  trial: () => "They are asking if you are willing to do a short test task.",
+  leave: () => "They want to know why you left, or are leaving, your last job.",
+  calls: () => "They are asking if you are comfortable with video calls, your camera, and phone calls.",
+  process: () => "They want you to explain, step by step, how you would do a task.",
+};
+
+const TIP_EN: Record<string, string> = {
+  "ask-us": "Pick only one or two questions.",
+  intro: "Keep it to 30 to 60 seconds. They don't need your whole life story.",
+  tool: "If you haven't used it, say so honestly. That is better than pretending.",
+  "why-job": "Give a real reason that is about the work itself.",
+  company: "Read their website before the interview.",
+  experience: "It's okay to be a beginner. Never invent a client; talk about your practice projects.",
+  weakness: "Pick a real weakness that isn't serious, and say how you are fixing it.",
+  timezone: "Make sure you can really work those hours before you say yes.",
+  english: "It's okay to go slowly. Being clear matters more than being fast.",
+  rate: "Research the usual rate for your service first.",
+  example: "Three parts: the situation, what you did, the result. Keep it true.",
+  trial: "Careful: a big unpaid 'test' can be a scam. A real test task is short.",
+  leave: "Don't speak badly about your last employer. Stay positive.",
+  process: "If you didn't understand, it's okay to ask them to repeat. That is better than a wrong answer.",
+};
+const GENERAL_TIP_EN = "If you didn't understand, it's okay to ask them to repeat. That is better than a wrong answer.";
+
 export function decodeQuestion(question: string, profile: ExtractResult, personName?: string): Decoded {
   const ctx = contextFrom(profile, question, personName);
   const intent = findIntent(question);
   const words = keyWords(question);
   if (intent) {
-    return { intent, type: intent.type, typeTl: intent.typeTl, meaningTl: intent.tl(ctx), simple: intent.simple(ctx), tip: intent.tip, words };
+    return { intent, type: intent.type, typeTl: intent.typeTl, meaningEn: (MEANING_EN[intent.id] ?? (() => "They are asking you a question about your work."))(ctx), meaningTl: intent.tl(ctx), simple: intent.simple(ctx), tipEn: TIP_EN[intent.id], tip: intent.tip, words };
   }
   return {
     intent: null,
     type: "General question",
     typeTl: "Pangkalahatang tanong",
+    meaningEn: words.length
+      ? `This is a general question. Look at the key words below. If it isn't clear, you can say: "Sorry, could you say that again, please?"`
+      : `The question wasn't clear. You can say: "Sorry, could you say that again, please?"`,
     meaningTl: words.length
       ? `Hindi ko matukoy nang sigurado ang uri ng tanong. Tingnan ang mahahalagang salita sa ibaba. Kung hindi malinaw, puwede mong sabihin: "Sorry, could you say that again, please?"`
       : `Hindi ko matukoy ang tanong. Puwede mong sabihin: "Sorry, could you say that again, please?"`,
     simple: ["Thank you for the question.", "In my practice work, I [what you did that fits this question].", "I always check my work, and I ask when something is unclear."],
+    tipEn: GENERAL_TIP_EN,
     tip: "Kung hindi mo naintindihan, okay lang magpaulit. Mas mabuti iyon kaysa sumagot nang mali.",
     words,
   };

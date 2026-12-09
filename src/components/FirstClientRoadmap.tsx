@@ -15,7 +15,7 @@ export function FirstClientRoadmap({ onOpenTool, onMicTest, onAcademy, onDemo }:
   onDemo: () => void;
 }) {
   const [done, setDone] = useStored<Record<string, boolean>>(KEYS.roadmap, {});
-  const [taglish, setTaglish] = useTaglish();
+  const [taglish] = useTaglish();
   const count = Object.values(done).filter(Boolean).length;
   const firstOpen = ROADMAP.findIndex((step) => step.todo.some((_, i) => !done[`${step.id}-${i}`]));
   const [open, setOpen] = useState(firstOpen === -1 ? 0 : firstOpen);
@@ -35,7 +35,6 @@ export function FirstClientRoadmap({ onOpenTool, onMicTest, onAcademy, onDemo }:
         <div className="roadmap-meta">
           <div className="tools-meter" role="progressbar" aria-label="Roadmap progress" aria-valuemin={0} aria-valuemax={ROADMAP_TASKS} aria-valuenow={count}><span style={{ width: `${(count / ROADMAP_TASKS) * 100}%` }} /></div>
           <b>{count}/{ROADMAP_TASKS}</b>
-          <button className="roadmap-lang" aria-pressed={taglish} onClick={() => setTaglish(!taglish)}><Icon name="globe" size={14} /> Taglish {taglish ? "on" : "off"}</button>
         </div>
       </div>
 

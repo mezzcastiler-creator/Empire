@@ -5,17 +5,21 @@ import type { CSSProperties } from "react";
 
 type P = { className?: string; style?: CSSProperties };
 
-/** The interviewer on the call: a friendly person with glasses, in a soft lilac room. */
-export function InterviewerArt({ className, style }: P) {
+/** The interviewer on the call, in a soft lilac room: Jordan (glasses) or Maya (long hair, earrings). */
+export function InterviewerArt({ className, style, who = "jordan" }: P & { who?: "maya" | "jordan" }) {
+  const maya = who === "maya";
+  const id = maya ? "im" : "ia";
   return (
     <svg className={className} style={style} viewBox="0 0 240 180" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="ia-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3a3478" /><stop offset="1" stopColor="#1e1c44" /></linearGradient>
-        <radialGradient id="ia-light" cx="0.78" cy="0.12" r="0.7"><stop offset="0" stopColor="#bba5ff" stopOpacity=".55" /><stop offset="1" stopColor="#bba5ff" stopOpacity="0" /></radialGradient>
-        <linearGradient id="ia-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8be3e5" /><stop offset="1" stopColor="#4fa9b8" /></linearGradient>
+        <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3a3478" /><stop offset="1" stopColor="#1e1c44" /></linearGradient>
+        <radialGradient id={`${id}-light`} cx="0.78" cy="0.12" r="0.7"><stop offset="0" stopColor="#bba5ff" stopOpacity=".55" /><stop offset="1" stopColor="#bba5ff" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`${id}-top`} x1="0" y1="0" x2="0" y2="1">
+          {maya ? <><stop offset="0" stopColor="#e9a8d7" /><stop offset="1" stopColor="#b26fb0" /></> : <><stop offset="0" stopColor="#8be3e5" /><stop offset="1" stopColor="#4fa9b8" /></>}
+        </linearGradient>
       </defs>
-      <rect width="240" height="180" fill="url(#ia-bg)" />
-      <rect width="240" height="180" fill="url(#ia-light)" />
+      <rect width="240" height="180" fill={`url(#${id}-bg)`} />
+      <rect width="240" height="180" fill={`url(#${id}-light)`} />
       {/* shelf and plant */}
       <rect x="22" y="44" width="62" height="4" rx="2" fill="#bba5ff" opacity=".35" />
       <rect x="28" y="26" width="10" height="18" rx="2" fill="#e9a8d7" opacity=".7" />
@@ -23,20 +27,33 @@ export function InterviewerArt({ className, style }: P) {
       <path d="M196 60c-8-14-2-26 6-30-1 10 4 16 2 30z" fill="#8be3e5" opacity=".55" />
       <path d="M200 62c4-16 16-20 22-18-6 8-8 14-18 20z" fill="#8be3e5" opacity=".4" />
       <rect x="192" y="60" width="18" height="16" rx="4" fill="#fbfaff" opacity=".25" />
+      {/* hair behind the shoulders (Maya) */}
+      {maya && <path d="M88 84c-4-30 12-46 32-46s36 16 32 46c4 18 2 34-4 46H92c-6-12-8-28-4-46z" fill="#2a2140" />}
       {/* body */}
-      <path d="M62 180c4-36 28-54 58-54s54 18 58 54z" fill="url(#ia-top)" />
-      <path d="M104 128l16 22 16-22" fill="#fbfaff" opacity=".9" />
+      <path d="M62 180c4-36 28-54 58-54s54 18 58 54z" fill={`url(#${id}-top)`} />
+      <path d={maya ? "M106 128c4 10 24 10 28 0" : "M104 128l16 22 16-22"} fill={maya ? "none" : "#fbfaff"} stroke={maya ? "#fbfaff" : "none"} strokeWidth="3" opacity=".9" />
       {/* neck and head */}
-      <rect x="110" y="104" width="20" height="26" rx="9" fill="#c98f6b" />
-      <ellipse cx="120" cy="84" rx="27" ry="31" fill="#d9a07a" />
+      <rect x="110" y="104" width="20" height="26" rx="9" fill={maya ? "#b87d5c" : "#c98f6b"} />
+      <ellipse cx="120" cy="84" rx="27" ry="31" fill={maya ? "#c98f6b" : "#d9a07a"} />
       {/* hair */}
-      <path d="M92 82c-2-26 14-40 30-40 18 0 32 12 30 38-6-12-16-20-30-20-14 0-24 8-30 22z" fill="#2a2140" />
-      {/* glasses */}
-      <g fill="none" stroke="#24234b" strokeWidth="2.4">
-        <rect x="100" y="80" width="16" height="12" rx="5" />
-        <rect x="124" y="80" width="16" height="12" rx="5" />
-        <path d="M116 85h8" />
-      </g>
+      {maya
+        ? <path d="M92 86c-2-28 12-42 28-42 18 0 32 12 30 40-8-14-20-22-34-22-10 4-18 12-24 24z" fill="#2a2140" />
+        : <path d="M92 82c-2-26 14-40 30-40 18 0 32 12 30 38-6-12-16-20-30-20-14 0-24 8-30 22z" fill="#2a2140" />}
+      {maya ? (
+        <>
+          {/* eyes and earrings */}
+          <circle cx="109" cy="86" r="2.6" fill="#24234b" />
+          <circle cx="131" cy="86" r="2.6" fill="#24234b" />
+          <circle cx="93" cy="96" r="3" fill="#e5c77b" />
+          <circle cx="147" cy="96" r="3" fill="#e5c77b" />
+        </>
+      ) : (
+        <g fill="none" stroke="#24234b" strokeWidth="2.4">
+          <rect x="100" y="80" width="16" height="12" rx="5" />
+          <rect x="124" y="80" width="16" height="12" rx="5" />
+          <path d="M116 85h8" />
+        </g>
+      )}
       {/* smile */}
       <path className="ia-mouth" d="M112 101c4 4 12 4 16 0" fill="none" stroke="#7a3f3a" strokeWidth="2.4" strokeLinecap="round" />
       <circle cx="103" cy="98" r="4" fill="#e9a8d7" opacity=".45" />

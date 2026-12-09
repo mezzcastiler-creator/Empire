@@ -5,6 +5,7 @@ import { RESCUES } from "../live/rescue";
 import { speak, stopSpeaking, ttsSupported } from "../live/tts";
 import { useTaglish } from "../lib/lang";
 import { CopyButton, Icon } from "./ui";
+import { LineVoice } from "./LineVoice";
 
 // Live help for people who are not confident in English:
 //  - QuestionHelper: what the question means in Tagalog, its type, key words, and three short lines
@@ -16,28 +17,22 @@ export function QuestionHelper({ question, profile, personName, compact = false 
   const decoded = useMemo(() => decodeQuestion(question, profile, personName), [question, profile, personName]);
   const [taglish] = useTaglish();
   const [prompter, setPrompter] = useState(false);
-  const [saying, setSaying] = useState<number | null>(null);
-  const canSpeak = ttsSupported();
+  const hasBlanks = decoded.simple.some(needsFilling);
 
   useEffect(() => () => stopSpeaking(), []);
-
-  const say = (i: number) => {
-    if (saying === i) { stopSpeaking(); setSaying(null); return; }
-    setSaying(i);
-    speak(decoded.simple[i], { rate: 0.85, onEnd: () => setSaying((s) => (s === i ? null : s)) });
-  };
 
   return (
     <section className={`qhelp${compact ? " is-compact" : ""}`} aria-label="Question helper">
       <div className="qhelp-top">
         <span className="qhelp-type"><Icon name="spark" size={13} /> {decoded.type}{taglish && <small lang="tl">{decoded.typeTl}</small>}</span>
       </div>
-      <div className="qhelp-meaning" lang="tl">
-        <b>Ibig sabihin</b>
-        <p>{decoded.meaningTl}</p>
+      <div className="qhelp-meaning">
+        <b>What they're asking</b>
+        <p>{decoded.meaningEn}</p>
+        {taglish && <p className="qhelp-meaning-tl" lang="tl"><span>Sa Tagalog</span>{decoded.meaningTl}</p>}
       </div>
-      {decoded.words.length > 0 && (
-        <ul className="qhelp-words" aria-label="Key words">
+      {taglish && decoded.words.length > 0 && (
+        <ul className="qhelp-words" aria-label="Key words in Tagalog">
           {decoded.words.map((w) => <li key={w.en}><b>{w.en}</b> <span lang="tl">{w.tl}</span></li>)}
         </ul>
       )}
@@ -49,27 +44,24 @@ export function QuestionHelper({ question, profile, personName, compact = false 
             <CopyButton text={decoded.simple.join(" ")} label="Copy" />
           </span>
         </div>
+        <p className="qhelp-mine"><Icon name="mic" size={13} /><span>Tap <b>Record</b> to save a line in your own voice. After that, the play button uses your voice. Recordings stay on this device and are never uploaded.</span></p>
         <ol className="qhelp-lines">
           {decoded.simple.map((line, i) => (
             <li key={line} className={needsFilling(line) ? "has-blank" : ""}>
-              <span>{line}</span>
-              {canSpeak && (
-                <button className={`qhelp-hear${saying === i ? " is-on" : ""}`} onClick={() => say(i)} aria-label={saying === i ? "Stop reading this line" : `Hear how to say line ${i + 1}`}>
-                  <Icon name={saying === i ? "stop" : "volume"} size={14} />
-                </button>
-              )}
+              <span className="qhelp-line">{line}</span>
+              <LineVoice text={line} index={i} fill={needsFilling(line)} />
             </li>
           ))}
         </ol>
-        {decoded.simple.some(needsFilling) && <p className="qhelp-fill">Words in [brackets] are for you to fill in with your real details{taglish && <span lang="tl"> (palitan ng totoong detalye mo)</span>}.</p>}
-        {decoded.tip && taglish && <p className="qhelp-tip" lang="tl"><Icon name="info" size={13} /> {decoded.tip}</p>}
+        {hasBlanks && <p className="qhelp-fill">Words in [brackets] are for your real details. Say the line with your details, then record it.{taglish && <span lang="tl"> Palitan ng totoong detalye mo, saka i-record.</span>}</p>}
+        {decoded.tipEn && <p className="qhelp-tip"><Icon name="info" size={13} /><span>{decoded.tipEn}{taglish && decoded.tip && <span className="qhelp-tip-tl" lang="tl">{decoded.tip}</span>}</span></p>}
       </div>
-      {prompter && <Teleprompter title={question} lines={decoded.simple} meaning={decoded.meaningTl} onClose={() => setPrompter(false)} />}
+      {prompter && <Teleprompter title={question} lines={decoded.simple} meaning={decoded.meaningEn} meaningTl={taglish ? decoded.meaningTl : undefined} onClose={() => setPrompter(false)} />}
     </section>
   );
 }
 
-export function Teleprompter({ title, lines, meaning, onClose }: { title: string; lines: string[]; meaning?: string; onClose: () => void }) {
+export function Teleprompter({ title, lines, meaning, meaningTl, onClose }: { title: string; lines: string[]; meaning?: string; meaningTl?: string; onClose: () => void }) {
   const [at, setAt] = useState(0);
   const [slow, setSlow] = useState(true);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -97,7 +89,8 @@ export function Teleprompter({ title, lines, meaning, onClose }: { title: string
         <p className="prompter-q">“{title}”</p>
         <button ref={closeRef} className="prompter-x" onClick={onClose} aria-label="Close big text"><Icon name="x" size={20} /></button>
       </div>
-      {meaning && <p className="prompter-tl" lang="tl">{meaning}</p>}
+      {meaning && <p className="prompter-meaning">{meaning}</p>}
+      {meaningTl && <p className="prompter-tl" lang="tl">{meaningTl}</p>}
       <ol className="prompter-lines">
         {lines.map((line, i) => (
           <li key={line} className={i === at ? "is-on" : i < at ? "is-done" : ""}>
@@ -120,7 +113,6 @@ export function RescueTray({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const [shown, setShown] = useState<string | null>(null);
   const [taglish] = useTaglish();
-  const canSpeak = ttsSupported();
   const current = RESCUES.find((r) => r.id === shown);
   return (
     <section className={`rescue${open ? " is-open" : ""}`} aria-label="Phrases for when you are stuck">
@@ -136,7 +128,7 @@ export function RescueTray({ defaultOpen = false }: { defaultOpen?: boolean }) {
               <p className="rescue-big">{current.en}</p>
               {taglish && <p className="rescue-tl" lang="tl">{current.tl}</p>}
               <div className="rescue-now-actions">
-                {canSpeak && <button className="btn btn-ghost btn-sm" onClick={() => speak(current.en, { rate: 0.85 })}><Icon name="volume" size={14} /> Hear it</button>}
+                <LineVoice text={current.en} index={0} fill={needsFilling(current.en)} />
                 <CopyButton text={current.en} label="Copy" />
               </div>
             </div>

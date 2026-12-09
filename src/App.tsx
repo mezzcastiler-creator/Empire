@@ -26,6 +26,7 @@ import { Notice } from "./components/ui";
 import { ScrollRail } from "./components/ScrollRail";
 import { SetupCheck } from "./components/SetupCheck";
 import { completeAuthRedirect, restoreSession, type AuthSession } from "./lib/auth";
+import { useTaglish } from "./lib/lang";
 
 // The Academy carries the full lesson catalogue, so it loads only when opened.
 const CareerTools = lazy(() => import("./components/CareerTools").then((module) => ({ default: module.CareerTools })));
@@ -41,6 +42,7 @@ export default function App() {
   const [view, setView] = useState<View>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("setup-check") ? "setup-check" : "landing"));
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [taglish, setTaglish] = useTaglish();
   const [accountTab, setAccountTab] = useState<AccountTab>("signin");
   const [accountNotice, setAccountNotice] = useState<AccountNotice | null>(null);
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
@@ -287,6 +289,10 @@ export default function App() {
             <button className="top-link" onClick={() => setView("hub")}>My interview</button>
           )}
         </nav>
+        <button className="lang-switch" type="button" role="switch" aria-checked={taglish} aria-label="Tagalog help" onClick={() => setTaglish(!taglish)} title={taglish ? "Tagalog help is on. Tap to show English only." : "Show Tagalog help under the English text"}>
+          <span className="lang-switch-track" aria-hidden="true"><i /></span>
+          <span className="lang-switch-label">Tagalog<span className="lang-switch-word"> help</span></span>
+        </button>
         <button className="mobile-plans-button" onClick={() => openPlans(view)} aria-label="Compare membership plans">Plans</button>
         <button className="mobile-account-button" onClick={() => { setAccountTab(authSession ? "plans" : "signin"); setAccountOpen(true); }} aria-label={authSession ? "Open my account" : "Sign in or register"}>
           {authSession ? "Account" : "Sign in"}

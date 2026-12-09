@@ -138,8 +138,9 @@ export function LiveCallShowcase({ onDemo, onMicTest }: { onDemo: () => void; on
               <p className="lc-note">The interviewer is talking. You just listen; no typing.</p>
             </>}
             {step === 1 && <>
-              <span className="lc-pill lc-pill-gold">Ibig sabihin (meaning)</span>
-              <p className="lc-big" lang="tl">“Tinatanong niya kung may karanasan ka na sa Canva, at ano na ang nagawa mo.”</p>
+              <span className="lc-pill lc-pill-gold">What they're asking</span>
+              <p className="lc-big">“They want to know if you have used Canva, and what you made with it.”</p>
+              {taglish && <p className="lc-tl" lang="tl">Tinatanong niya kung may karanasan ka na sa Canva, at ano na ang nagawa mo.</p>}
               <p className="lc-note">Question type: <b>your experience</b>. Practice projects count, as long as you say they're practice.</p>
             </>}
             {step === 2 && <>

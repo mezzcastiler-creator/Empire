@@ -737,3 +737,68 @@ input, textarea, [contenteditable] { caret-color: var(--accent); }
 input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--accent); }
 a { text-underline-offset: 0.2em; }
 .tabular, time, .sim-timer, .tools-tile b { font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   Tagalog help switch (top bar, every page). English is the original; Tagalog is opt-in.
+   ========================================================================== */
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 36px; margin-left: 10px; padding: 0 13px 0 9px;
+  border: 1px solid rgba(80, 48, 181, 0.2); border-radius: 999px; color: var(--ink); background: rgba(255, 255, 255, 0.72);
+  font: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.lang-switch:hover { border-color: rgba(80, 48, 181, 0.38); box-shadow: 0 6px 18px -10px rgba(80, 48, 181, 0.55); }
+.lang-switch:focus-visible { outline: 3px solid rgba(118, 84, 232, 0.45); outline-offset: 2px; }
+.lang-switch-track { position: relative; width: 30px; height: 18px; border-radius: 999px; background: #d8d2ee; transition: background 0.25s; }
+.lang-switch-track i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(36, 35, 75, 0.35); transition: transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.lang-switch[aria-checked="true"] .lang-switch-track { background: var(--violet-grad); }
+.lang-switch[aria-checked="true"] .lang-switch-track i { transform: translateX(12px); }
+html:not(.lx-scrolled) .shell.is-landing .lang-switch { border-color: rgba(255, 255, 255, 0.24); color: #fbfaff; background: rgba(255, 255, 255, 0.07); }
+html:not(.lx-scrolled) .shell.is-landing .lang-switch-track { background: rgba(255, 255, 255, 0.28); }
+@media (max-width: 720px) {
+  .lang-switch { min-height: 36px; margin-left: 0; padding: 0 9px 0 6px; gap: 6px; font-size: 11.5px; }
+  .lang-switch-word { display: none; }
+  .lang-switch-track { width: 26px; height: 16px; }
+  .lang-switch-track i { width: 12px; height: 12px; }
+  .lang-switch[aria-checked="true"] .lang-switch-track i { transform: translateX(10px); }
+}
+@media (prefers-reduced-motion: reduce) { .lang-switch-track i { transition: none; } }
+
+/* ==========================================================================
+   Academy lesson end (v3.10): a tap-to-answer quick check finishes the lesson;
+   the written practice is optional and folded away.
+   ========================================================================== */
+.academy-quiz-hint { margin: -6px 0 14px; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+.academy-quiz-options button { transition: border-color 0.2s, background 0.2s, transform 0.15s; }
+.academy-quiz-options button:active { transform: scale(0.99); }
+.academy-quiz-options button.is-right { border-color: #6fbf86; background: #eef9f1; color: #1f4d2b; }
+.academy-quiz-options button.is-right > span { color: #fff; background: #2f8f4e; border-color: #2f8f4e; }
+.academy-quiz-options button.is-wrong { border-color: #e8b2a0; background: #fff5f1; animation: academy-nudge 0.32s ease; }
+@keyframes academy-nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.academy-quiz-actions { align-items: center; flex-wrap: wrap; }
+.academy-quiz-actions .academy-completion-hint { margin: 0; color: var(--ink-3); font-size: 13.5px; }
+.academy-optional { margin-top: 14px; border: 1px dashed var(--line-strong); border-radius: 18px; background: rgba(255, 255, 255, 0.6); }
+.academy-optional > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; cursor: pointer; list-style: none; }
+.academy-optional > summary::-webkit-details-marker { display: none; }
+.academy-optional > summary > span { display: grid; gap: 3px; }
+.academy-optional > summary b { color: var(--ink); font-size: 18px; }
+.academy-optional > summary small { color: var(--ink-3); font-size: 13.5px; }
+.academy-optional > summary svg { flex: none; color: var(--ink-3); transition: transform 0.25s; }
+.academy-optional[open] > summary svg { transform: rotate(180deg); }
+.academy-optional > summary:focus-visible { outline: 3px solid rgba(118, 84, 232, 0.4); outline-offset: 2px; border-radius: 18px; }
+.academy-optional-body { padding: 0 14px 14px; }
+.academy-optional-body .academy-exercise { margin-top: 0; }
+.academy-optional-body .academy-practice-submit h3 { margin: 0; color: var(--ink); font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { .academy-quiz-options button.is-wrong { animation: none; } .academy-optional > summary svg { transition: none; } }
+/* Phones: the Tagalog switch takes the place of "Plans" (Plans stays in the menu). */
+@media (max-width: 480px) {
+  .mobile-plans-button { display: none !important; }
+  .topbar { gap: 6px; }
+  .brand-name { font-size: 13px; }
+  .lang-switch { padding: 0 8px 0 5px; gap: 5px; font-size: 11px; }
+}
+@media (max-width: 374px) {
+  .lang-switch-label { font-size: 0; }
+  .lang-switch-label::after { content: "TL"; font-size: 11px; }
+  .brand-name { font-size: 12px; }
+}

@@ -1,6 +1,7 @@
-// "Taglish help": short Tagalog/Taglish explanations shown under the key English text, for
-// beginners who read English slowly. On by default; the choice is kept on this device and every
-// component that uses the hook updates together.
+// "Tagalog help": short Tagalog explanations shown under the English text, for beginners who read
+// English slowly. English is the original and comes first; Tagalog help is off until the person
+// turns it on with the switch at the top of every page. The choice is kept on this device and
+// every component that uses the hook updates together.
 
 import { useEffect, useState } from "react";
 
@@ -9,9 +10,9 @@ const listeners = new Set<(on: boolean) => void>();
 
 export function readTaglish(): boolean {
   try {
-    return localStorage.getItem(KEY) !== "off";
+    return localStorage.getItem(KEY) === "on";
   } catch {
-    return true;
+    return false;
   }
 }
 

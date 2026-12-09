@@ -73,18 +73,30 @@ export const DEMO_QUESTIONS: DemoQuestion[] = [
   },
 ];
 
+/** Questions that never change. Each has a natural voice clip (public/voice/). */
+export const FIXED_PRACTICE_QUESTIONS = {
+  intro: "Can you tell me a little about yourself?",
+  whyRole: "Why are you interested in this role?",
+  strongest: "What are you strongest at professionally?",
+  proud: "Tell me about a project you are proud of.",
+  difficult: "Tell me about a time you handled a difficult situation.",
+  improve: "What would you like to improve in your first 90 days?",
+  questions: "What questions do you have for us?",
+} as const;
+
 export function practiceQuestions(p: ExtractResult): string[] {
-  const role = p.job.title && p.job.title !== "Not stated" ? p.job.title : "this role";
+  const F = FIXED_PRACTICE_QUESTIONS;
+  const role = p.job.title && p.job.title !== "Not stated" ? p.job.title : "";
   const company = p.job.company && p.job.company !== "Not stated" ? ` at ${p.job.company}` : "";
   const skill = p.job.requiredSkills[0] ?? p.candidate.skills[0];
   const resp = p.job.responsibilities[0];
   return [
-    "Can you tell me a little about yourself?",
-    `Why are you interested in the ${role} position${company}?`,
-    skill ? `What experience do you have with ${skill}?` : "What are you strongest at professionally?",
-    resp ? `This role involves this: ${resp.replace(/\.$/, "")}. How would you approach it?` : "Tell me about a project you are proud of.",
-    "Tell me about a time you handled a difficult situation.",
-    "What would you like to improve in your first 90 days?",
-    "What questions do you have for us?",
+    F.intro,
+    role ? `Why are you interested in the ${role} position${company}?` : F.whyRole,
+    skill ? `What experience do you have with ${skill}?` : F.strongest,
+    resp ? `This role involves this: ${resp.replace(/\.$/, "")}. How would you approach it?` : F.proud,
+    F.difficult,
+    F.improve,
+    F.questions,
   ];
 }

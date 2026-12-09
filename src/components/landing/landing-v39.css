@@ -326,3 +326,4 @@ html[data-motion="lite"] .lc-aura i { animation: none; }
 
 /* Plan names as real headings (they were small tags). */
 .lx-plan-name { margin: 0 0 6px; color: var(--w); font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.lc-tl { margin: 6px 0 0; color: #8a3f7a; font-size: 14.5px; line-height: 1.5; }
