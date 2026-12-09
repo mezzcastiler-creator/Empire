@@ -1,8 +1,19 @@
-# InterviewMate AI v3.9 — VA Career Studio
+# InterviewMate AI v3.10 — VA Career Studio
 
 **Learn a skill. Build proof. Prepare for your first client.**
 
 InterviewMate AI is an original VA training and interview-preparation platform. It is designed for people starting with no VA knowledge and guides them from understanding the role, choosing a niche, setting up tools, practising real workflows, building an honest portfolio, applying for work, and preparing for client interviews.
+
+## What's new in v3.10
+
+Full list with the reason for each change: `docs/WHAT-CHANGED-AND-WHY-v3.10.md`.
+
+- **English first.** Tagalog help is off by default. One "Tagalog help" switch at the top turns it on everywhere.
+- **Natural interviewer voice.** Pre-made clips from an open-source voice model (Kokoro, Apache-2.0) for the fixed practice questions and coach lines. Choose Maya (woman) or Jordan (man). Questions built from your own job post use the best voice in your browser.
+- **Record your own voice.** Every suggested answer line has Record, Play, Redo and Delete. The recording stays on your device and is never uploaded. It is not voice cloning.
+- **Start here.** Five first steps for total beginners on the home page, each opening the right tool, with a small word list (VA, client, niche, portfolio).
+- **Easier lessons.** Finish a lesson with the quick quiz. The writing task is now optional.
+- **Security check** of payments, Pro access and premium content: `docs/SECURITY-CHECK-v3.10.md`.
 
 ## What's new in v3.9
 
