@@ -1,0 +1,425 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { AnalysisResult, ExtractResult, GenerateRequest, Language, Materials, QuestionSet } from "../shared/types";
+import { normalizeAnalysis, normalizeExtract, normalizeQuestions } from "../shared/validate";
+import { AppError, PREVIEW, generate, getStatus } from "./lib/api";
+import { buildLocalAnalysis, buildLocalExtract, buildLocalQuestions } from "./lib/localCareerCoach";
+import { mergeCounts, redact, type RedactionCounts } from "./lib/redact";
+import { initialDraft, type Draft } from "./state";
+import { DEMO_PERSON, DEMO_PROFILE, DEMO_QUESTIONS, practiceQuestions } from "./live/demo";
+import { Landing } from "./components/Landing";
+import { Stepper } from "./components/Stepper";
+import { ResumeStep } from "./components/ResumeStep";
+import { RoleStep } from "./components/RoleStep";
+import { ReviewStep } from "./components/ReviewStep";
+import { Working } from "./components/Working";
+import { ProfileEditor } from "./components/ProfileEditor";
+import { Hub } from "./components/Hub";
+import { DemoInterview } from "./components/DemoInterview";
+import { LiveCopilot } from "./components/LiveCopilot";
+import { Results, type ResultStage, type SectionState } from "./components/Results";
+import { MicTest } from "./components/MicTest";
+import { Academy } from "./components/Academy";
+import { AccountCenter } from "./components/AccountCenter";
+import { Notice } from "./components/ui";
+import { restoreSession, type AuthSession } from "./lib/auth";
+
+type View = "landing" | "demo" | "demo-live" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
+
+const idle = <T,>(): SectionState<T> => ({ status: "idle", progress: 0 });
+const errorMessage = (err: unknown) => (err instanceof AppError ? err.message : "Something unexpected went wrong. Please try again.");
+
+export default function App() {
+  const [view, setView] = useState<View>("landing");
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountTab, setAccountTab] = useState<"signin" | "register" | "plans">("signin");
+  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
+  const [draft, setDraft] = useState<Draft>(initialDraft);
+  const [profile, setProfile] = useState<ExtractResult | null>(null);
+  const [extractError, setExtractError] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<SectionState<AnalysisResult>>(idle);
+  const [behavioral, setBehavioral] = useState<SectionState<QuestionSet>>(idle);
+  const [role, setRole] = useState<SectionState<QuestionSet>>(idle);
+  const [prepLanguage, setPrepLanguage] = useState<Language>("english");
+  const [localPrep, setLocalPrep] = useState(false);
+  // Voice-processing consent: separate from the AI data consent, kept in memory for this visit only.
+  const [voiceConsent, setVoiceConsent] = useState(false);
+  const [micTestBack, setMicTestBack] = useState<View>("landing");
+  const [academyBack, setAcademyBack] = useState<View>("landing");
+  const openMicTest = (from: View) => {
+    setMicTestBack(from);
+    setView("mictest");
+  };
+  const openAcademy = (from: View) => {
+    setAcademyBack(from);
+    setView("academy");
+  };
+  const profileRef = useRef<ExtractResult | null>(null);
+  const aborts = useRef<AbortController[]>([]);
+
+  const update = useCallback((patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch })), []);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    setMobileMenuOpen(false);
+  }, [view]);
+
+  useEffect(() => {
+    restoreSession().then(setAuthSession);
+    const payment = new URLSearchParams(window.location.search).get("payment");
+    if (payment === "success" || payment === "cancelled") {
+      setAccountTab("plans");
+      setAccountOpen(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authSession) return;
+    const refreshIn = Math.max(1000, authSession.expires_at * 1000 - Date.now() - 60_000);
+    const timer = window.setTimeout(() => { restoreSession().then(setAuthSession); }, refreshIn);
+    return () => window.clearTimeout(timer);
+  }, [authSession?.expires_at]);
+
+  // Nothing is saved, so warn before leaving with work in progress.
+  useEffect(() => {
+    const dirty = draft.resume !== null;
+    const handler = (e: BeforeUnloadEvent) => {
+      if (dirty) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [draft.resume]);
+
+  // Everything that leaves the browser is built here, after redaction.
+  const { materials, counts } = useMemo((): { materials: Materials; counts: RedactionCounts } => {
+    const name = draft.name.trim();
+    const r = redact(draft.resume?.text ?? "", { name });
+    let total = r.counts;
+    const extraSources = draft.extras
+      .filter((e) => e.text.trim())
+      .map((e) => {
+        const x = redact(e.text, { name });
+        total = mergeCounts(total, x.counts);
+        return { label: e.kind, text: x.text };
+      });
+    const note = redact(draft.note, { name });
+    total = mergeCounts(total, note.counts);
+    const job = redact(draft.job.text, { keepLinks: true });
+    return {
+      materials: { resumeText: r.text, jobText: job.text, jobUrl: draft.job.url.trim() || undefined, extraSources, note: note.text.trim() || undefined },
+      counts: total,
+    };
+  }, [draft.resume, draft.extras, draft.note, draft.job.text, draft.job.url, draft.name]);
+
+  function abortAll() {
+    aborts.current.forEach((a) => a.abort());
+    aborts.current = [];
+  }
+
+  async function runExtract() {
+    setExtractError(null);
+    setView("extracting");
+    const ac = new AbortController();
+    aborts.current.push(ac);
+    try {
+      const status = await getStatus();
+      if (PREVIEW || !status?.aiConfigured || status.tier !== "paid") {
+        const localProfile = buildLocalExtract(materials);
+        setProfile(localProfile);
+        profileRef.current = localProfile;
+        setAnalysis(idle());
+        setBehavioral(idle());
+        setRole(idle());
+        setLocalPrep(true);
+        setView("profile");
+        return;
+      }
+      const result = await generate({ stage: "extract", language: draft.language, materials }, normalizeExtract, { signal: ac.signal });
+      setProfile(result);
+      profileRef.current = result;
+      // A new profile invalidates any earlier preparation brief.
+      setAnalysis(idle());
+      setBehavioral(idle());
+      setRole(idle());
+      setLocalPrep(false);
+      setView("profile");
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") return;
+      if (err instanceof AppError && ["not_configured", "privacy_restricted", "subscription_required"].includes(err.code)) {
+        const localProfile = buildLocalExtract(materials);
+        setProfile(localProfile);
+        profileRef.current = localProfile;
+        setAnalysis(idle());
+        setBehavioral(idle());
+        setRole(idle());
+        setLocalPrep(true);
+        setView("profile");
+        return;
+      }
+      setExtractError(errorMessage(err));
+      setView("review");
+    }
+  }
+
+  const runStage = useCallback(
+    async (stage: ResultStage, language: Language) => {
+      const p = profileRef.current;
+      if (!p) return;
+      const set = (stage === "analysis" ? setAnalysis : stage === "behavioral" ? setBehavioral : setRole) as (
+        s: SectionState<unknown> | ((s: SectionState<unknown>) => SectionState<unknown>),
+      ) => void;
+      set({ status: "loading", progress: 0 });
+      const status = await getStatus();
+      if (PREVIEW || !status?.aiConfigured || status.tier !== "paid") {
+        const localData = stage === "analysis" ? buildLocalAnalysis(p) : buildLocalQuestions(p, stage, language);
+        set({ status: "done", data: localData, progress: 0 });
+        setLocalPrep(true);
+        return;
+      }
+      const ac = new AbortController();
+      aborts.current.push(ac);
+      const req: GenerateRequest = { stage, language, materials, profile: p };
+      const onProgress = (n: number) => set((s) => ({ ...s, progress: n }));
+      try {
+        const data =
+          stage === "analysis"
+            ? await generate(req, normalizeAnalysis, { signal: ac.signal, onProgress })
+            : await generate(req, normalizeQuestions, { signal: ac.signal, onProgress });
+        if (stage !== "analysis" && (data as QuestionSet).questions.length === 0) throw new AppError("No questions came back. Please try again.");
+        set({ status: "done", data, progress: 0 });
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return;
+        if (err instanceof AppError && ["not_configured", "privacy_restricted", "subscription_required"].includes(err.code)) {
+          const localData = stage === "analysis" ? buildLocalAnalysis(p) : buildLocalQuestions(p, stage, language);
+          set({ status: "done", data: localData, progress: 0 });
+          setLocalPrep(true);
+          return;
+        }
+        set({ status: "error", error: errorMessage(err), progress: 0 });
+      }
+    },
+    [materials],
+  );
+
+  function runPrep(language: Language) {
+    abortAll();
+    setLocalPrep(false);
+    setPrepLanguage(language);
+    runStage("role", language);
+    runStage("analysis", language);
+    runStage("behavioral", language);
+  }
+
+  function openPrep() {
+    setView("prep");
+    if (analysis.status === "idle" && role.status === "idle" && behavioral.status === "idle") runPrep(draft.language);
+  }
+
+  function restart() {
+    abortAll();
+    setDraft(initialDraft());
+    setProfile(null);
+    profileRef.current = null;
+    setAnalysis(idle());
+    setBehavioral(idle());
+    setRole(idle());
+    setView("landing");
+  }
+
+  const stepIndex = view === "resume" ? 0 : view === "role" ? 1 : view === "review" || view === "extracting" || view === "profile" ? 2 : -1;
+  const home = () => setView(profile ? "hub" : "landing");
+
+  return (
+    <div className="shell">
+      <header className="topbar">
+        <button className="brand" onClick={home} aria-label="InterviewMate AI home">
+          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-name">
+            InterviewMate <span>AI</span>
+          </span>
+        </button>
+        <nav className="topbar-actions desktop-nav" aria-label="Main navigation">
+          {view !== "academy" && <button className="top-link academy-nav-link" onClick={() => openAcademy(view)}>VA Academy</button>}
+          <button className="top-link pro-link" onClick={() => { setAccountTab("plans"); setAccountOpen(true); }}>Membership</button>
+          <button className="top-link account-link" onClick={() => { setAccountTab(authSession ? "plans" : "signin"); setAccountOpen(true); }}>{authSession ? "My account" : "Sign in / Register"}</button>
+          {view === "landing" && <button className="top-link setup-nav-link" onClick={() => setView("resume")}>Interview setup</button>}
+          {profile && view !== "hub" && view !== "landing" && view !== "academy" && (
+            <button className="top-link" onClick={() => setView("hub")}>My interview</button>
+          )}
+        </nav>
+        <button className="mobile-plans-button" onClick={() => { setAccountTab("plans"); setAccountOpen(true); }} aria-label="View membership and pricing">Plans</button>
+        <button className="mobile-account-button" onClick={() => { setAccountTab(authSession ? "plans" : "signin"); setAccountOpen(true); }} aria-label={authSession ? "Open my account" : "Sign in or register"}>
+          {authSession ? "Account" : "Sign in"}
+        </button>
+        <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenuOpen} aria-controls="mobile-main-menu" onClick={() => setMobileMenuOpen((open) => !open)}>
+          <span aria-hidden="true">{mobileMenuOpen ? "×" : "☰"}</span>
+        </button>
+        {mobileMenuOpen && (
+          <nav id="mobile-main-menu" className="mobile-main-menu" aria-label="Mobile navigation">
+            {view !== "academy" && <button onClick={() => openAcademy(view)}>VA Academy <span>Learn skills and build your portfolio</span></button>}
+            {view === "landing" && <button onClick={() => setView("resume")}>Interview setup <span>Prepare using your own background</span></button>}
+            {profile && view !== "hub" && <button onClick={() => setView("hub")}>My interview <span>Open your interview workspace</span></button>}
+            <button onClick={() => { setAccountTab("plans"); setAccountOpen(true); }}>Membership & pricing <span>Compare Free Studio and Pro access</span></button>
+            <button onClick={() => openMicTest(view)}>Microphone test <span>Check your device before an interview</span></button>
+            <button onClick={() => { setAccountTab(authSession ? "plans" : "signin"); setAccountOpen(true); }}>{authSession ? "My account" : "Sign in / Register"}<span>Manage your account and invitations</span></button>
+          </nav>
+        )}
+      </header>
+
+      {PREVIEW && (
+        <div className="preview-banner" role="note">
+          <b>Preview build.</b> Resume reading, privacy masking, the simulated interviewer and the answer fact-checker run for real. The preview frame blocks the
+          microphone, so the Mic Test and Live mode here can only show that state, and Live mode accepts typed questions. The AI isn't connected, so demo answers are <b>illustrative examples</b> and setup steps show a labelled sample. Deploy with a Gemini key for real AI answers. Live listening separately requires a supported browser, HTTPS and microphone permission.
+        </div>
+      )}
+
+      {stepIndex >= 0 && <Stepper current={stepIndex} />}
+
+      <div className={`page${view === "academy" || view === "landing" ? " page-wide" : ""}`} key={view}>
+      {view === "landing" && <Landing onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => { setAccountTab("plans"); setAccountOpen(true); }} />}
+
+      {view === "mictest" && (
+        <MicTest
+          profile={profile ?? DEMO_PROFILE}
+          sample={!profile}
+          personName={profile ? undefined : DEMO_PERSON}
+          language={draft.language}
+          voiceConsent={voiceConsent}
+          onVoiceConsent={() => setVoiceConsent(true)}
+          onBack={() => setView(micTestBack)}
+          onLive={() => setView(profile ? "live" : "demo-live")}
+        />
+      )}
+
+      {view === "demo" && (
+        <DemoInterview
+          profile={DEMO_PROFILE}
+          questions={DEMO_QUESTIONS}
+          sample
+          personName={DEMO_PERSON}
+          language={draft.language}
+          onSetup={() => setView("resume")}
+          onLive={() => setView("demo-live")}
+          onExit={() => setView("landing")}
+        />
+      )}
+
+      {view === "demo-live" && (
+        <LiveCopilot
+          profile={DEMO_PROFILE}
+          sample
+          personName={DEMO_PERSON}
+          language={draft.language}
+          onLanguage={(l) => update({ language: l })}
+          onExit={() => setView("demo")}
+          onSetup={() => setView("resume")}
+          onMicTest={() => openMicTest("demo-live")}
+          voiceConsent={voiceConsent}
+          onVoiceConsent={() => setVoiceConsent(true)}
+        />
+      )}
+
+      {view === "resume" && (
+        <ResumeStep
+          resume={draft.resume}
+          onChange={(resume, guessed) => setDraft((d) => ({ ...d, resume, name: guessed !== undefined && !d.name ? guessed : d.name }))}
+          onBack={() => setView("landing")}
+          onNext={() => setView("role")}
+        />
+      )}
+
+      {view === "role" && <RoleStep draft={draft} update={update} onBack={() => setView("resume")} onNext={() => setView("review")} />}
+
+      {view === "review" && (
+        <>
+          {extractError && <Notice kind="error">{extractError}</Notice>}
+          <ReviewStep draft={draft} update={update} materials={materials} counts={counts} onBack={() => setView("role")} onAnalyze={runExtract} />
+        </>
+      )}
+
+      {view === "extracting" && (
+        <Working
+          title="Reading your background"
+          subtitle="Organising your experience and the job requirements."
+          items={[
+            { label: "Resume text extracted", state: "done" },
+            { label: "Personal identifiers masked", state: "done" },
+            { label: "Building your profile", state: "active" },
+            { label: materials.jobText.trim() ? "Mapping the job requirements" : "No job posting: using your background", state: "active" },
+          ]}
+        />
+      )}
+
+      {view === "profile" && profile && (
+        <ProfileEditor
+          profile={profile}
+          onChange={(p) => {
+            setProfile(p);
+            profileRef.current = p;
+          }}
+          onBack={() => setView("review")}
+          onContinue={() => setView("hub")}
+        />
+      )}
+
+      {view === "hub" && profile && (
+        <Hub
+          profile={profile}
+          onLive={() => setView("live")}
+          onPractice={() => setView("practice")}
+          onPrep={openPrep}
+          onEdit={() => setView("profile")}
+          onMicTest={() => openMicTest("hub")}
+          onAcademy={() => openAcademy("hub")}
+        />
+      )}
+
+      {view === "live" && profile && (
+        <LiveCopilot
+          profile={profile}
+          sample={false}
+          language={draft.language}
+          onLanguage={(l) => update({ language: l })}
+          onExit={() => setView("hub")}
+          onMicTest={() => openMicTest("live")}
+          voiceConsent={voiceConsent}
+          onVoiceConsent={() => setVoiceConsent(true)}
+        />
+      )}
+
+      {view === "practice" && profile && (
+        <DemoInterview
+          profile={profile}
+          questions={practiceQuestions(profile).map((question) => ({ question }))}
+          sample={false}
+          personName="You"
+          language={draft.language}
+          onLive={() => setView("live")}
+          onExit={() => setView("hub")}
+        />
+      )}
+
+      {view === "academy" && <Academy onBack={() => setView(academyBack)} session={authSession} />}
+
+      {view === "prep" && profile && (
+        <Results
+          profile={profile}
+          analysis={analysis}
+          behavioral={behavioral}
+          role={role}
+          language={prepLanguage}
+          onLanguage={(l) => {
+            update({ language: l });
+            runPrep(l);
+          }}
+          onRetry={(stage) => runStage(stage, prepLanguage)}
+          onEditProfile={() => setView("profile")}
+          onRestart={restart}
+          onBack={() => setView("hub")}
+          localMode={localPrep}
+        />
+      )}
+      </div>
+      {accountOpen && <AccountCenter session={authSession} onSessionChange={setAuthSession} onClose={() => setAccountOpen(false)} initialTab={accountTab} />}
+    </div>
+  );
+}

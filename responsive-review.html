@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InterviewMate v3.6 Responsive Review</title>
+  <link rel="stylesheet" href="./src/styles.css"><link rel="stylesheet" href="./src/premium.css">
+  <style>
+    body{margin:0;padding:0;background:#f3f5ff;color:#20264a;font-family:Manrope,Arial,sans-serif}
+    .review-wrap{max-width:1180px;margin:0 auto;display:grid;gap:20px}
+    .review-shell{max-width:100%;display:grid;gap:16px}
+    .review-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .review-heading h1{font-size:clamp(24px,4vw,40px);margin:0;color:#20264a}
+    .review-section{display:grid;gap:14px}
+    .review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .review-card{padding:18px;border:1px solid #dfe5f5;border-radius:16px;background:#fff}
+    .review-card h3{margin:0 0 8px;font-size:18px;color:#273052}
+    .review-card p{margin:0;color:#5d6784;font-size:14px;line-height:1.65}
+    .review-card small{display:block;margin-top:8px;color:#7c86a1}
+    .review-lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.7fr);gap:16px}
+    .review-lesson .review-card{min-width:0}
+    .review-pill{display:inline-flex;padding:6px 10px;border-radius:999px;background:#edf0ff;color:#4d57a5;font-size:11px;font-weight:900}
+    .review-action{display:flex;gap:8px;flex-wrap:wrap}
+    .review-action button{border:0;border-radius:999px;padding:11px 15px;background:#625de3;color:#fff;font-weight:900}
+    .review-note{padding:12px 14px;border-radius:12px;background:#effaff;color:#45557a;font-size:13px;line-height:1.6}
+    @media(max-width:720px){body{padding:10px}.review-grid{grid-template-columns:1fr}.review-lesson{grid-template-columns:1fr}.review-heading h1{font-size:27px}}
+  </style>
+</head>
+<body>
+<div class="shell"><div class="review-wrap">
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">IM</span><span class="brand-name">InterviewMate <b>AI</b></span></a>
+    <nav class="topbar-actions desktop-nav"><button class="top-link">VA Academy</button><button class="top-link pro-link">Membership</button><button class="top-link account-link">Sign in / Register</button></nav>
+    <button class="mobile-plans-button">Plans</button><button class="mobile-account-button">Sign in</button><button class="mobile-menu-toggle">☰</button>
+    <nav class="mobile-main-menu"><button>VA Academy <span>Learn skills and build your portfolio</span></button><button>Interview setup <span>Prepare using your own background</span></button><button>Membership & pricing <span>Compare Free Studio and Pro access</span></button><button>Microphone test <span>Check your device before an interview</span></button><button>Sign in / Register <span>Manage your account and invitations</span></button></nav>
+  </header>
+  <main class="review-shell">
+    <div class="review-heading"><div><span class="academy-kicker">INTERVIEWMATE AI · VA CAREER STUDIO</span><h1>Learn a skill. Build your proof. Prepare for your first client.</h1></div><span class="review-pill">34 LEARNING PATHS · 88 LESSONS</span></div>
+    <section class="academy-start-here">
+      <div class="academy-start-copy"><span class="academy-kicker">NEW HERE? START WITH THIS PATH</span><h2>No VA experience? That's exactly where to begin.</h2><p>Follow this guided course in order. We explain what a VA does, what device and tools you need, how to practise a niche, build a portfolio, find safe opportunities, and prepare for your first client interview.</p><div class="academy-start-points"><span>01 · Understand the work</span><span>02 · Set up free tools</span><span>03 · Practise and build proof</span><span>04 · Apply and interview</span></div></div>
+      <div class="academy-start-action"><strong>18 beginner lessons</strong><span>No experience required · Start free</span><button class="btn btn-primary">Start from lesson 1 →</button></div>
+    </section>
+    <section class="academy-starter-kit">
+      <div class="academy-starter-kit-head"><span class="academy-kicker">BEFORE YOU BEGIN</span><h2>Your tools and first practice project</h2><p>Start with these tools. Free-plan limits can change; you do not need to buy a subscription to complete the practice tasks in this Academy.</p></div>
+      <div class="academy-starter-tools"><article><b>Gmail</b><p>Professional email and client communication.</p><small>Free personal account option.</small></article><article><b>Google Drive / Docs / Sheets</b><p>Files, documents, and simple trackers.</p><small>Free personal account option.</small></article><article><b>Canva Free</b><p>Create simple visual portfolio samples.</p><small>Free plan with limits.</small></article><article><b>Trello</b><p>Practise task boards and deadlines.</p><small>Free plan option.</small></article></div>
+      <div class="academy-starter-projects"><article><span>YOUR FIRST PROJECT</span><p>Create a VA Practice folder, a five-row sample task tracker, and one niche-specific practice output using fictional data.</p></article><article><span>PORTFOLIO PROOF</span><p>A one-page case study showing the brief, process, final sample, and quality checks. Label it as a self-initiated practice project.</p></article></div>
+      <div class="academy-starter-checks"><b>Before applying, check that you can:</b><span>✓ I can explain my chosen service.</span><span>✓ I can use the tools I list on my profile.</span><span>✓ I have at least one honest practice sample.</span></div>
+    </section>
+    <section class="review-section">
+      <div class="review-heading"><h1>Lesson 1 · What a Virtual Assistant actually does</h1><span class="review-pill">9 MIN · BEGINNER</span></div>
+      <div class="review-lesson">
+        <div class="review-section">
+          <section class="academy-lesson-tools"><span class="academy-kicker">TOOLS YOU WILL NEED</span><div><span>Google Docs</span><span>Browser</span><span>Notebook</span></div></section>
+          <section class="academy-step-guide"><span class="academy-kicker">FOLLOW THESE STEPS IN ORDER</span><ol><li><b>01</b><span>Read the four VA service examples.</span></li><li><b>02</b><span>Choose one business type you understand.</span></li><li><b>03</b><span>Write three tasks that business may need.</span></li><li><b>04</b><span>Circle one task you are willing to practise.</span></li></ol></section>
+          <article class="review-card"><h3>Understand what clients pay for</h3><p>Clients pay for a reliable result: organised information, accurate records, consistent content, or a task completed on time. Before accepting a task, understand the result the client expects.</p></article>
+          <article class="academy-exercise"><span class="academy-kicker">PUT IT INTO PRACTICE</span><h2>Your exercise</h2><p>Write a short explanation in your own words: what is a VA, what type of business could you help, and what is one task you would like to learn first?</p><div class="academy-deliverable"><b>What you should finish:</b> A one-paragraph explanation of the VA role and your first learning goal.</div></article>
+        </div>
+        <section class="academy-practice-submit"><div><span class="academy-kicker">YOUR WORKSPACE</span><h2>Show what you learned</h2><p>Write what you created, the steps you followed, and what you checked. This saves on this device only.</p></div><textarea rows="7" placeholder="I started by… I used… I checked… One thing I would improve is…"></textarea><div class="academy-practice-actions"><span>0 / 60 minimum characters · Not saved yet</span><button class="btn btn-primary">Save my practice</button></div><div class="academy-quality-checks"><b>Check your work before moving on</b><ul><li>I can explain what a VA does in simple words.</li><li>I named a real business type.</li><li>I chose one task to practise first.</li></ul></div></section>
+      </div>
+    </section>
+    <section class="review-section">
+      <div class="review-heading"><h1>Membership and access</h1><span class="review-pill">PLANS VISIBLE ON MOBILE</span></div>
+      <div class="review-grid"><article class="membership-card free"><span class="studio-chip">FREE ACCESS</span><h3>Free Studio</h3><p class="membership-price">₱0 <small>/ forever</small></p><ul><li>Original learning paths</li><li>Local interview practice coach</li><li>Practice Lab and templates</li></ul><div class="membership-state">Available without payment</div></article><article class="membership-card pro"><span class="studio-chip gold">MEMBERSHIP</span><h3>InterviewMate Pro</h3><p class="membership-price">₱399 <small>/ 30-day access</small></p><ul><li>Everything in Free Studio</li><li>Paid AI interview features when configured</li><li>Custom profile copilot</li></ul><div class="membership-state pending">Requires account and verified checkout</div></article><article class="review-card"><h3>Payment methods</h3><p>GCash, Maya, GoTyme and participating banks depend on merchant activation and QR Ph support. Pro is not unlocked by screenshots.</p></article></div>
+    </section>
+    <section class="review-section"><div class="review-note"><b>Live interview note:</b> On Android, the website can hear only sound picked up by the phone microphone. It cannot capture Zoom's internal audio from another app running on the same phone. Use a second device on speaker or type the question.</div><div class="live-mode-card"><label class="switch"><span><b>Auto-generate answers for clear questions</b><span class="micsub">High-confidence questions generate immediately. Incomplete speech still waits for confirmation.</span></span><input type="checkbox"></label></div></section>
+  </main>
+</div></div>
+</body>
+</html>
