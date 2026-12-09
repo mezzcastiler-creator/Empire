@@ -82,7 +82,7 @@ function haloTexture(): CanvasTexture {
 }
 
 /** A dark photo studio with coloured softboxes: what the pearl reflects. */
-function studioEnvironment(): Scene {
+function studioEnvironment(T: (typeof TONES)[PearlTone]): Scene {
   const s = new Scene();
   s.add(new Mesh(new SphereGeometry(30, 32, 16), new MeshBasicMaterial({ color: new Color("#050507"), side: BackSide })));
   const box = (w: number, h: number, color: string, power: number, x: number, y: number, z: number) => {
@@ -92,16 +92,24 @@ function studioEnvironment(): Scene {
     s.add(m);
   };
   box(14, 3.5, "#fff1e0", 3.6, 0, 12, 3); // warm overhead softbox
-  box(3.2, 18, "#a996ff", 5.0, -12, 0, 3); // lilac strip, left
-  box(3.2, 18, "#86e0ea", 3.6, 12, 1, -1); // aqua strip, right
+  box(3.2, 18, T.left, 5.0, -12, 0, 3); // coloured strip, left
+  box(3.2, 18, T.right, 3.6, 12, 1, -1); // coloured strip, right
   box(12, 2.5, "#f0d3a1", 1.2, 0, -11, 6); // champagne bounce from below
   box(5, 5, "#ffffff", 2.6, 6, 5, 11); // small key, front right
-  box(8, 8, "#6d55f0", 1.4, -4, 2, -12); // violet glow behind
+  box(8, 8, T.back, 1.4, -4, 2, -12); // glow behind
   return s;
 }
 
-export function createPearl(host: HTMLElement, opts: { small: boolean; onReady?: () => void }): PearlHandle {
+// Two light setups: "iris" (lilac and aqua, the current home page) and "warm" (champagne and ember).
+const TONES = {
+  iris: { left: "#a996ff", right: "#86e0ea", back: "#6d55f0", rim: "#9d8cff", fill: "#7fe3ee", body: "#d8d2ec", ringA: "#cbbfff", ringB: "#9fe7ef", moonGlow: "#3a2f55", halo: "#e7dcff", dust: "#d8ceff" },
+  warm: { left: "#f2a86c", right: "#f4dcc0", back: "#8a4320", rim: "#f0a46a", fill: "#f6e3c8", body: "#e9dfd2", ringA: "#ecc9a3", ringB: "#f4dcc0", moonGlow: "#3a2414", halo: "#f2dcc4", dust: "#efd9bf" },
+} as const;
+export type PearlTone = keyof typeof TONES;
+
+export function createPearl(host: HTMLElement, opts: { small: boolean; tone?: PearlTone; onReady?: () => void }): PearlHandle {
   const { small } = opts;
+  const T = TONES[opts.tone ?? "iris"];
   const renderer = new WebGLRenderer({ antialias: !small, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.6 : 2));
   renderer.setClearColor(0x000000, 0);
@@ -112,7 +120,7 @@ export function createPearl(host: HTMLElement, opts: { small: boolean; onReady?:
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
-  const room = studioEnvironment();
+  const room = studioEnvironment(T);
   const env = pmrem.fromScene(room, 0.035).texture;
   // The studio is only needed to bake the reflections; free it straight away.
   room.traverse((o) => {
@@ -129,9 +137,9 @@ export function createPearl(host: HTMLElement, opts: { small: boolean; onReady?:
   // Coloured studio lights give the pearl a lilac rim and a warm champagne highlight.
   const key = new DirectionalLight(new Color("#ffe2bf"), 0.9);
   key.position.set(3, 4, 4);
-  const rim = new DirectionalLight(new Color("#9d8cff"), 2.2);
+  const rim = new DirectionalLight(new Color(T.rim), 2.2);
   rim.position.set(-4, -1.5, -3);
-  const fill = new DirectionalLight(new Color("#7fe3ee"), 0.5);
+  const fill = new DirectionalLight(new Color(T.fill), 0.5);
   fill.position.set(-3, 3, 2);
   scene.add(key, rim, fill);
 
@@ -141,7 +149,7 @@ export function createPearl(host: HTMLElement, opts: { small: boolean; onReady?:
   // ---- The pearl ----
   const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.16 }, uFreq: { value: 0.7 } };
   const material = new MeshPhysicalMaterial({
-    color: new Color("#d8d2ec"),
+    color: new Color(T.body),
     metalness: 0.5,
     roughness: 0.07,
     clearcoat: 1,
@@ -177,12 +185,12 @@ export function createPearl(host: HTMLElement, opts: { small: boolean; onReady?:
   rig.add(pearl);
 
   // ---- Orbit rings and a small moon ----
-  const ringMat = new MeshBasicMaterial({ color: new Color("#cbbfff"), transparent: true, opacity: 0.55, blending: AdditiveBlending, depthWrite: false });
+  const ringMat = new MeshBasicMaterial({ color: new Color(T.ringA), transparent: true, opacity: 0.55, blending: AdditiveBlending, depthWrite: false });
   const ringA = new Mesh(new TorusGeometry(1.92, 0.0055, 6, 320), ringMat);
   ringA.rotation.set(1.28, 0.18, 0.2);
   const ringB = new Mesh(new TorusGeometry(2.1, 0.0035, 6, 320), ringMat.clone());
   (ringB.material as MeshBasicMaterial).opacity = 0.28;
-  (ringB.material as MeshBasicMaterial).color = new Color("#9fe7ef");
+  (ringB.material as MeshBasicMaterial).color = new Color(T.ringB);
   ringB.rotation.set(1.05, -0.42, -0.35);
   const orbit = new Group();
   orbit.add(ringA, ringB);
@@ -190,12 +198,12 @@ export function createPearl(host: HTMLElement, opts: { small: boolean; onReady?:
 
   const moon = new Mesh(
     new SphereGeometry(0.075, 32, 32),
-    new MeshPhysicalMaterial({ color: new Color("#fff4e2"), metalness: 0.2, roughness: 0.2, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.3, emissive: new Color("#3a2f55"), emissiveIntensity: 0.6 }),
+    new MeshPhysicalMaterial({ color: new Color("#fff4e2"), metalness: 0.2, roughness: 0.2, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.3, emissive: new Color(T.moonGlow), emissiveIntensity: 0.6 }),
   );
   ringA.add(moon);
   const moonGlow = new Points(
     new BufferGeometry().setAttribute("position", new BufferAttribute(new Float32Array([0, 0, 0]), 3)),
-    new PointsMaterial({ size: 0.9, map: haloTexture(), transparent: true, depthWrite: false, blending: AdditiveBlending, color: new Color("#e7dcff"), opacity: 0.55 }),
+    new PointsMaterial({ size: 0.9, map: haloTexture(), transparent: true, depthWrite: false, blending: AdditiveBlending, color: new Color(T.halo), opacity: 0.55 }),
   );
   moon.add(moonGlow);
 
@@ -213,7 +221,7 @@ export function createPearl(host: HTMLElement, opts: { small: boolean; onReady?:
   const dustGeo = new BufferGeometry().setAttribute("position", new BufferAttribute(pos, 3));
   const dust = new Points(
     dustGeo,
-    new PointsMaterial({ size: small ? 0.05 : 0.04, map: haloTexture(), transparent: true, depthWrite: false, blending: AdditiveBlending, color: new Color("#d8ceff"), opacity: 0.7, sizeAttenuation: true }),
+    new PointsMaterial({ size: small ? 0.05 : 0.04, map: haloTexture(), transparent: true, depthWrite: false, blending: AdditiveBlending, color: new Color(T.dust), opacity: 0.7, sizeAttenuation: true }),
   );
   scene.add(dust);
 
