@@ -3,7 +3,7 @@ import { getStatus, PREVIEW } from "../lib/api";
 import { getMotionPref, setMotionPref, type MotionPref } from "../lib/motion";
 import { Orb } from "./Orb";
 import { Icon } from "./ui";
-import { TRACKS, TOOLKIT } from "../academy/catalog";
+import { TRACKS, TOOLKIT_OUTLINE } from "../academy/catalog";
 
 function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -45,10 +45,10 @@ function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }
 }
 
 const FEATURES = [
-  { icon: "book" as const, tag: "LEARN", title: "Lessons that start at zero", text: "Plain-language instructions, tool walkthroughs, realistic examples, guided exercises, and knowledge checks. No assumed experience." },
-  { icon: "file" as const, tag: "BUILD", title: "A portfolio with real proof", text: "Create labelled practice projects, checklists, reports, designs, and case studies that show what you can actually do." },
-  { icon: "mic" as const, tag: "PRACTISE", title: "Prepare for the first client call", text: "Practise common client questions, discovery calls, scope discussions, and live interview listening with honest answer guidance." },
-  { icon: "spark" as const, tag: "GROW", title: "A system for finding clients", text: "Build a focused service offer, research suitable opportunities, write tailored applications, and track follow-ups." },
+  { icon: "book" as const, tag: "LEARN", title: "Lessons that start at zero", text: "Try the first beginner lessons and one sample in every niche for free. Pro unlocks the complete tool-by-tool workflows, exercises, and assessments." },
+  { icon: "file" as const, tag: "BUILD", title: "A portfolio with real proof", text: "Preview honest practice samples for free. Pro unlocks the full template vault, guided portfolio projects, and case-study builders." },
+  { icon: "mic" as const, tag: "PRACTISE", title: "Prepare for the first client call", text: "Try sample interview questions for free. Pro unlocks the full Interview Gym, client-call practice, and private-profile live interview copilot." },
+  { icon: "spark" as const, tag: "GROW", title: "A system for finding clients", text: "See how a client-ready plan works. Pro unlocks the service-offer builder, outreach planner, portfolio pack, and application roadmap." },
 ];
 
 const MILESTONES = [
@@ -93,11 +93,11 @@ export function Landing({ onDemo, onMicTest, onAcademy, onAccount, onPlans }: {
         <div className="v35-hero-grid" aria-hidden="true" />
         <div className="v35-hero-copy">
           <span className={`v35-status ${ready === "checking" ? "checking" : ready === "local" ? "demo" : "live"}`} role="status">
-            <i /> {ready === "checking" ? "Preparing your learning studio" : ready === "ai" ? "Paid AI service configured" : "Free local interview coach available"}
+            <i /> {ready === "checking" ? "Preparing your learning studio" : ready === "ai" ? "Paid AI service configured" : "Scripted interview demo available"}
           </span>
           <p className="v35-kicker"><span /> THE VA CAREER STUDIO</p>
           <h1>From beginner<br />to <em>client-ready.</em></h1>
-          <p className="v35-lede">No experience? Start here. Set up your free tools, learn one VA service from the first step, build practice proof, and prepare for your first client conversation.</p>
+          <p className="v35-lede">No experience? Start with free beginner lessons and sample workflows. When you're ready, Pro guides you through every niche, portfolio project, client application, and first-interview practice.</p>
           <div className="v35-hero-actions">
             <button className="v35-btn v35-btn-primary" onClick={onAcademy}>Start learning free <Icon name="arrow" size={17} /></button>
             <button className="v35-btn v35-btn-glass" onClick={onDemo}><Icon name="play" size={16} /> Try the live interview demo</button>
@@ -124,8 +124,8 @@ export function Landing({ onDemo, onMicTest, onAcademy, onAccount, onPlans }: {
 
         <div className="v35-hero-bottom">
           <div><strong>{TRACKS.length.toString().padStart(2, "0")}</strong><span>Learning paths</span></div>
-          <div><strong>{TRACKS.reduce((sum, track) => sum + track.lessons.length, 0).toString().padStart(2, "0")}</strong><span>Original lessons</span></div>
-          <div><strong>{TOOLKIT.length.toString().padStart(2, "0")}</strong><span>Work templates</span></div>
+          <div><strong>{TRACKS.reduce((sum, track) => sum + (track.totalLessons ?? track.lessons.length), 0).toString().padStart(2, "0")}</strong><span>Pro lessons</span></div>
+          <div><strong>{TOOLKIT_OUTLINE.length.toString().padStart(2, "0")}</strong><span>Pro templates</span></div>
           <div><strong>01 → ∞</strong><span>Beginner to growth</span></div>
         </div>
       </section>
@@ -186,7 +186,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onAccount, onPlans }: {
       <Reveal>
         <section className="v35-feature-section">
           <div className="v35-section-heading centered">
-            <p className="v35-kicker"><span /> THE COMPLETE TOOLKIT</p>
+            <p className="v35-kicker"><span /> PRO TOOLKIT PREVIEW</p>
             <h2>Learn it. Practise it.<br /><em>Take it into the real world.</em></h2>
             <p>Every feature has a job: help a student gain a skill, prove it, explain it, or turn it into a client opportunity.</p>
           </div>

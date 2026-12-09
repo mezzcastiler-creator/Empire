@@ -1,0 +1,3375 @@
+{
+  "tracks": [
+    {
+      "id": "start-here-zero-to-va",
+      "title": "Start Here: Zero to Your First VA Client",
+      "category": "Beginner roadmap",
+      "level": "Beginner",
+      "minutes": 187,
+      "summary": "A complete beginner roadmap. Learn what a VA does, prepare your device, set up free tools, practise one service, build proof, apply safely, and prepare for your first client conversation.",
+      "outcome": "A chosen niche, secure starter workspace, practice portfolio, beginner resume, tailored application, interview plan, and client-ready scope checklist.",
+      "skills": [
+        "No-experience orientation",
+        "Free tool setup",
+        "Digital basics",
+        "Portfolio building",
+        "Client applications",
+        "First interview"
+      ],
+      "lessons": [
+        {
+          "id": "zero-what-is-va",
+          "title": "What a Virtual Assistant actually does",
+          "minutes": 9,
+          "goal": "Understand what clients hire a VA to do, what the job is not, and what beginners can realistically offer.",
+          "sections": [
+            {
+              "heading": "Start with a simple definition",
+              "body": "A Virtual Assistant (VA) is a remote worker who helps a person or business complete agreed tasks using a computer, internet connection, and online tools. A VA does not need to know every tool. A good VA understands a task, follows the client's process, checks the work, and communicates clearly.",
+              "bullets": [
+                "Administrative support: organise email, files, calendars, and documents.",
+                "Customer support: organise customer questions and prepare replies using approved policies.",
+                "Creative support: prepare graphics, captions, short videos, or content calendars.",
+                "Business support: update spreadsheets, research public information, or track project tasks."
+              ]
+            },
+            {
+              "heading": "Understand what clients pay for",
+              "body": "Clients are not paying you just to click buttons. They are paying for a reliable result: fewer missed messages, organised information, accurate records, consistent content, or a task completed on time. Before accepting a task, understand the result the client expects.",
+              "bullets": [
+                "Ask what needs to be finished.",
+                "Ask when it is due and how success will be checked.",
+                "Ask which decisions you may make and which need approval.",
+                "Never promise a result you cannot control or guarantee that training alone will get you hired."
+              ]
+            },
+            {
+              "heading": "Know your boundaries",
+              "body": "A beginner should not pretend to be an accountant, lawyer, doctor, cybersecurity expert, or senior marketer. Some tasks involve private or regulated information. Only handle them when you are trained, authorised, and using the client's approved systems. When unsure, pause and ask."
+            }
+          ],
+          "exercise": "Write a short explanation in your own words: what is a VA, what type of business could you help, and what is one task you would like to learn first?",
+          "quiz": {
+            "question": "What is the most important thing a client expects from a VA?",
+            "options": [
+              "To know every online tool already.",
+              "To deliver the agreed task reliably, accurately, and with clear communication.",
+              "To make every business decision for the client."
+            ],
+            "answer": 1,
+            "explanation": "A VA supports agreed work. Reliability, accuracy, communication, and respecting authority matter more than pretending to know everything."
+          },
+          "tools": [
+            "A notebook or Google Docs for your learning notes",
+            "A browser and internet connection"
+          ],
+          "setupSteps": [
+            "Read the four VA service examples above.",
+            "Choose one business type you understand, such as an online shop, coach, property agent, or small local business.",
+            "Write down three tasks that business might need help with.",
+            "Circle one task you are willing to practise."
+          ],
+          "deliverable": "A one-paragraph explanation of the VA role and your first learning goal.",
+          "qualityChecks": [
+            "I can explain what a VA does in simple words.",
+            "I named a real business type, not just 'any client'.",
+            "I chose one task to practise first."
+          ]
+        },
+        {
+          "id": "zero-choose-niche",
+          "title": "Choose your first VA niche",
+          "minutes": 10,
+          "goal": "Choose one starting service based on your interests, strengths, and the kind of tasks you can practise.",
+          "sections": [
+            {
+              "heading": "You do not need to choose forever",
+              "body": "A niche is the type of work you want to learn and offer first. It helps clients understand what you can do. You can change or add a niche later. For your first month, choose one main direction so your practice is focused.",
+              "bullets": [
+                "Organised and detail-focused? Try admin, data entry, project coordination, or e-commerce support.",
+                "Patient and comfortable writing? Try customer support or inbox assistance.",
+                "Enjoy visual work? Try Canva design or short-form video editing.",
+                "Enjoy researching and communicating? Try lead research or appointment-setting support."
+              ]
+            },
+            {
+              "heading": "Use a three-question check",
+              "body": "Choose a task you can practise with sample data, a tool you can access, and a result you can show. Do not choose a niche only because someone online says it pays a lot. Real work includes revisions, deadlines, privacy rules, and communication.",
+              "bullets": [
+                "Would I enjoy repeating this task several times a week?",
+                "Can I practise it without using a real client's private information?",
+                "Can I create a sample that proves what I learned?"
+              ]
+            }
+          ],
+          "exercise": "Choose one niche. Write why it interests you, three tasks it includes, and one skill you need to learn before offering it.",
+          "quiz": {
+            "question": "What is a sensible way for a complete beginner to choose a niche?",
+            "options": [
+              "Choose the highest advertised salary without checking the work.",
+              "Choose one task they can practise, understand, and show honestly.",
+              "Offer ten unrelated services immediately."
+            ],
+            "answer": 1,
+            "explanation": "A focused starting service makes it easier to practise, build proof, and explain your value."
+          },
+          "tools": [
+            "Google Docs or a notebook",
+            "The VA Academy learning-path library"
+          ],
+          "setupSteps": [
+            "Open the Learning Paths list.",
+            "Pick one Beginner path that matches your interests.",
+            "Read its skills and starter-tool list.",
+            "Write down the first practice output you want to create."
+          ],
+          "deliverable": "A one-page niche decision note with one primary service and one backup option.",
+          "qualityChecks": [
+            "I selected one primary niche.",
+            "I can name three tasks in that niche.",
+            "I know which learning path to open next."
+          ]
+        },
+        {
+          "id": "zero-workspace-ready",
+          "title": "Prepare your device and workspace",
+          "minutes": 9,
+          "goal": "Check the equipment, connection, and working conditions needed before applying for remote work.",
+          "sections": [
+            {
+              "heading": "What you need to start learning",
+              "body": "A laptop or desktop computer is strongly recommended for most VA work because clients may need spreadsheets, multiple browser tabs, file handling, design tools, and video calls. A phone is useful for reading lessons, messaging, and simple practice, but it may not be enough for every paid task. Be honest about your equipment when applying.",
+              "bullets": [
+                "A reliable laptop or desktop with an updated browser.",
+                "Stable internet and a backup connection if possible.",
+                "A working headset or earphones with a microphone.",
+                "A quiet, reasonably private place for calls.",
+                "A charger and a simple backup plan for power or connection interruptions."
+              ]
+            },
+            {
+              "heading": "Test your setup",
+              "body": "Before a client call, check your microphone, speaker, camera if required, internet connection, browser permissions, and meeting link. Keep your device charged. Close unrelated tabs and silence notifications when appropriate.",
+              "bullets": [
+                "Open a sample video or meeting test page.",
+                "Record a short voice note and listen to it.",
+                "Check that your microphone is not muted.",
+                "Know how to tell a client if your connection fails."
+              ]
+            }
+          ],
+          "exercise": "Make a device-readiness checklist. Mark what you already have and write a practical plan for anything missing. Do not buy expensive equipment before you know what your target tasks require.",
+          "quiz": {
+            "question": "Can a smartphone replace a laptop for every VA niche?",
+            "options": [
+              "Yes, every professional VA task works equally well on a phone.",
+              "No. A phone can support learning and simple tasks, but many client workflows need a computer.",
+              "No one can start learning without a gaming computer."
+            ],
+            "answer": 1,
+            "explanation": "A phone is useful, but spreadsheets, file handling, design, and multiple work tools are often easier or required on a computer."
+          },
+          "tools": [
+            "Your phone or computer",
+            "Headset or earphones",
+            "A speed-test website",
+            "A quiet place to practise"
+          ],
+          "setupSteps": [
+            "Check your device can open several browser tabs.",
+            "Check your internet and identify a backup connection if available.",
+            "Test your microphone and speakers.",
+            "Create a simple folder for Academy practice files.",
+            "Write your actual available working hours and time zone."
+          ],
+          "deliverable": "A completed device and work-readiness checklist.",
+          "qualityChecks": [
+            "I know which device I will use for client tasks.",
+            "I have tested audio and internet.",
+            "I know my available hours and time zone."
+          ]
+        }
+      ],
+      "starterKit": {
+        "tools": [
+          {
+            "name": "Gmail",
+            "purpose": "Professional email and client communication",
+            "access": "Free personal account option; check current limits."
+          },
+          {
+            "name": "Google Drive, Docs and Sheets",
+            "purpose": "Store files, write documents, and organise information",
+            "access": "Free personal account option; use dummy data for practice."
+          },
+          {
+            "name": "Google Calendar and Meet",
+            "purpose": "Manage schedules and practise video calls",
+            "access": "Free personal account option; check current feature limits."
+          },
+          {
+            "name": "Canva Free",
+            "purpose": "Create simple visual portfolio samples",
+            "access": "Free plan with feature limits; paid assets are optional."
+          },
+          {
+            "name": "Trello or Notion",
+            "purpose": "Practise task boards and notes",
+            "access": "Free plan options; check current limits."
+          }
+        ],
+        "firstProject": "Create a VA Practice folder, a five-row sample task tracker, and one niche-specific practice output using fictional data.",
+        "portfolioProof": "A one-page case study showing the brief, process, final sample, and quality checks. Label it as a self-initiated practice project.",
+        "clientReadyChecklist": [
+          "I can explain my chosen service.",
+          "I can use the tools I list on my profile.",
+          "I have at least one honest practice sample.",
+          "I can explain my work process and quality checks.",
+          "I can answer beginner interview questions honestly."
+        ]
+      },
+      "totalLessons": 18,
+      "lessonOutline": [
+        {
+          "id": "zero-what-is-va",
+          "title": "What a Virtual Assistant actually does",
+          "minutes": 9
+        },
+        {
+          "id": "zero-choose-niche",
+          "title": "Choose your first VA niche",
+          "minutes": 10
+        },
+        {
+          "id": "zero-workspace-ready",
+          "title": "Prepare your device and workspace",
+          "minutes": 9
+        },
+        {
+          "id": "zero-professional-email",
+          "title": "Create a professional email and secure accounts",
+          "minutes": 10
+        },
+        {
+          "id": "zero-free-tools",
+          "title": "Set up your free beginner tool kit",
+          "minutes": 12
+        },
+        {
+          "id": "zero-digital-basics",
+          "title": "Learn everyday computer and file skills",
+          "minutes": 12
+        },
+        {
+          "id": "zero-communication",
+          "title": "Write clear and polite client messages",
+          "minutes": 10
+        },
+        {
+          "id": "zero-task-management",
+          "title": "Organise tasks and deadlines",
+          "minutes": 10
+        },
+        {
+          "id": "zero-timezones",
+          "title": "Work with schedules and time zones",
+          "minutes": 8
+        },
+        {
+          "id": "zero-practise-niche",
+          "title": "Complete your first niche practice task",
+          "minutes": 12
+        },
+        {
+          "id": "zero-portfolio",
+          "title": "Build an honest beginner portfolio",
+          "minutes": 12
+        },
+        {
+          "id": "zero-resume-profile",
+          "title": "Prepare a beginner resume and profile",
+          "minutes": 10
+        },
+        {
+          "id": "zero-find-clients",
+          "title": "Find legitimate beginner opportunities",
+          "minutes": 12
+        },
+        {
+          "id": "zero-application",
+          "title": "Write a tailored application message",
+          "minutes": 10
+        },
+        {
+          "id": "zero-first-interview",
+          "title": "Prepare for your first client interview",
+          "minutes": 12
+        },
+        {
+          "id": "zero-discovery-scope",
+          "title": "Understand the task before you agree",
+          "minutes": 10
+        },
+        {
+          "id": "zero-onboarding-deliver",
+          "title": "Start the work, deliver, and build trust",
+          "minutes": 11
+        },
+        {
+          "id": "zero-30-day-plan",
+          "title": "Follow your first 30-day learning plan",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "va-foundations",
+      "title": "Virtual Assistant Foundations",
+      "category": "Core VA skills",
+      "level": "Beginner",
+      "minutes": 35,
+      "summary": "Build the habits clients notice first: reliable communication, organized work, clear handoffs, and professional boundaries.",
+      "outcome": "A client-ready onboarding checklist and daily update routine.",
+      "skills": [
+        "Client onboarding",
+        "Communication",
+        "Task management",
+        "SOPs"
+      ],
+      "lessons": [
+        {
+          "id": "va-onboarding",
+          "title": "Start a client relationship well",
+          "minutes": 8,
+          "goal": "Turn a vague request into a clear agreement about outcomes, access, timing, and communication.",
+          "sections": [
+            {
+              "heading": "Start with the outcome",
+              "body": "Before asking for logins or opening tools, clarify what success looks like. A request such as 'manage my inbox' could mean sorting messages, drafting replies, flagging urgent items, or handling a complete workflow. Confirm the expected result before you begin.",
+              "bullets": [
+                "Ask what the client wants to be different when the task is complete.",
+                "Confirm what you may decide independently and what needs approval.",
+                "Agree on the first deliverable and its due date."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with a free Google account and open Gmail, Google Drive, Google Docs, and Google Sheets. Create a practice folder with 01_BRIEFS, 02_WORKING_FILES, 03_FINAL_OUTPUTS, and 04_HANDOFFS. Use Trello or Notion Free for a small task list with To do, Doing, Waiting for approval, and Done columns. Practise with fictional information first. Do not ask a client to send passwords in chat; use the client's approved access process.",
+              "bullets": [
+                "Create a practice folder structure.",
+                "Create a task board and one sample task.",
+                "Write a short end-of-day update with a link to your practice file."
+              ]
+            },
+            {
+              "heading": "Set working agreements",
+              "body": "Document the practical rules in one place. This prevents avoidable misunderstandings, especially when the client works in another time zone.",
+              "bullets": [
+                "Preferred channel and normal response window.",
+                "Working hours, time zone, and urgent-contact method.",
+                "File naming, folder locations, and access permissions.",
+                "How changes in scope, deadlines, and priorities are approved."
+              ]
+            },
+            {
+              "heading": "Use least-privilege access",
+              "body": "Request only the access needed for the agreed task. Use client-approved password managers and individual accounts where available. Never ask a client to send passwords in an ordinary chat message."
+            }
+          ],
+          "exercise": "Write five onboarding questions for a client who wants help managing their calendar. Include priorities, access, time zone, approval rules, and what counts as urgent.",
+          "quiz": {
+            "question": "A client says, 'Just handle my inbox.' What is the best first step?",
+            "options": [
+              "Start replying immediately to every message.",
+              "Clarify the desired outcome, boundaries, priorities, and approval rules.",
+              "Ask the client to send their password in chat."
+            ],
+            "answer": 1,
+            "explanation": "A short discovery step prevents mistakes and makes the scope measurable. Access should be granted securely and only at the level required."
+          },
+          "template": {
+            "title": "New client kickoff questions",
+            "content": "CLIENT KICKOFF\n1. What outcome would make this task successful?\n2. Which tasks should I handle, draft, or escalate?\n3. What are the top priorities and what is urgent?\n4. What tools and access should I use?\n5. What are your working hours and time zone?\n6. Which communication channel should we use?\n7. How often would you like progress updates?\n8. Where should I document completed work and open questions?"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "va-onboarding",
+          "title": "Start a client relationship well",
+          "minutes": 8
+        },
+        {
+          "id": "va-daily-workflow",
+          "title": "Run a reliable daily workflow",
+          "minutes": 7
+        }
+      ]
+    },
+    {
+      "id": "executive-assistant",
+      "title": "Executive Assistant Operations",
+      "category": "Admin & operations",
+      "level": "Intermediate",
+      "minutes": 32,
+      "summary": "Support a busy leader with thoughtful inbox triage, calendar protection, meeting preparation, and follow-through.",
+      "outcome": "A practical executive support workflow and meeting brief.",
+      "skills": [
+        "Inbox triage",
+        "Calendar management",
+        "Meeting notes",
+        "Follow-through"
+      ],
+      "lessons": [
+        {
+          "id": "ea-inbox-calendar",
+          "title": "Triage inboxes and calendars",
+          "minutes": 8,
+          "goal": "Protect attention by sorting requests according to urgency, importance, and decision ownership.",
+          "sections": [
+            {
+              "heading": "Create a decision system",
+              "body": "Do not treat every incoming message as equally important. Agree on categories with the executive: handle, draft for approval, delegate, schedule, archive, or escalate.",
+              "bullets": [
+                "Escalate security, legal, financial, or reputationally sensitive items using the client's rules.",
+                "Draft routine replies only within approved tone and authority.",
+                "Keep a visible follow-up list for messages that need a response."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Practise with Google Calendar, Gmail, Google Docs, and Sheets. Create a separate practice calendar, add a sample meeting, include an agenda and a video-call link placeholder, and set a reminder. Learn how to show two time zones before scheduling across countries. Use dummy names and addresses. In a real client account, request only the permissions needed and never move or cancel an important meeting without approval.",
+              "bullets": [
+                "Add a fictional meeting with agenda and time zone.",
+                "Create a meeting brief in Google Docs.",
+                "Practise spotting a calendar conflict before sending an invite."
+              ]
+            },
+            {
+              "heading": "Build a calendar that works",
+              "body": "A good calendar reflects priorities, not just availability. Check time zones, travel buffers, meeting purpose, attendees, and preparation time before confirming a booking.",
+              "bullets": [
+                "Use clear event titles and agendas.",
+                "Add buffers around high-focus work and travel.",
+                "Confirm location or meeting link and required materials.",
+                "Flag conflicts instead of silently moving commitments."
+              ]
+            }
+          ],
+          "exercise": "Create a triage rule for five incoming messages: a routine meeting request, a client complaint, an invoice reminder, a press inquiry, and a calendar conflict.",
+          "quiz": {
+            "question": "A message involves a sensitive legal issue. What should an EA do?",
+            "options": [
+              "Reply with their own interpretation.",
+              "Escalate it through the executive's agreed process.",
+              "Ignore it until the next weekly update."
+            ],
+            "answer": 1,
+            "explanation": "Sensitive matters should be escalated to the authorized decision-maker. An assistant should not make legal or financial decisions outside their role."
+          },
+          "template": {
+            "title": "Inbox triage labels",
+            "content": "HANDLE — Routine task within approved authority\nDRAFT — Prepare a response for executive review\nDELEGATE — Route to the correct owner and track follow-up\nSCHEDULE — Convert an action into a calendar block\nWAITING — Needs a response from someone else\nESCALATE — Sensitive, urgent, high-impact, or outside agreed authority"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "ea-inbox-calendar",
+          "title": "Triage inboxes and calendars",
+          "minutes": 8
+        },
+        {
+          "id": "ea-meetings",
+          "title": "Prepare meetings and capture decisions",
+          "minutes": 7
+        }
+      ]
+    },
+    {
+      "id": "customer-support",
+      "title": "Customer Support Specialist",
+      "category": "Customer experience",
+      "level": "Beginner",
+      "minutes": 49,
+      "summary": "Deliver clear, empathetic support while following policy, documenting cases, and escalating the right issues.",
+      "outcome": "A ticket-handling framework and reusable response patterns.",
+      "skills": [
+        "Ticket triage",
+        "Empathy",
+        "Troubleshooting",
+        "Escalation"
+      ],
+      "lessons": [
+        {
+          "id": "support-ticket",
+          "title": "Triage and resolve support tickets",
+          "minutes": 8,
+          "goal": "Move a customer issue from first contact to a documented resolution.",
+          "sections": [
+            {
+              "heading": "Understand before you answer",
+              "body": "Read the full thread and identify the customer's goal, the product or order involved, what they already tried, and the impact. Ask only for information needed to diagnose the issue. Never request passwords or full payment-card details.",
+              "bullets": [
+                "Classify the issue: access, billing, product, delivery, or how-to.",
+                "Check the approved knowledge base and current policy.",
+                "Record the steps already attempted to avoid making the customer repeat themselves."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Ask which ticketing system the client uses, such as Zendesk, Freshdesk, or a built-in store inbox. While learning, use a sample spreadsheet or a training/demo workspace. Create columns for ticket ID, issue type, priority, status, owner, next action, and update due. Find the approved knowledge-base article before drafting a reply. Never request a password or full payment-card details, and never promise refunds or delivery dates without policy and system confirmation.",
+              "bullets": [
+                "Use dummy customer and order records.",
+                "Draft a reply and save it for review.",
+                "Mark cases that need a supervisor or specialist."
+              ]
+            },
+            {
+              "heading": "Use a dependable reply structure",
+              "body": "A strong reply acknowledges the issue, states what you understand, gives the next step, and sets an honest expectation. Do not promise a refund, delivery date, or technical fix unless the policy and system confirm it.",
+              "bullets": [
+                "Acknowledge the impact without blaming the customer.",
+                "Explain the next action in plain language.",
+                "Ask one focused question if information is missing.",
+                "Close with when and how the customer will hear back."
+              ]
+            }
+          ],
+          "exercise": "Draft a response to a customer whose order has not arrived. You do not yet have tracking data, so avoid promising a delivery date.",
+          "quiz": {
+            "question": "You cannot verify the delivery status yet. What should your reply do?",
+            "options": [
+              "Promise it will arrive tomorrow.",
+              "Acknowledge the issue, check the approved system, and explain when you will update them.",
+              "Tell the customer to contact the courier without checking anything."
+            ],
+            "answer": 1,
+            "explanation": "Good support is empathetic and accurate. Set an update expectation you can actually meet."
+          },
+          "template": {
+            "title": "Customer support reply",
+            "content": "Hi [Customer],\n\nThanks for letting us know. I understand that [briefly restate the issue and impact].\n\nI’m checking [specific item/system] so I can confirm the correct next step. I’ll update you by [realistic time or agreed service window].\n\nIf you can share [one necessary detail], I can move this forward faster. Please do not send passwords or full payment-card details.\n\nThank you,\n[Name / Support Team]"
+          }
+        }
+      ],
+      "totalLessons": 5,
+      "lessonOutline": [
+        {
+          "id": "support-ticket",
+          "title": "Triage and resolve support tickets",
+          "minutes": 8
+        },
+        {
+          "id": "support-escalation",
+          "title": "De-escalate and escalate responsibly",
+          "minutes": 7
+        },
+        {
+          "id": "support-tool-setup",
+          "title": "Set up a beginner ticket tracker",
+          "minutes": 8
+        },
+        {
+          "id": "support-reply-workflow",
+          "title": "Write a helpful reply using approved information",
+          "minutes": 9
+        },
+        {
+          "id": "support-ticket-close",
+          "title": "Close tickets and report support quality",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "social-media",
+      "title": "Social Media Manager",
+      "category": "Marketing & content",
+      "level": "Intermediate",
+      "minutes": 36,
+      "summary": "Plan useful content, publish consistently, protect brand voice, and report performance beyond vanity metrics.",
+      "outcome": "A one-week content plan with a simple reporting scorecard.",
+      "skills": [
+        "Content pillars",
+        "Scheduling",
+        "Community care",
+        "Analytics"
+      ],
+      "lessons": [
+        {
+          "id": "social-calendar",
+          "title": "Build a content calendar that has a purpose",
+          "minutes": 8,
+          "goal": "Connect every post to an audience need and a business objective.",
+          "sections": [
+            {
+              "heading": "Start with audience and goal",
+              "body": "Before choosing formats, define who the content is for and what the business wants the audience to do. Awareness, education, trust, leads, and sales require different messages and calls to action.",
+              "bullets": [
+                "Choose three to five content pillars.",
+                "Give each post one primary objective.",
+                "Use a realistic publishing frequency the team can maintain.",
+                "Check platform, audience, accessibility, and brand requirements."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with Canva Free for simple graphics and Meta Business Suite for a practice or client-authorised social account. Use Google Sheets to plan the post date, platform, content pillar, caption, asset link, call to action, owner, and approval status. Draft one post and one square graphic, then preview them on a phone-sized screen. Keep posts as drafts until the client approves the text, image rights, and claims. Do not ask for the client's personal password; request approved business access.",
+              "bullets": [
+                "Build a one-week calendar in Sheets.",
+                "Create one 1080 × 1080 practice graphic in Canva.",
+                "Save the post as a draft and record the approval status."
+              ]
+            },
+            {
+              "heading": "Make the calendar operational",
+              "body": "A calendar should show more than a caption and date. Track the owner, asset status, approval, platform, link, and results so a post can move from idea to published without confusion.",
+              "bullets": [
+                "Idea → brief → draft → design → approval → scheduled → published.",
+                "Keep source files and approved assets in a shared folder.",
+                "Use alt text and captions where appropriate.",
+                "Never publish unapproved claims, customer details, or copyrighted material without permission."
+              ]
+            }
+          ],
+          "exercise": "Plan five posts for a small service business: one educational, one behind-the-scenes, one testimonial with permission, one FAQ, and one offer. Give each a goal and CTA.",
+          "quiz": {
+            "question": "What should guide the choice of a content pillar?",
+            "options": [
+              "Only what is trending today.",
+              "Audience needs and the business objective.",
+              "The number of hashtags competitors use."
+            ],
+            "answer": 1,
+            "explanation": "Trends can inspire a format, but a content strategy needs a clear audience and purpose."
+          },
+          "template": {
+            "title": "Weekly content calendar",
+            "content": "DATE | PLATFORM | PILLAR | OBJECTIVE | FORMAT | HOOK | CTA | ASSET LINK | OWNER | APPROVAL STATUS\n[Mon] | [Platform] | [Education] | [Trust] | [Carousel] | [Hook] | [CTA] | [Link] | [Name] | [Pending]\n[Tue] | [Platform] | [Behind the scenes] | [Connection] | [Reel] | [Hook] | [CTA] | [Link] | [Name] | [Approved]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "social-calendar",
+          "title": "Build a content calendar that has a purpose",
+          "minutes": 8
+        },
+        {
+          "id": "social-community",
+          "title": "Manage comments and report results",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "ecommerce",
+      "title": "E-commerce Operations VA",
+      "category": "Online business",
+      "level": "Beginner",
+      "minutes": 33,
+      "summary": "Support online stores with accurate product data, order workflows, customer updates, and careful exception handling.",
+      "outcome": "A product quality checklist and an order exception workflow.",
+      "skills": [
+        "Product listings",
+        "Order tracking",
+        "Catalog QA",
+        "Returns"
+      ],
+      "lessons": [
+        {
+          "id": "ecom-listings",
+          "title": "Create accurate product listings",
+          "minutes": 8,
+          "goal": "Publish product information that is complete, consistent, and easy to scan.",
+          "sections": [
+            {
+              "heading": "Build from approved source data",
+              "body": "Use the merchant's approved product sheet, supplier information, and brand guidelines. Do not invent materials, dimensions, compatibility, certifications, or benefits. If data conflicts, flag it for confirmation.",
+              "bullets": [
+                "Product title and category.",
+                "SKU or variant identifiers.",
+                "Accurate features, dimensions, materials, and care information.",
+                "Price, inventory, shipping, and return details from the store system.",
+                "Image rights, alt text, and consistent file names."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Learn the product fields in Google Sheets first. If the client uses Shopify, WooCommerce, or a marketplace seller portal, practise only in a demo or staging store until you receive individual authorised access. Make a dummy product row with SKU, title, category, variants, approved features, images, price, inventory, and missing information. Prepare a draft listing and compare every field with the source sheet. Do not publish or change price and inventory without approval.",
+              "bullets": [
+                "Create a fictional product catalogue.",
+                "Check SKU and variant mapping.",
+                "Flag missing facts instead of guessing."
+              ]
+            },
+            {
+              "heading": "Run a pre-publish check",
+              "body": "A listing can look polished and still be wrong. Compare each field against the source and preview the listing on mobile before publishing.",
+              "bullets": [
+                "Check spelling, variant mapping, and image order.",
+                "Confirm the correct product and variant are linked.",
+                "Check mobile layout and broken links.",
+                "Use the client's approval workflow for price or policy changes."
+              ]
+            }
+          ],
+          "exercise": "Review a sample listing and create a QA checklist for title, SKU, variants, images, specifications, price, inventory, and mobile display.",
+          "quiz": {
+            "question": "A supplier sheet has conflicting product dimensions. What should you do?",
+            "options": [
+              "Choose the larger number to be safe.",
+              "Publish without dimensions.",
+              "Flag the conflict and request confirmation from the authorized owner."
+            ],
+            "answer": 2,
+            "explanation": "Product facts affect customer decisions. Never guess specifications or publish conflicting information as fact."
+          },
+          "template": {
+            "title": "Product listing QA",
+            "content": "[ ] Product title matches approved naming\n[ ] Category and tags are correct\n[ ] SKU and variants match the source sheet\n[ ] Description uses approved facts only\n[ ] Dimensions / materials / compatibility verified\n[ ] Price and inventory confirmed in store system\n[ ] Images are approved, correctly ordered, and named\n[ ] Alt text is useful and accurate\n[ ] Shipping / returns details match current policy\n[ ] Mobile preview and links checked\n[ ] Approval recorded before publishing"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "ecom-listings",
+          "title": "Create accurate product listings",
+          "minutes": 8
+        },
+        {
+          "id": "ecom-orders",
+          "title": "Manage orders, returns, and exceptions",
+          "minutes": 7
+        }
+      ]
+    },
+    {
+      "id": "real-estate",
+      "title": "Real Estate Virtual Assistant",
+      "category": "Industry specialisation",
+      "level": "Intermediate",
+      "minutes": 31,
+      "summary": "Organize property enquiries, CRM records, viewing coordination, and listing administration with careful attention to accuracy.",
+      "outcome": "A lead intake workflow and a viewing coordination checklist.",
+      "skills": [
+        "Lead intake",
+        "CRM hygiene",
+        "Viewing coordination",
+        "Listing admin"
+      ],
+      "lessons": [
+        {
+          "id": "re-leads",
+          "title": "Qualify enquiries and maintain the CRM",
+          "minutes": 8,
+          "goal": "Capture the information the agent needs without making assumptions or giving unlicensed advice.",
+          "sections": [
+            {
+              "heading": "Capture consistent information",
+              "body": "Use the brokerage's approved intake fields. Typical details include contact preference, property of interest, preferred location, budget range if voluntarily provided, timeline, and next step. Follow local rules and the client's policies for personal data and fair treatment.",
+              "bullets": [
+                "Record the source and date of the enquiry.",
+                "Use consistent lead stages.",
+                "Log contact attempts and outcomes.",
+                "Set a next-action date and owner."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Begin with Google Sheets or the CRM the real-estate team already uses. Practise with fictional leads and fields such as enquiry date, property interest, preferred contact method, follow-up date, and status. Use Google Calendar for viewing appointments and Drive for approved listing documents. MLS or other restricted listing systems require the correct individual permission. Do not give legal, lending, valuation, or property-condition advice; route those questions to the licensed professional.",
+              "bullets": [
+                "Create a dummy lead tracker.",
+                "Draft a viewing confirmation with date and time zone.",
+                "Mark any legal or property-specific question for the agent."
+              ]
+            },
+            {
+              "heading": "Stay within the VA role",
+              "body": "A VA can organize information and coordinate communication, but should not represent themselves as an agent, negotiate, interpret contracts, promise property availability, or provide legal or financial advice unless appropriately licensed and authorized."
+            }
+          ],
+          "exercise": "Create a CRM record for a buyer enquiry. Separate what the prospect actually said from anything that still needs confirmation.",
+          "quiz": {
+            "question": "A prospect asks whether a property is legally suitable for their situation. What should you do?",
+            "options": [
+              "Give your best guess.",
+              "Refer the question to the licensed agent or appropriate professional.",
+              "Promise the property is suitable if the listing is active."
+            ],
+            "answer": 1,
+            "explanation": "The VA's role is coordination and accurate recordkeeping, not licensed legal or property advice."
+          },
+          "template": {
+            "title": "Buyer / renter enquiry intake",
+            "content": "DATE / TIME: [Date and time zone]\nLEAD SOURCE: [Portal / website / referral]\nNAME: [As provided]\nPREFERRED CONTACT: [Method / time]\nPROPERTY OF INTEREST: [Listing ID / address]\nAREA: [Preferred location]\nBUDGET RANGE: [If voluntarily provided]\nTIMELINE: [As stated]\nQUESTIONS FOR AGENT: [Unresolved items]\nNEXT ACTION: [Action] | OWNER: [Name] | DUE: [Date]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "re-leads",
+          "title": "Qualify enquiries and maintain the CRM",
+          "minutes": 8
+        },
+        {
+          "id": "re-viewings",
+          "title": "Coordinate listings and property viewings",
+          "minutes": 7
+        }
+      ]
+    },
+    {
+      "id": "lead-generation",
+      "title": "Lead Generation & Appointment Setting",
+      "category": "Sales support",
+      "level": "Intermediate",
+      "minutes": 34,
+      "summary": "Research relevant prospects, qualify fit, write respectful outreach, and book meetings with clean handoffs.",
+      "outcome": "A prospect research scorecard and a short outreach sequence.",
+      "skills": [
+        "ICP research",
+        "Prospecting",
+        "CRM",
+        "Appointment setting"
+      ],
+      "lessons": [
+        {
+          "id": "lead-icp",
+          "title": "Define an ideal customer and research prospects",
+          "minutes": 8,
+          "goal": "Prioritize relevant prospects using evidence rather than collecting large, low-quality lists.",
+          "sections": [
+            {
+              "heading": "Define fit before searching",
+              "body": "An ideal customer profile (ICP) describes the organizations most likely to benefit from the offer. Agree on industry, company size, location, use case, buying signals, and exclusions before researching.",
+              "bullets": [
+                "Separate required criteria from nice-to-have signals.",
+                "Use public, business-relevant information.",
+                "Record the source and date checked.",
+                "Do not infer sensitive personal traits or collect unnecessary personal data."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Use Google Search, official company websites, Google Sheets, and the client's approved CRM. Create a prospect sheet with company, role, public business source URL, reason for fit, date checked, contact status, and opt-out status. Verify each company from its own website or another reliable public source. Do not scrape private profiles, guess personal emails, or send bulk messages. Follow the client's approved sourcing, privacy, and platform rules before outreach.",
+              "bullets": [
+                "Start with five relevant companies, not hundreds of random names.",
+                "Record a source URL for each fact.",
+                "Prepare a tailored draft and wait for approval before sending."
+              ]
+            },
+            {
+              "heading": "Score evidence, not assumptions",
+              "body": "A simple scorecard can help prioritize accounts. Use clear evidence such as a public service offering, hiring signal, or stated business need. Mark unknown information as unknown instead of filling gaps with guesses."
+            }
+          ],
+          "exercise": "Create five ICP criteria for a company selling appointment scheduling software to clinics. Add two exclusion rules and explain why each criterion matters.",
+          "quiz": {
+            "question": "You cannot verify a prospect's company size. How should you record it?",
+            "options": [
+              "Estimate a number so the sheet looks complete.",
+              "Mark it unknown and continue with verified information.",
+              "Copy a number from an unrelated directory."
+            ],
+            "answer": 1,
+            "explanation": "Reliable prospecting depends on traceable evidence. Unknown is better than invented data."
+          },
+          "template": {
+            "title": "Prospect research record",
+            "content": "COMPANY: [Name]\nWEBSITE: [Public business URL]\nINDUSTRY / SEGMENT: [Verified]\nLOCATION: [Business location]\nICP FIT: [Strong / Possible / Not a fit]\nEVIDENCE: [Public facts supporting the fit]\nPOTENTIAL NEED: [Evidence-based, not assumed]\nSOURCE + DATE: [URL / checked date]\nEXCLUSIONS / RISKS: [If any]\nNEXT ACTION: [Research / outreach / disqualify]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "lead-icp",
+          "title": "Define an ideal customer and research prospects",
+          "minutes": 8
+        },
+        {
+          "id": "lead-outreach",
+          "title": "Write respectful outreach and qualify replies",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "project-coordination",
+      "title": "Project Coordination & Operations",
+      "category": "Admin & operations",
+      "level": "Intermediate",
+      "minutes": 32,
+      "summary": "Keep projects moving through clear task ownership, lightweight SOPs, status reporting, and early risk visibility.",
+      "outcome": "A repeatable task board structure and project status report.",
+      "skills": [
+        "Task boards",
+        "SOP writing",
+        "Risk tracking",
+        "Handoffs"
+      ],
+      "lessons": [
+        {
+          "id": "project-board",
+          "title": "Build a task board people can trust",
+          "minutes": 7,
+          "goal": "Make ownership, priority, status, and blockers visible to the whole team.",
+          "sections": [
+            {
+              "heading": "Use a small set of clear statuses",
+              "body": "A board should show where work stands without creating unnecessary administration. A practical flow is Backlog, Ready, In progress, Review, Blocked, and Done. Agree what each status means and who may move a task.",
+              "bullets": [
+                "Every active task has one accountable owner.",
+                "Each task has an outcome and acceptance criteria.",
+                "Due dates are agreed, not guessed.",
+                "Blocked tasks state the dependency and who can unblock them."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Choose the project board the team already uses, such as Trello, Asana, or Notion. For practice, create columns for Backlog, Ready, In progress, Blocked, Review, and Done. Every task should have one clear outcome, one owner, a due date, and a link to the working file. Use Google Drive for documents and the team's approved chat for updates. Do not assign work or change deadlines on behalf of someone else unless the project lead has agreed.",
+              "bullets": [
+                "Create three fictional tasks with clear definitions of done.",
+                "Add an owner, due date, and blocker status.",
+                "Write a short weekly status report."
+              ]
+            },
+            {
+              "heading": "Keep work small enough to finish",
+              "body": "If a task cannot be described as a clear deliverable, break it down. Add links to source files and keep discussion in the task record when possible so decisions remain easy to find."
+            }
+          ],
+          "exercise": "Rewrite 'help with website launch' as five deliverable-based tasks with owners, acceptance criteria, and dependencies.",
+          "quiz": {
+            "question": "A task is blocked because the client has not approved a draft. What should the task show?",
+            "options": [
+              "Done, because your part is finished.",
+              "Blocked or waiting, with the approval needed and the person who can provide it.",
+              "In progress forever."
+            ],
+            "answer": 1,
+            "explanation": "Visible blockers help the team make decisions and avoid hiding unfinished work."
+          },
+          "template": {
+            "title": "Task definition",
+            "content": "TASK: [Action + deliverable]\nOUTCOME: [What will exist when complete]\nOWNER: [One accountable person]\nPRIORITY: [Agreed level]\nDUE DATE: [Agreed date]\nACCEPTANCE CHECK: [How we know it is done]\nDEPENDENCIES: [People / approvals / assets]\nSOURCE LINKS: [Files / brief]\nSTATUS: [Backlog / Ready / In progress / Review / Blocked / Done]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "project-board",
+          "title": "Build a task board people can trust",
+          "minutes": 7
+        },
+        {
+          "id": "project-sop",
+          "title": "Write SOPs and report project health",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "bookkeeping-support",
+      "title": "Bookkeeping Support Assistant",
+      "category": "Finance operations",
+      "level": "Intermediate",
+      "minutes": 30,
+      "summary": "Organize source documents, maintain clean records, and support invoice workflows without crossing into unauthorized accounting or tax advice.",
+      "outcome": "A document-control checklist and invoice follow-up process.",
+      "skills": [
+        "Document control",
+        "Expense records",
+        "Invoice tracking",
+        "Reconciliation support"
+      ],
+      "lessons": [
+        {
+          "id": "bookkeeping-docs",
+          "title": "Organize financial documents accurately",
+          "minutes": 7,
+          "goal": "Create consistent records that make review and reconciliation easier for the authorized bookkeeper.",
+          "sections": [
+            {
+              "heading": "Preserve the source",
+              "body": "Work from original receipts, invoices, statements, and approved accounting-system records. Do not alter source documents. If a transaction is unclear, flag it for review rather than assigning a tax treatment or account code based on a guess.",
+              "bullets": [
+                "Use a consistent file naming convention.",
+                "Record date, vendor, reference, and amount exactly as shown.",
+                "Keep currency and tax fields distinct.",
+                "Restrict access to approved people and storage locations."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Begin with a spreadsheet and sample transactions before using accounting software such as QuickBooks or Xero. Practise organising fictional receipts, invoice numbers, dates, vendor names, amounts, and document links. If a client uses live accounting software, request individual access and follow their approval process. A VA may organise documents and prepare records, but must not invent transactions, move money, approve payments, or give tax/accounting advice outside their qualifications.",
+              "bullets": [
+                "Use dummy invoices and receipts only.",
+                "Check that each record links to its source document.",
+                "Flag unclear amounts or missing approvals for the bookkeeper."
+              ]
+            },
+            {
+              "heading": "Support, do not certify",
+              "body": "A VA can collect documents, enter data under instructions, identify missing information, and prepare reconciliation support. Final accounting judgments, tax classifications, financial statements, and filings belong to the appropriately qualified and authorized professional."
+            }
+          ],
+          "exercise": "Design a file naming convention for monthly receipts and list the fields you would capture before sending the folder to a bookkeeper.",
+          "quiz": {
+            "question": "A receipt is missing a clear business purpose. What should you do?",
+            "options": [
+              "Invent a likely purpose.",
+              "Flag it and request clarification from the client or bookkeeper.",
+              "Delete it from the records."
+            ],
+            "answer": 1,
+            "explanation": "Accurate records require traceable source information. Missing context should be clarified, not invented."
+          },
+          "template": {
+            "title": "Financial document checklist",
+            "content": "[ ] Source document is legible and complete\n[ ] Date captured exactly as shown\n[ ] Vendor / payee captured\n[ ] Reference or invoice number recorded\n[ ] Amount and currency checked\n[ ] Payment status verified from approved record\n[ ] Business purpose provided or flagged for clarification\n[ ] File stored in approved folder with standard name\n[ ] Access limited to authorized people\n[ ] Unclear items listed for bookkeeper review"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "bookkeeping-docs",
+          "title": "Organize financial documents accurately",
+          "minutes": 7
+        },
+        {
+          "id": "bookkeeping-invoices",
+          "title": "Track invoices and prepare clean handoffs",
+          "minutes": 7
+        }
+      ]
+    },
+    {
+      "id": "medical-admin",
+      "title": "Medical Virtual Assistant — Admin Basics",
+      "category": "Industry specialisation",
+      "level": "Intermediate",
+      "minutes": 31,
+      "summary": "Learn the administrative side of scheduling, patient communication, and records workflows with strict privacy and role boundaries.",
+      "outcome": "A privacy-first scheduling and message-routing checklist.",
+      "skills": [
+        "Scheduling",
+        "Patient communication",
+        "Records workflow",
+        "Escalation"
+      ],
+      "lessons": [
+        {
+          "id": "medical-scheduling",
+          "title": "Coordinate appointments carefully",
+          "minutes": 7,
+          "goal": "Schedule accurately using the clinic's approved systems and escalation rules.",
+          "sections": [
+            {
+              "heading": "Use approved systems only",
+              "body": "Patient information is sensitive. Use only the clinic's authorized scheduling, messaging, and record systems. Do not copy patient details into personal notes, public AI tools, personal email, or unapproved spreadsheets.",
+              "bullets": [
+                "Verify identity using the clinic's process before discussing protected details.",
+                "Confirm provider, appointment type, location, time zone, and preparation instructions from approved sources.",
+                "Record cancellations and reschedules in the official system.",
+                "Follow the clinic's rules for urgent symptoms or safety concerns."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Medical admin work must use the clinic's approved scheduling or patient-management system and its privacy rules. Learn first with fictional patient records and a sample appointment calendar; never practise with real patient details. Confirm the clinic's identity-check process, approved communication templates, and escalation contact before handling requests. A VA may route messages and schedule within instructions, but must not interpret symptoms, recommend treatment, or give clinical advice.",
+              "bullets": [
+                "Use fictional patient names and appointment details.",
+                "Practise confirming date, time, provider, and location.",
+                "Escalate clinical, urgent, or sensitive questions to clinic staff."
+              ]
+            },
+            {
+              "heading": "Stay administrative",
+              "body": "A medical VA can route messages and follow approved scripts. Do not interpret symptoms, recommend treatment, change medication instructions, or provide clinical advice. Route clinical questions to qualified clinical staff."
+            }
+          ],
+          "exercise": "Create an appointment confirmation checklist that avoids including unnecessary personal health information in an ordinary email or SMS.",
+          "quiz": {
+            "question": "A patient asks whether a symptom is serious. What should an administrative VA do?",
+            "options": [
+              "Offer a personal medical opinion.",
+              "Use the clinic's approved urgent-routing process and refer the question to clinical staff.",
+              "Tell them to wait until their next appointment."
+            ],
+            "answer": 1,
+            "explanation": "Clinical questions must be handled by qualified staff. Follow the clinic's approved escalation pathway."
+          },
+          "template": {
+            "title": "Appointment coordination checklist",
+            "content": "[ ] Identity verified using clinic process\n[ ] Correct provider and appointment type selected\n[ ] Date, time, and time zone confirmed\n[ ] Location or approved telehealth link confirmed\n[ ] Approved preparation instructions sent\n[ ] Reminder preference followed\n[ ] Changes recorded in the official system\n[ ] Clinical questions routed to clinical staff\n[ ] No unnecessary patient details copied into unapproved tools"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "medical-scheduling",
+          "title": "Coordinate appointments carefully",
+          "minutes": 7
+        },
+        {
+          "id": "medical-messages",
+          "title": "Route patient messages and protect privacy",
+          "minutes": 7
+        }
+      ]
+    },
+    {
+      "id": "content-email",
+      "title": "Content & Email Marketing Assistant",
+      "category": "Marketing & content",
+      "level": "Intermediate",
+      "minutes": 33,
+      "summary": "Turn briefs into useful content and carefully checked email campaigns, then learn from engagement and conversion data.",
+      "outcome": "A content brief and pre-send email QA checklist.",
+      "skills": [
+        "Content briefs",
+        "Copy editing",
+        "Email QA",
+        "Campaign metrics"
+      ],
+      "lessons": [
+        {
+          "id": "content-brief",
+          "title": "Turn a brief into useful content",
+          "minutes": 8,
+          "goal": "Create content that serves a reader and meets a clear business objective.",
+          "sections": [
+            {
+              "heading": "Clarify the brief",
+              "body": "Confirm the audience, problem, objective, key message, format, voice, evidence, call to action, and approval owner. Ask for source material when the brief contains claims that need proof.",
+              "bullets": [
+                "One audience and one primary purpose.",
+                "A clear message hierarchy.",
+                "Approved facts, quotes, and links.",
+                "Format, length, deadline, and reviewer."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Use Google Docs to draft copy, Canva Free for simple graphics, and the client's approved email platform such as Mailchimp or another system. Practise with a test audience and your own email address. Check subject line, preview text, mobile layout, spelling, links, image alt text, and unsubscribe footer. Import only contacts with the right permission and never send a campaign before the client approves the audience, content, and send time.",
+              "bullets": [
+                "Draft one short email in Docs.",
+                "Build a test campaign and send it to yourself.",
+                "Check every link and the mobile preview before approval."
+              ]
+            },
+            {
+              "heading": "Edit for usefulness",
+              "body": "A strong draft is specific, easy to scan, and accurate. Remove unsupported claims, jargon, repeated points, and generic filler. Make the CTA match what the audience can realistically do next."
+            }
+          ],
+          "exercise": "Write a short brief for a 500-word guide that helps a small business choose a scheduling tool. Include the audience, purpose, evidence needed, and CTA.",
+          "quiz": {
+            "question": "A draft contains a statistic but no source. What should you do?",
+            "options": [
+              "Keep it because it sounds credible.",
+              "Remove or flag it until the client supplies a reliable source.",
+              "Invent a source name."
+            ],
+            "answer": 1,
+            "explanation": "Marketing content must not present unsupported claims as facts. Flag the evidence gap before publication."
+          },
+          "template": {
+            "title": "Content brief",
+            "content": "WORKING TITLE: [Title]\nAUDIENCE: [Who this is for]\nREADER NEED: [Question or problem]\nBUSINESS OBJECTIVE: [Awareness / trust / lead / conversion]\nKEY MESSAGE: [One sentence]\nPROOF / SOURCES: [Approved links or data]\nFORMAT + LENGTH: [Format]\nTONE: [Brand voice]\nCTA: [One next action]\nDEADLINE / REVIEWER: [Date / owner]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "content-brief",
+          "title": "Turn a brief into useful content",
+          "minutes": 8
+        },
+        {
+          "id": "email-campaign",
+          "title": "Prepare and quality-check an email campaign",
+          "minutes": 7
+        }
+      ]
+    },
+    {
+      "id": "automation-va",
+      "title": "AI & No-Code Automation VA",
+      "category": "Technology & systems",
+      "level": "Intermediate",
+      "minutes": 34,
+      "summary": "Map repetitive work, design safe no-code workflows, and test automations before they touch real client data.",
+      "outcome": "A workflow map and an automation testing checklist.",
+      "skills": [
+        "Workflow mapping",
+        "No-code tools",
+        "AI-assisted workflows",
+        "Quality testing"
+      ],
+      "lessons": [
+        {
+          "id": "automation-map",
+          "title": "Find the right task to automate",
+          "minutes": 8,
+          "goal": "Choose repeatable, low-risk workflows and define the expected result before opening an automation tool.",
+          "sections": [
+            {
+              "heading": "Map the process first",
+              "body": "Automation should improve a process that is already understood. Record the trigger, inputs, decisions, actions, outputs, owner, and exception path. If the process changes every time or depends on unclear judgment, simplify it before automating.",
+              "bullets": [
+                "Choose a repetitive task with a clear start and finish.",
+                "Document the current manual steps and pain points.",
+                "Identify sensitive data and systems involved.",
+                "Agree on success measures such as time saved or fewer missed handoffs."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start by drawing the workflow on paper or in Google Docs: trigger, input, action, expected result, and exception. Then practise with a free or trial workspace in Make, Zapier, or Power Automate using dummy data. Build one low-risk flow, such as copying a form response into a test spreadsheet. Test missing fields, duplicate triggers, and failure alerts. Never connect a live payment, medical, payroll, or sensitive client system until the owner approves the design and rollback plan.",
+              "bullets": [
+                "Map the process before opening the automation tool.",
+                "Test with dummy data and at least one failure case.",
+                "Document how to pause or undo the automation."
+              ]
+            },
+            {
+              "heading": "Start with a safe pilot",
+              "body": "Use dummy data or a test workspace first. Keep a human approval step for external messages, payments, account changes, and other consequential actions. Confirm what happens when a trigger repeats, a field is empty, or a connected service is unavailable."
+            }
+          ],
+          "exercise": "Map a workflow that adds a website enquiry to a spreadsheet and alerts the assigned team member. Include a duplicate check and a failure notification.",
+          "quiz": {
+            "question": "What should happen before an automation sends real client messages?",
+            "options": [
+              "Launch after the first successful test.",
+              "Test with dummy data, verify edge cases, and keep approval controls for external actions.",
+              "Remove error notifications."
+            ],
+            "answer": 1,
+            "explanation": "A happy-path test is not enough. Test duplicates, missing fields, failures, and approval rules before production use."
+          },
+          "template": {
+            "title": "Automation workflow map",
+            "content": "WORKFLOW NAME: [Name]\nBUSINESS GOAL: [Outcome]\nTRIGGER: [What starts it]\nINPUTS: [Required fields / source]\nSTEPS: [Ordered actions]\nDECISIONS: [Rules / conditions]\nOUTPUT: [Expected result]\nHUMAN APPROVAL: [Where required]\nSENSITIVE DATA: [Approved handling]\nEXCEPTIONS: [Missing data / duplicate / service failure]\nOWNER: [Responsible person]\nSUCCESS MEASURE: [Metric]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "automation-map",
+          "title": "Find the right task to automate",
+          "minutes": 8
+        },
+        {
+          "id": "automation-test",
+          "title": "Test, document, and monitor an automation",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "freelance-growth",
+      "title": "Freelance VA Business & Client Growth",
+      "category": "Freelance business",
+      "level": "Beginner",
+      "minutes": 36,
+      "summary": "Package your skills into a clear service offer, show credible proof, and build a respectful client outreach routine.",
+      "outcome": "A one-page service offer and a focused outreach plan.",
+      "skills": [
+        "Service positioning",
+        "Portfolio proof",
+        "Proposals",
+        "Client retention"
+      ],
+      "lessons": [
+        {
+          "id": "freelance-offer",
+          "title": "Package your skills into a clear service",
+          "minutes": 8,
+          "goal": "Explain who you help, what you do, and what a client can expect without exaggerating experience.",
+          "sections": [
+            {
+              "heading": "Sell an outcome, not a long skill list",
+              "body": "Clients need to understand the problem you solve. Choose one audience, a small set of services, and a clear deliverable. A focused offer is more concrete than saying you can do everything.",
+              "bullets": [
+                "Define the type of client you can genuinely help.",
+                "Describe the recurring problem you solve.",
+                "List deliverables and what is outside scope.",
+                "State the tools you have actually used and how you would learn new ones."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Create your first service offer in Google Docs, track practice tasks and applications in Sheets, and make a simple portfolio cover in Canva Free. Use Trello or Notion to plan weekly learning and outreach. Choose one niche and create one clearly labelled practice sample before applying. When searching for work, use reputable job boards or professional networks, read the full job post, verify the employer, and never pay an upfront fee to get hired. Do not promise guaranteed results or claim client history you cannot prove.",
+              "bullets": [
+                "Write one clear service offer with three deliverables.",
+                "Build one practice sample and label it honestly.",
+                "Track applications and respectful follow-ups in Sheets."
+              ]
+            },
+            {
+              "heading": "Build proof ethically",
+              "body": "Use real work samples you have permission to share. If a sample is self-created, label it as a concept or practice project. Never invent client names, results, testimonials, screenshots, or employment history. A clear process sample can still demonstrate skill."
+            }
+          ],
+          "exercise": "Write a two-sentence service offer for one VA niche. Add three deliverables, one boundary, and one genuine example or clearly labelled practice sample.",
+          "quiz": {
+            "question": "You created a sample project without a real client. How should it appear in your portfolio?",
+            "options": [
+              "As paid client work.",
+              "As a self-initiated concept or practice project.",
+              "With a made-up company testimonial."
+            ],
+            "answer": 1,
+            "explanation": "Honest labels protect credibility. A well-made concept sample can demonstrate your process without pretending it was commissioned."
+          },
+          "template": {
+            "title": "One-page VA service offer",
+            "content": "WHO I HELP: [Client type]\nTHE PROBLEM I SOLVE: [Specific problem]\nMY SERVICE: [Clear service name]\nDELIVERABLES: [Three to five tangible outputs]\nTOOLS I KNOW: [Tools genuinely used]\nWORKING PROCESS: [Brief → delivery → review]\nWHAT IS OUT OF SCOPE: [Boundaries]\nPROOF: [Real work sample or clearly labelled concept]\nNEXT STEP: [Discovery call / small paid trial]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "freelance-offer",
+          "title": "Package your skills into a clear service",
+          "minutes": 8
+        },
+        {
+          "id": "freelance-outreach",
+          "title": "Find clients and retain good relationships",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "google-workspace",
+      "title": "Google Workspace & Digital Productivity",
+      "category": "Digital productivity",
+      "level": "Beginner",
+      "minutes": 30,
+      "summary": "Build dependable Drive, Docs, Sheets, Gmail, and Calendar workflows using free practice accounts and sample data.",
+      "outcome": "A tidy shared-drive structure, inbox workflow, and weekly calendar routine.",
+      "skills": [
+        "Google Drive",
+        "Gmail",
+        "Calendar",
+        "Docs & Sheets"
+      ],
+      "lessons": [
+        {
+          "id": "workspace-drive",
+          "title": "Organise files and shared folders",
+          "minutes": 8,
+          "goal": "Create a file system that is easy to navigate, permission-aware, and safe to hand over.",
+          "sections": [
+            {
+              "heading": "Design around how work is found",
+              "body": "A folder system should mirror the client's actual projects and recurring work. Start with a small number of clear top-level folders, then use consistent names and dates. Avoid creating a deep maze that only its creator understands.",
+              "bullets": [
+                "Use a predictable structure such as Clients / Project / Deliverables / Archive.",
+                "Choose one date format and use it consistently.",
+                "Use descriptive filenames that include the project and version.",
+                "Keep final deliverables separate from drafts and source files."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Use a free Google account to practise Drive, Docs, Sheets, Gmail, and Calendar. Create a practice folder and subfolders, then share one dummy document with view-only access to a second test account. In Sheets, freeze the header row and practise sorting a small sample table. In Gmail, create one label and filter for fictional messages. In Calendar, add a test event with the correct time zone. Never share a real client folder publicly or change permissions without approval.",
+              "bullets": [
+                "Use fictional files and a second test account.",
+                "Check link permissions before sharing.",
+                "Record the folder owner and handoff location."
+              ]
+            },
+            {
+              "heading": "Share with care",
+              "body": "Before sharing a folder, check who can access it and whether the person needs view, comment, or edit permission. Never make a folder public simply because it is easier. Remove temporary access when the task ends, following the client's process.",
+              "bullets": [
+                "Use the least access needed.",
+                "Check inherited folder permissions.",
+                "Avoid putting passwords, ID scans, or sensitive client data in open folders.",
+                "Confirm the handover location with the client."
+              ]
+            }
+          ],
+          "exercise": "Using dummy files, design a folder structure for a fictional online store with product images, supplier documents, weekly reports, and campaign assets. Include a naming convention and access rule.",
+          "quiz": {
+            "question": "A contractor needs to review one final report. What is the safest default?",
+            "options": [
+              "Make the entire client drive public.",
+              "Share only the report with the minimum permission needed.",
+              "Send your own account password."
+            ],
+            "answer": 1,
+            "explanation": "Limit access to the exact resource and permission needed. Broad access creates unnecessary risk."
+          },
+          "template": {
+            "title": "Shared-drive structure and naming guide",
+            "content": "CLIENT: [Client name]\nTOP-LEVEL FOLDERS\n01_Admin\n02_Projects\n03_Operations\n04_Reports\n05_Archive\n\nFILE NAME: [Client]_[Project]_[Document]_[YYYY-MM-DD]_[v01]\nPERMISSION RULE: [Person / role] — [View / Comment / Edit] — [Reason]\nREVIEW DATE: [Date]\nHANDOVER OWNER: [Name]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "workspace-drive",
+          "title": "Organise files and shared folders",
+          "minutes": 8
+        },
+        {
+          "id": "workspace-gmail-calendar",
+          "title": "Manage inbox and calendar workflows",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "remote-communication",
+      "title": "Remote Communication & Professional Writing",
+      "category": "Communication",
+      "level": "Beginner",
+      "minutes": 28,
+      "summary": "Write clear updates, ask better questions, handle feedback, and communicate confidently across time zones.",
+      "outcome": "A reusable communication style guide and polished client update.",
+      "skills": [
+        "Professional writing",
+        "Async communication",
+        "Clarifying questions",
+        "Feedback"
+      ],
+      "lessons": [
+        {
+          "id": "communication-clear-messages",
+          "title": "Write messages clients can act on",
+          "minutes": 7,
+          "goal": "Make written communication clear, concise, complete, and easy to respond to.",
+          "sections": [
+            {
+              "heading": "Lead with the point",
+              "body": "A useful work message tells the reader why you are writing, what has happened, and what you need next. Put the action or decision near the top. Keep background details only when they help the reader decide.",
+              "bullets": [
+                "Use a descriptive subject or first line.",
+                "Separate facts from assumptions.",
+                "Ask one clear question at a time when possible.",
+                "Include the deadline and time zone when timing matters."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Practise with Gmail or Outlook, Google Docs, and the chat or project tool your client already uses. Before sending a message, write the purpose, the action needed, and the deadline. Use a shared document for longer handoffs and a task board for follow-up items. Add the time zone whenever a deadline or meeting time could be misunderstood. Do not copy private client messages into public AI tools or personal accounts.",
+              "bullets": [
+                "Draft a concise status update.",
+                "Create a handoff note with completed work and blockers.",
+                "Check names, links, dates, and time zones before sending."
+              ]
+            },
+            {
+              "heading": "Use a professional tone",
+              "body": "Professional writing is respectful and direct, not stiff. Avoid blaming language, vague promises, all-caps urgency, and excessive apologies. If you made an error, acknowledge it, explain the correction, and state how you will prevent a repeat."
+            }
+          ],
+          "exercise": "Rewrite this vague update into a clear one: 'Hi, still working on it. Will send later.' Include what is done, what remains, and a realistic next update time.",
+          "quiz": {
+            "question": "Which update is most useful?",
+            "options": [
+              "'Working on it.'",
+              "'The first draft is complete. I am checking links and will share the reviewed file by 3 PM Manila time.'",
+              "'Everything is almost perfect.'"
+            ],
+            "answer": 1,
+            "explanation": "The second message gives a concrete status, remaining action, deliverable, and time expectation."
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "communication-clear-messages",
+          "title": "Write messages clients can act on",
+          "minutes": 7
+        },
+        {
+          "id": "communication-async-handoff",
+          "title": "Handle handoffs, feedback, and time zones",
+          "minutes": 7
+        }
+      ]
+    },
+    {
+      "id": "portfolio-proof",
+      "title": "VA Portfolio & Proof-of-Skill Builder",
+      "category": "Career readiness",
+      "level": "Beginner",
+      "minutes": 34,
+      "summary": "Turn practice into honest, polished work samples that show how you think, organise, and deliver.",
+      "outcome": "Three labelled sample projects and a concise portfolio case study.",
+      "skills": [
+        "Portfolio planning",
+        "Case studies",
+        "Quality assurance",
+        "Ethical proof"
+      ],
+      "lessons": [
+        {
+          "id": "portfolio-concept-project",
+          "title": "Create a credible concept project",
+          "minutes": 8,
+          "goal": "Demonstrate a useful workflow without pretending a fictional project was paid client work.",
+          "sections": [
+            {
+              "heading": "Choose a realistic brief",
+              "body": "Pick one service and one fictional business. Give the project a clear problem, audience, constraints, and deliverable. A narrow brief is easier to finish and easier for a client to evaluate.",
+              "bullets": [
+                "Use a fictional business or a real public example only when your use is permitted.",
+                "Label the work 'self-initiated concept project' or 'practice sample'.",
+                "Show the brief, your process, and the finished deliverable.",
+                "Do not invent client results, testimonials, or confidential data."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with Google Drive or another cloud folder you control, Google Docs for case-study text, and Canva Free for a simple cover page. Create one folder per practice project and include the brief, working file, final output, and a short reflection. Label every sample as SELF-INITIATED PRACTICE or CONCEPT PROJECT when it was not paid client work. Use dummy data and remove personal details. Share view-only links unless an editable file is specifically requested.",
+              "bullets": [
+                "Prepare one practice project folder.",
+                "Add the brief, output, and quality checklist.",
+                "Label the work honestly and test the share link."
+              ]
+            },
+            {
+              "heading": "Show the thinking",
+              "body": "A strong sample explains why you made key decisions. Include a short before-and-after explanation, quality checks, and what you would ask a real client before publishing or sending the work."
+            }
+          ],
+          "exercise": "Create a one-page sample for a fictional business: choose a task, write the brief, list the steps, and define three quality checks. Label it as a concept project.",
+          "quiz": {
+            "question": "How should a self-created sample be labelled?",
+            "options": [
+              "Completed paid client project.",
+              "Self-initiated concept or practice project.",
+              "A client testimonial."
+            ],
+            "answer": 1,
+            "explanation": "Clear labels demonstrate integrity. Clients can still evaluate your process and skill."
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "portfolio-concept-project",
+          "title": "Create a credible concept project",
+          "minutes": 8
+        },
+        {
+          "id": "portfolio-case-study",
+          "title": "Write a portfolio case study",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "job-search",
+      "title": "VA Job Search & Application Strategy",
+      "category": "Career readiness",
+      "level": "Beginner",
+      "minutes": 32,
+      "summary": "Read job posts critically, tailor applications, track follow-ups, and recognise suspicious offers before sharing information.",
+      "outcome": "A targeted application tracker and a tailored application message.",
+      "skills": [
+        "Job-post analysis",
+        "Application writing",
+        "Scam awareness",
+        "Follow-up"
+      ],
+      "lessons": [
+        {
+          "id": "job-post-analysis",
+          "title": "Read job posts and map your fit",
+          "minutes": 8,
+          "goal": "Identify the real requirements in a job post and connect them to evidence you can honestly show.",
+          "sections": [
+            {
+              "heading": "Separate must-haves from preferences",
+              "body": "Look for the client's outcomes, recurring tasks, required tools, schedule, communication expectations, and experience level. A long list of tools may contain both essential requirements and items the client is willing to teach.",
+              "bullets": [
+                "Highlight the top three outcomes.",
+                "Map each requirement to real experience or a labelled practice sample.",
+                "Identify gaps you can close with a short practice task.",
+                "Do not claim advanced skill because you watched one tutorial."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Use a professional email address, a clean resume document, a portfolio folder, and a Google Sheets application tracker. Search reputable job boards and professional networks, but read each listing carefully and verify the employer outside the job post. Track the role, source URL, date applied, relevant sample, follow-up date, and status. Never pay an upfront fee to receive a job, share one-time passwords, or move money for a recruiter. Check the platform's current rules before messaging or applying.",
+              "bullets": [
+                "Set up an application tracker.",
+                "Save the original job post and company website.",
+                "Tailor each application to one real requirement."
+              ]
+            },
+            {
+              "heading": "Check the opportunity",
+              "body": "Be cautious when a supposed employer asks you to pay to get hired, buy gift cards, move money through your personal account, share one-time passcodes, or provide sensitive identity information before the employer and process are verified. Check the company through independent official channels."
+            }
+          ],
+          "exercise": "Choose a sample VA job post and make a two-column fit map: requirement on the left, genuine evidence or learning gap on the right.",
+          "quiz": {
+            "question": "A recruiter asks you to pay a 'processing fee' before an interview. What should you do?",
+            "options": [
+              "Pay quickly to secure the role.",
+              "Pause, verify the company independently, and do not pay to obtain a job.",
+              "Send your banking password instead."
+            ],
+            "answer": 1,
+            "explanation": "Requests for upfront job fees are a serious warning sign. Verify through independent official channels and protect your financial information."
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "job-post-analysis",
+          "title": "Read job posts and map your fit",
+          "minutes": 8
+        },
+        {
+          "id": "job-application-followup",
+          "title": "Write tailored applications and follow up",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "client-discovery",
+      "title": "Client Discovery Calls & Proposal Writing",
+      "category": "Freelance business",
+      "level": "Intermediate",
+      "minutes": 36,
+      "summary": "Lead a useful discovery conversation, define scope, and write proposals that set clear expectations.",
+      "outcome": "A discovery-call agenda and a scope-based proposal draft.",
+      "skills": [
+        "Discovery calls",
+        "Scope definition",
+        "Proposal writing",
+        "Expectation setting"
+      ],
+      "lessons": [
+        {
+          "id": "discovery-call",
+          "title": "Lead a focused discovery conversation",
+          "minutes": 8,
+          "goal": "Understand a prospect's workflow, pain points, constraints, and desired outcome before proposing work.",
+          "sections": [
+            {
+              "heading": "Ask before you pitch",
+              "body": "A discovery call is not a speech about your services. Invite the prospect to explain what is not working, how the task is handled today, and what a successful result would look like. Ask follow-up questions about volume, frequency, tools, deadlines, and approval.",
+              "bullets": [
+                "What task takes the most time each week?",
+                "What happens when this task is delayed or missed?",
+                "What does a successful handoff look like?",
+                "Who approves the work and who provides access?",
+                "What is the first priority if we begin?"
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Practise discovery calls using Google Meet or Zoom, Google Calendar, and a one-page question sheet in Docs. Before a real call, confirm the time zone, meeting link, attendees, and purpose. During the call, write down the client's desired result, recurring task volume, tools, deadlines, approval boundaries, and first deliverable. Afterward, send a short summary for the client to confirm. Do not record a call unless everyone has agreed and the client's policy allows it.",
+              "bullets": [
+                "Prepare five questions before the call.",
+                "Confirm the meeting time zone and link.",
+                "Send a written summary and wait for scope confirmation."
+              ]
+            },
+            {
+              "heading": "Confirm boundaries",
+              "body": "Clarify which actions you may complete independently and which require approval. Confirm working hours, response windows, time zones, access, confidentiality expectations, and any tasks outside your competence or authority."
+            }
+          ],
+          "exercise": "Prepare a 15-minute discovery-call agenda for a small business owner who needs inbox and calendar support. Include five questions and a closing summary.",
+          "quiz": {
+            "question": "A prospect describes a broad task but cannot define success. What is best?",
+            "options": [
+              "Promise to handle everything.",
+              "Ask targeted questions and agree on a measurable first outcome.",
+              "Start work without scope or approval."
+            ],
+            "answer": 1,
+            "explanation": "A defined first outcome creates a manageable scope and prevents assumptions."
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "discovery-call",
+          "title": "Lead a focused discovery conversation",
+          "minutes": 8
+        },
+        {
+          "id": "proposal-scope",
+          "title": "Write a clear proposal and scope of work",
+          "minutes": 8
+        }
+      ]
+    },
+    {
+      "id": "canva-design-va",
+      "title": "Canva & Graphic Design VA",
+      "category": "Creative services",
+      "level": "Beginner",
+      "minutes": 42,
+      "summary": "Create clean social graphics and branded document layouts from a client brief, then package editable and export-ready files.",
+      "outcome": "A five-piece sample content set, a design brief, and a client-ready handoff.",
+      "skills": [
+        "Canva workflow",
+        "Brand consistency",
+        "Layout hierarchy",
+        "Export and handoff"
+      ],
+      "lessons": [
+        {
+          "id": "canva-brief-to-layout",
+          "title": "Turn a brief into a design layout",
+          "minutes": 12,
+          "goal": "Translate a short client brief into a consistent, readable design before decorating it.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "A design VA is responsible for translating approved content into a visual layout. You are not automatically responsible for inventing a brand strategy, changing claims, or publishing content. Ask for the logo, brand colours, fonts, target audience, dimensions, approved copy, and examples the client likes. If an input is missing, mark it as a question instead of choosing a random substitute.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with Canva Free at canva.com. Create a free account, then choose Create a design → Instagram Post (1080 × 1080) or enter the exact size from the brief. Open a blank page first so you learn the layout instead of copying a random template. Use Text for the headline and supporting copy, Elements for simple shapes, and Uploads only for client-approved logos and images. Keep one headline style, one body style, and two or three approved colours. Before delivery, click Share to create the approved view-only link or Download → PNG to export. Use free elements or client-supplied assets so you do not accidentally deliver a paid or watermarked element. Adobe Express is an alternative for simple layouts; the free-plan features can change.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. Read the brief and highlight the one main message. 2. Identify the audience and the action the viewer should take. 3. Confirm the canvas size and platform. 4. Build a simple hierarchy: headline first, supporting text second, details third. 5. Use the supplied brand assets and a small set of consistent colours and type styles. 6. Check contrast and mobile readability at actual viewing size. 7. Save an editable source and export a preview for approval.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "A fictional bakery asks for a square weekend promo. The brief says the offer is “Buy 1, Get 1 on selected pastries,” the promotion runs Saturday only, and the call to action is “Visit our shop.” The design should make the offer and Saturday condition easy to see. Do not add a discount percentage or claim that all products are included.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Before delivery, compare the artwork against the written brief. Confirm that the offer, date, conditions, spelling, and call to action are exact. Use readable type, safe margins, and licensed or client-supplied images. Label practice work as a concept sample.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Create a 1080 × 1080 concept promo for a fictional neighbourhood bakery. Write the brief first, then create a headline, offer block, supporting line, and call to action. Export PNG and keep the editable source.",
+          "quiz": {
+            "question": "The brief does not say whether the offer applies to every pastry. What should you do?",
+            "options": [
+              "Design it as if every pastry is included.",
+              "Ask the client to confirm the eligible products before finalising the claim.",
+              "Remove all offer conditions to make the graphic cleaner."
+            ],
+            "answer": 1,
+            "explanation": "The visual must not broaden or change the approved offer. Confirm the eligible products and show the condition clearly."
+          },
+          "template": {
+            "title": "Design brief checklist",
+            "content": "CLIENT / BRAND: [Name]\nPURPOSE: [What should this design achieve?]\nAUDIENCE: [Who will view it?]\nPLATFORM / SIZE: [Dimensions]\nAPPROVED COPY: [Exact text]\nBRAND ASSETS: [Logo / colours / fonts]\nIMAGES: [Client-supplied / licensed source]\nMUST INCLUDE: [Offer / date / CTA]\nMUST AVOID: [Unapproved claims]\nAPPROVER: [Name]\nDELIVERY: [Editable file + export format]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "canva-brief-to-layout",
+          "title": "Turn a brief into a design layout",
+          "minutes": 12
+        },
+        {
+          "id": "canva-brand-kit-delivery",
+          "title": "Build a repeatable brand kit and deliver files",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "short-video-editing-va",
+      "title": "Short-Form Video Editing VA",
+      "category": "Creative services",
+      "level": "Beginner",
+      "minutes": 44,
+      "summary": "Turn supplied clips and a clear brief into short vertical videos with clean pacing, readable captions, and organised source files.",
+      "outcome": "A labelled practice reel, caption file, and export checklist.",
+      "skills": [
+        "Editing workflow",
+        "Vertical video",
+        "Captions",
+        "Audio and export QA"
+      ],
+      "lessons": [
+        {
+          "id": "video-edit-brief",
+          "title": "Plan a short video before editing",
+          "minutes": 12,
+          "goal": "Convert a raw clip folder into a clear 15–45 second edit plan.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "A video-editing VA organises and edits approved footage. You need to know the platform, target duration, aspect ratio, message, hook, call to action, music rules, caption style, and approval process. Do not use unlicensed music or footage, and do not invent claims or testimonials in the edit.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with CapCut Desktop/Mobile or DaVinci Resolve Free. Create a new project and import only the footage supplied for the task. Set the canvas to vertical 9:16 for Reels/Shorts/TikTok when the brief asks for vertical video. Drag the clip to the timeline, split or trim unwanted pauses, add captions, and replay every caption while listening to the audio. Keep the voice clear above the music. Export a review copy first; for a common vertical delivery, use MP4 at 1080 × 1920 if the source supports it. Watch the exported file from start to finish. Do not use music or stock footage unless the client has approved the licence.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. Watch every source clip once before cutting. 2. Rename or group clips by scene. 3. Write the one-sentence message. 4. Select the strongest opening moment. 5. Build a rough sequence: hook, explanation, proof or demonstration, CTA. 6. Remove pauses that do not add meaning. 7. Add captions and safe margins. 8. Export a low-resolution review copy before the final file.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "A fictional fitness coach supplies three clips showing a simple stretch. The brief asks for a 25-second vertical tip. The edit opens with the problem, shows the movement, adds a short safety reminder supplied by the coach, and closes with the approved CTA. You do not add medical claims.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Check that the video is the correct aspect ratio, the opening is understandable without sound, captions match the spoken words, text is not hidden by platform controls, and music is approved. Keep the source project so revisions are possible.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Use supplied or self-recorded footage to create a 20–30 second practice reel. Write a shot list and timeline before editing. Label it as a practice sample.",
+          "quiz": {
+            "question": "A client asks you to add a “guaranteed results in 7 days” caption, but no evidence is supplied. What should you do?",
+            "options": [
+              "Add it because the client requested it.",
+              "Pause and request approved substantiation or neutral wording.",
+              "Make the text smaller so fewer people notice it."
+            ],
+            "answer": 1,
+            "explanation": "A VA should not create or amplify unsupported claims. Request evidence and approval or suggest accurate wording."
+          },
+          "template": {
+            "title": "Short video edit brief",
+            "content": "GOAL: [Message / action]\nPLATFORM: [Where will it be posted?]\nFORMAT: [9:16 / 1:1 / 16:9]\nDURATION: [Seconds]\nSOURCE CLIPS: [Folder / filenames]\nHOOK: [Opening line / moment]\nKEY POINTS: [1–3 points]\nCAPTIONS: [Style / language]\nAUDIO: [Approved track / voice]\nCTA: [Approved call to action]\nEXPORT: [Resolution / file type]\nAPPROVER: [Name]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "video-edit-brief",
+          "title": "Plan a short video before editing",
+          "minutes": 12
+        },
+        {
+          "id": "video-edit-captions-export",
+          "title": "Create captions, clean audio, and export correctly",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "podcast-youtube-va",
+      "title": "Podcast & YouTube Operations VA",
+      "category": "Content operations",
+      "level": "Beginner",
+      "minutes": 42,
+      "summary": "Support creators with episode preparation, asset organisation, upload metadata, publishing checklists, and post-release follow-through.",
+      "outcome": "A sample episode folder, upload checklist, and show-notes draft.",
+      "skills": [
+        "Episode workflow",
+        "Metadata",
+        "Show notes",
+        "Publishing QA"
+      ],
+      "lessons": [
+        {
+          "id": "podcast-episode-workflow",
+          "title": "Prepare an episode from raw files",
+          "minutes": 11,
+          "goal": "Organise episode assets so an editor or creator can publish without hunting for missing files.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "Podcast and YouTube support includes file organisation, show notes, timestamps, thumbnails, metadata, and scheduling. The creator owns the opinions, claims, final edit, and publishing approval. Do not edit a guest quote to change its meaning or publish an episode before approval.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Begin with Google Drive, Google Docs, and Google Sheets. Create one episode folder with 01_RAW, 02_EDIT, 03_THUMBNAIL, 04_CAPTIONS, and 05_FINAL subfolders. Use clear filenames such as EP012_guestname_audio_v1. Audacity is a free option for inspecting audio and making simple approved edits; do not change the creator's meaning or remove a guest statement without approval. Draft show notes and timestamps in Docs, then compare each timestamp against the final exported episode. YouTube Studio should be used only through the creator's authorised account. Save uploads as drafts and wait for the creator's approval before scheduling or publishing.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. Create an episode folder using the agreed naming format. 2. Confirm the recording file, guest name, episode title, release date, and links. 3. Separate raw audio/video, edited masters, thumbnail, captions, and show notes. 4. Draft metadata from the approved episode content. 5. Verify all names and external links. 6. Prepare a review checklist and send the creator a single organised handoff.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "For a fictional interview episode, create folders for RAW, EDITED, THUMBNAIL, CAPTIONS, SHOW-NOTES, and PROMO. Add an episode number to each file name and keep a “needs approval” note beside draft assets.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Check guest spelling, title accuracy, timestamps, links, file version, and permissions. Keep raw files unchanged and use a copy for editing. Confirm whether the guest has approved the final episode and any promotional clips.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Build a mock episode folder from sample files. Draft a title, 100-word description, three timestamps, and a handoff note.",
+          "quiz": {
+            "question": "A draft thumbnail includes a guest photo that the guest has not approved for promotion. What should you do?",
+            "options": [
+              "Publish it because the episode is public.",
+              "Ask the creator to confirm image permission before scheduling the thumbnail.",
+              "Use the photo on every social channel."
+            ],
+            "answer": 1,
+            "explanation": "Publishing permission for an episode does not automatically confirm permission for every promotional use."
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "podcast-episode-workflow",
+          "title": "Prepare an episode from raw files",
+          "minutes": 11
+        },
+        {
+          "id": "podcast-show-notes",
+          "title": "Write show notes and upload metadata",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "crm-email-va",
+      "title": "CRM & Email Marketing Operations VA",
+      "category": "Marketing operations",
+      "level": "Intermediate",
+      "minutes": 46,
+      "summary": "Maintain clean customer records, build approved segments, and prepare email campaigns with careful QA and consent awareness.",
+      "outcome": "A clean sample CRM pipeline and a campaign QA report.",
+      "skills": [
+        "CRM hygiene",
+        "Segmentation",
+        "Email QA",
+        "Consent-aware workflows"
+      ],
+      "lessons": [
+        {
+          "id": "crm-clean-records",
+          "title": "Clean and maintain CRM records",
+          "minutes": 12,
+          "goal": "Keep customer records accurate, consistent, and useful to the team.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "A CRM is a shared record of contacts, companies, activities, and opportunities. A VA may clean duplicates, standardise fields, and log activities, but must follow the client’s data policy and never guess missing personal details. Do not export customer lists to personal devices or use them for unrelated outreach.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with a practice workspace in HubSpot's free CRM tools or a dummy Google Sheets contact list. Learn the basic record fields first: contact name, company, source, status, owner, next action, and last-contact date. Use fake contacts while practising. For email campaigns, use the client's approved email platform (for example, Mailchimp if the account and plan support the task). Check consent and unsubscribe rules before importing or sending any contact list. Build one draft, send a test to yourself, inspect desktop and mobile layouts, check every link, and ask for approval before a real campaign is sent.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. Confirm which fields are required. 2. Export or work in an approved view. 3. Identify duplicates using agreed identifiers such as email plus company. 4. Check records before merging. 5. Standardise dates, country codes, and status labels. 6. Mark uncertain records for review. 7. Record what changed and how many records were affected.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "A sample CRM has “Acme Ltd”, “ACME Limited”, and “Acme” with the same verified company domain but different contacts. Do not merge all contacts into one person. Standardise the company record only if the CRM rules support it, and preserve distinct people.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Check for accidental merges, missing consent status, incorrect owner assignments, and deleted notes. Keep a before/after count and a list of exceptions. Ask before deleting records or changing a customer’s marketing permission.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Use a dummy contact spreadsheet to find duplicates, standardise company names, and create an exception list for records that need a human decision.",
+          "quiz": {
+            "question": "Two contacts share a company domain but have different names and emails. What should you do?",
+            "options": [
+              "Merge them into one contact.",
+              "Keep them as separate people and link them to the same company if appropriate.",
+              "Delete one as a duplicate."
+            ],
+            "answer": 1,
+            "explanation": "Different people at the same organisation are not duplicates. Only merge records when the matching rules confirm they represent the same entity."
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "crm-clean-records",
+          "title": "Clean and maintain CRM records",
+          "minutes": 12
+        },
+        {
+          "id": "crm-campaign-qa",
+          "title": "Prepare and quality-check an email campaign",
+          "minutes": 12
+        }
+      ]
+    },
+    {
+      "id": "wordpress-support-va",
+      "title": "WordPress Website Support VA",
+      "category": "Website operations",
+      "level": "Intermediate",
+      "minutes": 42,
+      "summary": "Handle routine content updates and website QA safely without changing code or making unapproved site-wide changes.",
+      "outcome": "A staging-site content update and a website QA checklist.",
+      "skills": [
+        "CMS navigation",
+        "Content updates",
+        "Staging and backups",
+        "Website QA"
+      ],
+      "lessons": [
+        {
+          "id": "wordpress-content-update",
+          "title": "Update pages and posts safely",
+          "minutes": 11,
+          "goal": "Make a small content update while protecting the live site and existing layout.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "A WordPress support VA may update approved text, images, links, and page metadata. You are not expected to write custom code or change plugins, themes, DNS, payment settings, or security controls without authorisation. Ask whether the client has a staging site and backup process before editing.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with a local practice site using Local (LocalWP) or a client-provided staging site. Do not learn by experimenting on a live business website. Sign in only with an individual account the client has authorised. In WordPress, use Pages → All Pages to open a draft, make the approved text or image change, then use Preview to check desktop and mobile. Check headings, links, alt text, and buttons. Save a screenshot and note what changed. Do not install plugins, change themes, edit code, or update the live site unless the client has explicitly approved the action and a backup/rollback process is agreed.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. Confirm the exact page and requested change. 2. Check whether you are on staging or live. 3. Open the correct page and duplicate the current content if the workflow requires it. 4. Edit only the approved sections. 5. Preview desktop and mobile. 6. Check links, headings, image alt text, and formatting. 7. Save a draft for review unless publishing authority is explicit. 8. Record the URL and changes made.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "A client asks you to replace a phone number on the Contact page. Confirm the new number in writing, update only that field, preview the page, click the call link on mobile, and send the preview URL for approval.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Check spelling, layout, image rights, internal links, accessibility labels, and the page status. Never install a plugin, change a theme, or publish a high-impact change without approval and a rollback plan.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "On a practice WordPress site, update a fictional About page heading and one paragraph. Submit before/after screenshots and a change note.",
+          "quiz": {
+            "question": "You notice a plugin update banner while editing a page. What should you do?",
+            "options": [
+              "Update every plugin immediately.",
+              "Leave the plugin update alone and ask the authorised site owner about maintenance.",
+              "Delete the plugin."
+            ],
+            "answer": 1,
+            "explanation": "Plugin updates can affect site functionality. They belong in the authorised maintenance workflow, not an unrelated content task."
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "wordpress-content-update",
+          "title": "Update pages and posts safely",
+          "minutes": 11
+        },
+        {
+          "id": "wordpress-site-qa",
+          "title": "Run a simple website quality check",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "course-community-va",
+      "title": "Online Course & Community Operations VA",
+      "category": "Community & education",
+      "level": "Beginner",
+      "minutes": 40,
+      "summary": "Support online learning communities with enrolment checks, course updates, moderation queues, and learner communications.",
+      "outcome": "A learner support SOP, moderation escalation guide, and course update checklist.",
+      "skills": [
+        "Learner support",
+        "Community moderation",
+        "Course operations",
+        "Escalation"
+      ],
+      "lessons": [
+        {
+          "id": "course-learner-support",
+          "title": "Support learners from enrolment to completion",
+          "minutes": 11,
+          "goal": "Help learners navigate a course while keeping access and progress records accurate.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "Course operations VAs help with enrolment, login troubleshooting, lesson links, reminders, and learner questions. You should not change grades, issue refunds, promise certifications, or disclose student records unless the course owner’s policy explicitly authorises the action.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with a private test space in Discord or another community platform the client has approved. Create a small set of channels such as announcements, questions, resources, and introductions. Write simple channel descriptions and pin the approved community rules. Practise answering a fictional learner question, tagging it by topic, and escalating a safety or billing issue to the owner. Use Google Drive or Notion for a simple FAQ and resource index. Never publish announcements, remove members, change permissions, or promise refunds without the community owner's rules and approval.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. Verify the learner using the approved identity check. 2. Identify the course and exact issue. 3. Check the approved help article and current enrolment status. 4. Give one clear troubleshooting step at a time. 5. Escalate billing, identity, accessibility, or technical issues outside your permission. 6. Record the resolution in the approved support system. 7. Close the ticket only after confirming the learner can continue.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "A learner says Lesson 3 is locked. Check the course access rule and enrolment status. If the lesson requires Lesson 2 completion, explain the rule. If the record looks wrong, send the course admin the learner ID and evidence rather than manually unlocking every lesson.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Check that you are communicating with the correct learner, sharing only their own information, and using current course instructions. Never ask for a password or one-time code.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Write a response to a fictional learner who cannot open a lesson. Include one troubleshooting step, what information is safe to request, and when to escalate.",
+          "quiz": {
+            "question": "A learner asks you to change their grade because they need a certificate. What should you do?",
+            "options": [
+              "Change it to help them.",
+              "Escalate to the authorised instructor or course administrator.",
+              "Tell other students about the request."
+            ],
+            "answer": 1,
+            "explanation": "Grades and certification decisions belong to authorised course staff, not a support assistant."
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "course-learner-support",
+          "title": "Support learners from enrolment to completion",
+          "minutes": 11
+        },
+        {
+          "id": "course-community-moderation",
+          "title": "Moderate a learning community responsibly",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "data-research-va",
+      "title": "Data Entry & Web Research VA",
+      "category": "Research & administration",
+      "level": "Beginner",
+      "minutes": 38,
+      "summary": "Collect structured information from approved sources, verify it, and document where every important field came from.",
+      "outcome": "A clean research spreadsheet with source notes and an exception log.",
+      "skills": [
+        "Data entry",
+        "Source verification",
+        "Spreadsheet hygiene",
+        "Research notes"
+      ],
+      "lessons": [
+        {
+          "id": "data-research-method",
+          "title": "Research information with traceable sources",
+          "minutes": 10,
+          "goal": "Find relevant information without guessing or copying unverified claims.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "A research VA collects information for a defined purpose. The brief should specify the target, fields, acceptable sources, date range, and what counts as a match. Respect website terms, privacy laws, and the client’s approved sourcing policy. Do not collect sensitive personal data unless there is a lawful, authorised business need.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with a browser, Google Search, Google Sheets, and official source websites. Create columns for the research question, fact found, source title, source URL, date checked, and confidence/status. Search with specific phrases, open the original source, and record the exact page that supports the fact. Check important facts against a second reliable source when possible. Mark conflicting or missing information instead of guessing. Do not scrape private profiles, bypass logins, or collect personal contact details outside the client's approved purpose and applicable rules.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. Turn the request into a list of fields. 2. Define the inclusion and exclusion rules. 3. Search approved public or client-provided sources. 4. Open the source page and verify the exact field. 5. Record the source URL and access date. 6. Mark missing or conflicting information as unknown. 7. Remove duplicates using a documented rule. 8. Submit the research with an exception list.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "A client asks for 20 independent coffee shops in a city. Record business name, official website, public business contact page, location, and source URL. If a shop has no official website, mark that field “not found” rather than inventing a link.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Check that each row meets the inclusion rules, sources are accessible, fields are current enough for the task, and no private personal data was gathered. Do not scrape sites in violation of their terms or bypass access controls.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Build a 10-row research sample using fictional or clearly public business information. Include a source URL and a “verified on” date for every row.",
+          "quiz": {
+            "question": "A field cannot be verified from an approved source. What should you enter?",
+            "options": [
+              "Guess based on similar businesses.",
+              "Mark it unknown or not found and record the search attempt.",
+              "Copy a value from an unrelated website."
+            ],
+            "answer": 1,
+            "explanation": "Traceable uncertainty is better than fabricated completeness."
+          },
+          "template": {
+            "title": "Research source log",
+            "content": "RESEARCH BRIEF: [Purpose]\nINCLUSION RULE: [What qualifies]\nEXCLUSION RULE: [What to leave out]\nFIELD: [Value] | SOURCE URL: [URL] | VERIFIED ON: [Date]\nCONFIDENCE: [Verified / conflicting / not found]\nNOTES: [Why uncertain]\nDUPLICATE RULE: [How checked]\nREVIEWER: [Name]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "data-research-method",
+          "title": "Research information with traceable sources",
+          "minutes": 10
+        },
+        {
+          "id": "data-spreadsheet-clean",
+          "title": "Clean spreadsheets and prepare a reliable handoff",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "travel-concierge-va",
+      "title": "Travel & Concierge Support VA",
+      "category": "Admin & lifestyle support",
+      "level": "Intermediate",
+      "minutes": 40,
+      "summary": "Organise travel research and itinerary details while clearly separating confirmed bookings from options and recommendations.",
+      "outcome": "A traveller-ready itinerary draft with source links and confirmation statuses.",
+      "skills": [
+        "Travel research",
+        "Itinerary planning",
+        "Booking coordination",
+        "Change tracking"
+      ],
+      "lessons": [
+        {
+          "id": "travel-research-itinerary",
+          "title": "Build a clear travel itinerary",
+          "minutes": 11,
+          "goal": "Turn a traveller’s preferences into a practical itinerary with verified details.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "A travel support VA researches and organises information; the traveller or authorised booker approves purchases and final arrangements. Confirm dates, names as shown on IDs, budget, mobility needs, time zones, baggage, cancellation preferences, and who is authorised to pay. Do not purchase tickets or enter payment details without explicit authority.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with Google Maps, Google Sheets, and official airline, hotel, venue, and transport websites. Build a practice itinerary with columns for date, local time, time zone, location, travel time, booking status, source link, and notes. Mark every item as OPTION, AWAITING APPROVAL, BOOKED, or CONFIRMED; never describe an option as a confirmed reservation. Check spelling of traveller names, local dates, airport codes, cancellation conditions, baggage rules, and time zones. Do not purchase tickets, enter passport details, or change a booking unless the client has approved the exact option and payment process.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. Collect the travel brief. 2. Separate fixed commitments from flexible preferences. 3. Research options from official airline, hotel, venue, or transport sources. 4. Record total cost, currency, taxes/fees where visible, baggage, cancellation terms, and source date. 5. Build a route with realistic transfer buffers. 6. Mark every item as option, requested, booked, or confirmed. 7. Ask the traveller to approve before booking.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "A traveller needs a two-night trip. The itinerary lists the flight as “option — not booked,” hotel as “awaiting approval,” and the confirmed meeting as “fixed.” This prevents a draft from being mistaken for a purchased reservation.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Recheck names, dates, local time zones, terminal or venue details, transfer buffers, cancellation rules, and source links. Do not label a reservation confirmed until you have a confirmation number or official confirmation message.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Create a sample one-day itinerary for a fictional traveller. Include a source for each option, estimated transfer buffer, and status label.",
+          "quiz": {
+            "question": "A flight option looks suitable but the traveller has not approved the price. What should you do?",
+            "options": [
+              "Buy it before the fare changes.",
+              "Present the option and request approval from the authorised booker.",
+              "Enter the traveller’s card details from an old email."
+            ],
+            "answer": 1,
+            "explanation": "Travel purchases are financial commitments. A VA needs explicit authority before booking."
+          },
+          "template": {
+            "title": "Travel itinerary brief",
+            "content": "TRAVELLER: [Name as required]\nDATES / TIME ZONE: [Dates]\nORIGIN / DESTINATION: [Places]\nFIXED COMMITMENTS: [Meetings / events]\nBUDGET / CURRENCY: [Approved range]\nPREFERENCES: [Airline / hotel / accessibility]\nOPTIONS: [Source + total cost + terms]\nSTATUS: [Option / awaiting approval / booked / confirmed]\nCONFIRMATION NUMBER: [Only after confirmation]\nEMERGENCY CONTACT PROCESS: [Client-approved]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "travel-research-itinerary",
+          "title": "Build a clear travel itinerary",
+          "minutes": 11
+        },
+        {
+          "id": "travel-change-management",
+          "title": "Handle itinerary changes and disruptions",
+          "minutes": 9
+        }
+      ]
+    },
+    {
+      "id": "recruitment-hr-va",
+      "title": "Recruitment & HR Administration VA",
+      "category": "People operations",
+      "level": "Intermediate",
+      "minutes": 40,
+      "summary": "Coordinate interview schedules and maintain candidate records with fairness, confidentiality, and clear status tracking.",
+      "outcome": "A candidate pipeline tracker and interview coordination pack.",
+      "skills": [
+        "Candidate coordination",
+        "Interview scheduling",
+        "Record accuracy",
+        "Confidentiality"
+      ],
+      "lessons": [
+        {
+          "id": "hr-candidate-pipeline",
+          "title": "Maintain a candidate pipeline",
+          "minutes": 10,
+          "goal": "Keep candidate stages accurate so recruiters can see the next action for each applicant.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "Recruitment administration supports scheduling and record keeping. Hiring decisions, eligibility decisions, salary offers, background checks, and legal interpretations belong to authorised HR staff. Follow the organisation’s retention, access, and equal-opportunity policies. Do not add subjective or discriminatory comments to candidate records.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with Google Sheets, Google Calendar, and an authorised shared Drive folder. Practise with fictional candidate records only. Use a simple tracker with candidate ID, role, stage, last contact, next action, interviewer, and due date. Create a calendar invitation only after the recruiter confirms the participants and time zone. Keep notes factual and job-related; do not record guesses or discriminatory comments. Restrict access to the authorised recruitment team. The VA may organise the pipeline and schedule interviews, but hiring decisions and sensitive HR advice belong to the authorised HR staff.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. Use the approved applicant tracking system. 2. Confirm the candidate record and vacancy ID. 3. Update only the stage that has been confirmed by the recruiter. 4. Record the next action, owner, and due date. 5. Send only approved communications. 6. Keep interview feedback in the restricted system. 7. Escalate missing or conflicting status information.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "A candidate has completed a first interview, but the recruiter has not decided whether to progress them. Keep the stage as “Interview completed — decision pending.” Do not move the candidate to “Rejected” or “Next round” based on your own opinion.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Check that each candidate is attached to the correct role, access is restricted, notes are factual, and status changes have an authorised source. Avoid collecting unnecessary personal information.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Build a dummy pipeline for five fictional applicants. Add role, stage, last contact date, next action, owner, and due date.",
+          "quiz": {
+            "question": "The interviewer has not submitted feedback. What stage should you record?",
+            "options": [
+              "Advance the candidate because the interview seemed positive.",
+              "Keep the status as decision pending and follow up with the authorised recruiter.",
+              "Reject the candidate to clear the board."
+            ],
+            "answer": 1,
+            "explanation": "A coordinator records confirmed process status; they do not make hiring decisions."
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "hr-candidate-pipeline",
+          "title": "Maintain a candidate pipeline",
+          "minutes": 10
+        },
+        {
+          "id": "hr-interview-coordination",
+          "title": "Coordinate interviews professionally",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "amazon-marketplace-va",
+      "title": "Marketplace & Amazon Operations VA",
+      "category": "E-commerce operations",
+      "level": "Intermediate",
+      "minutes": 44,
+      "summary": "Support marketplace catalogue and order operations through accurate listing checks, stock updates, and exception documentation.",
+      "outcome": "A marketplace listing QA sheet and an order exception log.",
+      "skills": [
+        "Product catalogue",
+        "Listing QA",
+        "Inventory coordination",
+        "Order exceptions"
+      ],
+      "lessons": [
+        {
+          "id": "marketplace-listing-qa",
+          "title": "Prepare accurate marketplace listings",
+          "minutes": 11,
+          "goal": "Create or update a product listing from approved source information.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "Marketplace listings affect what buyers believe they are purchasing. A VA should use client-approved product specifications and images. Do not invent materials, dimensions, compatibility, safety claims, warranties, or certifications. Category rules and marketplace policies can change, so check the current seller guidance before submitting.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start by learning product data fields in Google Sheets before touching a live seller account. Create a dummy catalogue with SKU, product title, category, approved features, dimensions, variations, image status, and missing information. A real Amazon Seller Central or other marketplace account must be accessed only with the seller's individual authorised permissions. Compare every listing field with the seller's approved source data and current marketplace policy. Save changes as drafts when possible and ask for approval before publishing. Never invent product claims, certifications, reviews, or performance figures.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. Confirm the exact product and SKU. 2. Gather approved title, brand, features, dimensions, materials, and images. 3. Check required category fields. 4. Draft a readable title and bullet points using only verified facts. 5. Compare every claim to the source sheet. 6. Preview the listing on mobile. 7. Save as draft or submit for review according to your permissions.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "A water bottle source sheet confirms capacity, material, and colour but does not state that it is dishwasher-safe. Do not add a dishwasher-safe claim. Mark the field as not supplied and ask the product owner.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Check SKU, variation, images, spelling, prohibited claims, required disclosures, and marketplace policy. Keep a source reference for every important product attribute.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Create a draft listing for a fictional product using a supplied fact sheet. Mark missing fields and explain which claims you refused to invent.",
+          "quiz": {
+            "question": "A product feature is not in the source sheet. What should you do?",
+            "options": [
+              "Add it because competitors use the same claim.",
+              "Leave it out and request verified product information.",
+              "Copy a claim from a customer review."
+            ],
+            "answer": 1,
+            "explanation": "Listing details must be grounded in approved product information, not assumptions."
+          },
+          "template": {
+            "title": "Marketplace listing QA",
+            "content": "SKU: [Exact identifier]\nPRODUCT NAME: [Approved name]\nBRAND: [Verified]\nCATEGORY: [Marketplace category]\nTITLE: [Fact-based title]\nFEATURES: [Verified facts only]\nDIMENSIONS / MATERIAL: [Source]\nIMAGES: [Approved rights / quality]\nVARIATIONS: [SKU mapping checked]\nMISSING FIELDS: [Questions]\nPOLICY CHECK: [Current guidance checked]\nSTATUS: [Draft / review / approved]"
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "marketplace-listing-qa",
+          "title": "Prepare accurate marketplace listings",
+          "minutes": 11
+        },
+        {
+          "id": "marketplace-orders-inventory",
+          "title": "Track stock and order exceptions",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "ai-research-workflows",
+      "title": "AI Research & Workflow Assistant",
+      "category": "Emerging VA specialisations",
+      "level": "Intermediate",
+      "minutes": 40,
+      "summary": "Use AI tools as supervised assistants for drafting and organisation while verifying facts, protecting data, and documenting human review.",
+      "outcome": "A safe AI-assisted workflow with a verification log and reusable prompt brief.",
+      "skills": [
+        "Prompt design",
+        "Fact verification",
+        "Data minimisation",
+        "Human review"
+      ],
+      "lessons": [
+        {
+          "id": "ai-prompt-workflow",
+          "title": "Write a useful task prompt",
+          "minutes": 10,
+          "goal": "Give an AI tool enough context to draft a useful first version without exposing private information.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "AI can help organise ideas, draft outlines, classify non-sensitive text, and produce first-pass summaries. It can also make up facts, misread context, or expose data if you paste confidential material into an unapproved service. Follow the client’s AI policy. Use synthetic or anonymised examples for practice.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Start with an AI tool approved by the client, plus Google Docs and Sheets. Practise using public or fictional information only. Write one clear task prompt that states the goal, allowed sources, required format, and what the tool must not assume. Ask the AI to separate facts from suggestions and include source links when research is involved. Verify each important claim in the original source, check dates and numbers, and mark anything you cannot confirm. Never upload confidential client files, passwords, private customer records, or regulated information unless the client has explicitly approved the tool and its data terms.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. State the role the tool should play. 2. Describe the task and intended audience. 3. Provide only the minimum approved context. 4. Specify the format and length. 5. List what the tool must not invent. 6. Ask it to flag missing information. 7. Review the output against the source material before delivery.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "Prompt: “Turn these five fictional support tickets into a table with issue, urgency, and next action. Do not infer customer identity or promise a refund. Mark any missing facts as unknown.” The human checks each row against the original tickets.",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Never paste passwords, private customer records, health information, payment data, or confidential client material into an AI service unless the client has explicitly approved the tool and data handling. Verify names, numbers, dates, quotations, and source claims.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Write a prompt that turns ten fictional notes into a weekly task summary. Require a table, a missing-information column, and no invented owners or due dates.",
+          "quiz": {
+            "question": "An AI summary invents a due date that was not in the notes. What should you do?",
+            "options": [
+              "Keep it because the AI is usually correct.",
+              "Remove the invented date and mark the due date as unknown until confirmed.",
+              "Send it without checking."
+            ],
+            "answer": 1,
+            "explanation": "AI output is a draft. Human verification is required for factual details."
+          }
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "ai-prompt-workflow",
+          "title": "Write a useful task prompt",
+          "minutes": 10
+        },
+        {
+          "id": "ai-output-verification",
+          "title": "Verify AI output before client delivery",
+          "minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "first-client-roadmap",
+      "title": "First Client Sprint: Offer, Portfolio & Applications",
+      "category": "Career readiness",
+      "level": "Beginner",
+      "minutes": 60,
+      "summary": "A follow-on path after Start Here. Turn your chosen niche into a clear service offer, build two honest work samples, and create a focused weekly application routine.",
+      "outcome": "A focused service offer, two honest work samples, a targeted application routine, and a discovery-call plan.",
+      "skills": [
+        "Beginner orientation",
+        "Niche selection",
+        "Portfolio proof",
+        "Client acquisition",
+        "Interview readiness"
+      ],
+      "lessons": [
+        {
+          "id": "first-client-start",
+          "title": "Turn your chosen niche into a clear service offer",
+          "minutes": 12,
+          "goal": "Describe one specific service, the client problem it helps solve, and the output you can reliably deliver.",
+          "sections": [
+            {
+              "heading": "Start with the job and the boundary",
+              "body": "A Virtual Assistant supports a person or business remotely with agreed tasks. The title is broad; clients usually hire for a result such as a tidy inbox, accurate product catalogue, organised calendar, customer support queue, or content schedule. You do not need to offer every service. Start with one task you can learn, practise, and explain clearly.",
+              "bullets": [
+                "Confirm the requested outcome before opening a tool.",
+                "Use only client-approved accounts, files, and instructions.",
+                "Write down anything that needs client approval instead of guessing."
+              ]
+            },
+            {
+              "heading": "Set up your starter tools",
+              "body": "Set up a simple starter toolkit: Google Docs for your service offer and application drafts, Google Sheets for a job/application tracker, Canva Free for a clean portfolio cover or simple sample, and Trello or Notion Free for your weekly learning tasks. Create folders named 01_LEARNING, 02_PRACTICE_SAMPLES, 03_PORTFOLIO, and 04_APPLICATIONS. Choose one niche first. Do not pay for premium tools before you know which client tasks require them. When you look for work, use reputable job boards or professional networks, read the full post, verify the employer, and never pay an upfront fee to get hired.",
+              "bullets": [
+                "Begin with a free plan or a safe practice workspace where possible.",
+                "Use fictional data while learning; never experiment in a live client account.",
+                "Check current plan limits and ask before using a paid feature or changing live content."
+              ]
+            },
+            {
+              "heading": "Follow this beginner workflow",
+              "body": "1. List tasks you already do reliably. 2. Match them to common business needs. 3. Pick one service with a clear output. 4. Read three real job posts to learn the language clients use. 5. Identify the tools mentioned most often. 6. Choose one tool to practise. 7. Write what is inside and outside your service. 8. Ask a trusted reviewer to check whether your offer is understandable.",
+              "bullets": [
+                "Step 1 — collect the brief and required inputs.",
+                "Step 2 — create a small checklist before working.",
+                "Step 3 — complete the task in a draft or test area first.",
+                "Step 4 — check the result against the brief.",
+                "Step 5 — save the output and send a clear handoff."
+              ]
+            },
+            {
+              "heading": "Worked example",
+              "body": "A beginner who enjoys organising may start with calendar and inbox support. A first offer could be “I organise meeting requests, maintain a follow-up list, and prepare a weekly calendar brief.” It is more useful than saying “I can do all admin tasks.”",
+              "bullets": [
+                "Input: the information the client supplied.",
+                "Action: the exact work you performed.",
+                "Output: the file, record, message, or report the client can review."
+              ]
+            },
+            {
+              "heading": "Quality, privacy, and handoff checks",
+              "body": "Do not claim years of experience or mastery you do not have. Do not offer regulated services or high-risk decisions without the appropriate qualifications. If a job post requests tasks you cannot perform, mark the gap and make a learning plan.",
+              "bullets": [
+                "Check names, dates, links, spelling, totals, and file permissions.",
+                "Remove dummy data and private details from portfolio samples.",
+                "Escalate legal, medical, financial, security, or policy decisions to an authorised person."
+              ]
+            }
+          ],
+          "exercise": "Choose one niche and write a one-sentence service offer. Add three specific deliverables, the tools you have genuinely practised, and two boundaries.",
+          "quiz": {
+            "question": "Why is one focused beginner service usually stronger than offering everything?",
+            "options": [
+              "It guarantees a client.",
+              "It makes the skill, deliverables, and proof easier for a client to evaluate.",
+              "It means you never need to learn anything else."
+            ],
+            "answer": 1,
+            "explanation": "A focused offer is easier to practise, demonstrate, and match to a client’s problem."
+          },
+          "template": {
+            "title": "Beginner service selector",
+            "content": "TASKS I ENJOY: [List]\nTRANSFERABLE SKILLS: [List]\nSERVICE I WILL PRACTISE: [One service]\nIDEAL CLIENT TYPE: [Specific audience]\nDELIVERABLE 1: [Output]\nDELIVERABLE 2: [Output]\nDELIVERABLE 3: [Output]\nTOOLS I HAVE PRACTISED: [Honest list]\nWHAT I WILL NOT CLAIM / DO: [Boundaries]\nNEXT SKILL TO LEARN: [One skill]"
+          }
+        }
+      ],
+      "totalLessons": 3,
+      "lessonOutline": [
+        {
+          "id": "first-client-start",
+          "title": "Turn your chosen niche into a clear service offer",
+          "minutes": 12
+        },
+        {
+          "id": "first-client-build-proof",
+          "title": "Build two honest work samples",
+          "minutes": 12
+        },
+        {
+          "id": "first-client-find-apply",
+          "title": "Find opportunities and apply professionally",
+          "minutes": 12
+        }
+      ]
+    },
+    {
+      "id": "event-webinar-operations",
+      "title": "Event & Webinar Operations VA",
+      "category": "Event operations",
+      "level": "Beginner",
+      "minutes": 32,
+      "summary": "Learn to prepare an online event, organise speakers and run-of-show details, support attendees, and close out the event professionally.",
+      "outcome": "A webinar run sheet, speaker checklist, attendee support workflow, and post-event handoff.",
+      "skills": [
+        "Run-of-show planning",
+        "Speaker coordination",
+        "Attendee support",
+        "Event QA"
+      ],
+      "lessons": [
+        {
+          "id": "event-webinar-brief",
+          "title": "Build an event brief and run sheet",
+          "minutes": 10,
+          "goal": "Turn a broad event idea into a clear schedule with owners, timings, links, and approval points.",
+          "sections": [
+            {
+              "heading": "Collect the event details first",
+              "body": "Before creating invitations or scheduling reminders, confirm the event goal, audience, date, time zone, platform, speakers, session length, registration process, accessibility needs, and who approves each item. A VA coordinates the agreed plan; the event owner makes the final decisions.",
+              "bullets": [
+                "Confirm the event date and time zone.",
+                "Collect the approved title, description, speaker names, and biographies.",
+                "Confirm who owns registration, moderation, slides, and technical support.",
+                "Record the attendee support contact and escalation route."
+              ]
+            },
+            {
+              "heading": "Create the run sheet",
+              "body": "A run sheet is a minute-by-minute guide for the event team. Include the time, activity, person responsible, required asset, and backup action. Add a rehearsal and a technical check before the event. Keep the final approved version easy for the team to find."
+            }
+          ],
+          "exercise": "Create a run sheet for a fictional 45-minute webinar. Include welcome, speaker introduction, two presentations, Q&A, closing, owners, and a 15-minute technical rehearsal.",
+          "quiz": {
+            "question": "A speaker's session time is unclear. What should you do?",
+            "options": [
+              "Choose a time and send the invitation.",
+              "Confirm the approved time and time zone with the event owner before publishing the schedule.",
+              "Remove the speaker from the event."
+            ],
+            "answer": 1,
+            "explanation": "Event details must be confirmed before they are sent to attendees."
+          },
+          "tools": [
+            "Google Docs",
+            "Google Sheets",
+            "Google Calendar",
+            "Zoom or the client's webinar platform"
+          ],
+          "setupSteps": [
+            "Create an event folder.",
+            "Collect approved event details.",
+            "Build the run sheet with time, activity, owner, and asset.",
+            "Add rehearsal and backup steps.",
+            "Send the draft to the event owner for approval."
+          ],
+          "deliverable": "A fictional webinar brief and run sheet.",
+          "qualityChecks": [
+            "Every time has a time zone.",
+            "Each task has an owner.",
+            "Speaker names and titles are verified.",
+            "The run sheet is marked draft until approved."
+          ]
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "event-webinar-brief",
+          "title": "Build an event brief and run sheet",
+          "minutes": 10
+        },
+        {
+          "id": "event-webinar-live",
+          "title": "Support the live event and close out",
+          "minutes": 12
+        }
+      ]
+    },
+    {
+      "id": "customer-success-onboarding",
+      "title": "Customer Success & Client Onboarding VA",
+      "category": "Client operations",
+      "level": "Beginner",
+      "minutes": 32,
+      "summary": "Support a new client's first weeks with welcome steps, kickoff preparation, task tracking, and clear progress updates.",
+      "outcome": "A client onboarding checklist, kickoff agenda, and first-30-day tracker.",
+      "skills": [
+        "Onboarding coordination",
+        "Client communication",
+        "Milestone tracking",
+        "Handoffs"
+      ],
+      "lessons": [
+        {
+          "id": "cs-onboarding-map",
+          "title": "Map the client onboarding journey",
+          "minutes": 10,
+          "goal": "Understand what a new client needs to get started and turn it into a clear checklist.",
+          "sections": [
+            {
+              "heading": "Start with the first outcome",
+              "body": "Onboarding is the process of helping a new customer or client get started. Confirm what they purchased or agreed to receive, what information they need, what access is required, who supports them, and what the first successful milestone looks like. Do not promise outcomes or change account settings without permission.",
+              "bullets": [
+                "Welcome message and key contact details.",
+                "Approved account setup or access instructions.",
+                "First-use steps and training resources.",
+                "Support channel and response expectations.",
+                "First milestone and follow-up date."
+              ]
+            },
+            {
+              "heading": "Make the journey visible",
+              "body": "Use a tracker with one row per onboarding action. Include status, owner, due date, blocker, and next step. Keep customer information in the client's approved CRM or platform. For practice, use fictional names and dummy accounts."
+            }
+          ],
+          "exercise": "Create an onboarding checklist for a fictional client who has purchased a monthly social media support package. Include welcome, access, brand assets, kickoff, first content approval, and a seven-day check-in.",
+          "quiz": {
+            "question": "A new client has not provided the brand assets needed for the first task. What should you do?",
+            "options": [
+              "Create content using guessed brand colours and logos.",
+              "Mark the item as waiting, ask for the approved assets, and update the next milestone.",
+              "Tell the client the project is complete."
+            ],
+            "answer": 1,
+            "explanation": "A visible blocker and a clear request prevent unapproved work and missed expectations."
+          },
+          "tools": [
+            "Google Sheets",
+            "Google Docs",
+            "Gmail",
+            "Client-approved CRM"
+          ],
+          "setupSteps": [
+            "List the steps a new client must complete.",
+            "Add owner, due date, and status for each step.",
+            "Mark which steps require client approval.",
+            "Add a first milestone and follow-up date.",
+            "Use dummy details for the practice version."
+          ],
+          "deliverable": "A client onboarding checklist and tracker with dummy data.",
+          "qualityChecks": [
+            "Every step has an owner or responsible party.",
+            "Access is requested through approved channels.",
+            "Blockers and next actions are visible.",
+            "Practice records use fictional data."
+          ]
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "cs-onboarding-map",
+          "title": "Map the client onboarding journey",
+          "minutes": 10
+        },
+        {
+          "id": "cs-success-checkin",
+          "title": "Run a helpful check-in and report progress",
+          "minutes": 12
+        }
+      ]
+    },
+    {
+      "id": "accessible-documents",
+      "title": "Accessible Documents & Formatting VA",
+      "category": "Document services",
+      "level": "Beginner",
+      "minutes": 30,
+      "summary": "Create clean, readable documents with consistent headings, useful structure, alt text, and accessible exports.",
+      "outcome": "A formatted practice document and a document quality checklist.",
+      "skills": [
+        "Document formatting",
+        "Heading structure",
+        "Alt text",
+        "PDF QA"
+      ],
+      "lessons": [
+        {
+          "id": "accessible-doc-structure",
+          "title": "Format a document people can navigate",
+          "minutes": 9,
+          "goal": "Use headings, lists, spacing, and readable typography to make a document easier to use.",
+          "sections": [
+            {
+              "heading": "Use structure, not just bold text",
+              "body": "A well-structured document uses built-in heading styles in the correct order. This helps readers scan the page and helps assistive technology understand the sections. Do not make every heading manually bold and large; use the editor's heading styles and keep the hierarchy consistent.",
+              "bullets": [
+                "Use one clear document title.",
+                "Use Heading 1 for main sections and Heading 2 for subsections.",
+                "Use real bullet and numbered lists.",
+                "Use descriptive link text rather than 'click here'.",
+                "Keep paragraphs short and use sufficient contrast."
+              ]
+            },
+            {
+              "heading": "Make images and tables understandable",
+              "body": "Add concise alt text to meaningful images. Mark decorative images appropriately when the editor supports it. Keep tables simple, give them header rows, and avoid using tables only to position text. Check that the document still makes sense when read from top to bottom."
+            }
+          ],
+          "exercise": "Take a plain practice document and reformat it with a title, three main headings, two subheadings, a real bullet list, and two descriptive links.",
+          "quiz": {
+            "question": "What is the best way to create a main section heading?",
+            "options": [
+              "Make a normal paragraph bold and large only.",
+              "Apply the document editor's Heading 1 style and use lower heading levels for subsections.",
+              "Use several spaces to centre the text."
+            ],
+            "answer": 1,
+            "explanation": "Built-in heading styles create a meaningful structure for navigation and assistive technology."
+          },
+          "tools": [
+            "Google Docs",
+            "Microsoft Word if provided by the client",
+            "A screen reader or accessibility checker when available"
+          ],
+          "setupSteps": [
+            "Open a copy of the practice document.",
+            "Apply the correct heading styles in order.",
+            "Replace manual bullets with real list formatting.",
+            "Check link text and table headers.",
+            "Review the document at normal zoom and on a phone."
+          ],
+          "deliverable": "A formatted practice document with a clear heading hierarchy.",
+          "qualityChecks": [
+            "Heading levels are in logical order.",
+            "Text is readable and has sufficient contrast.",
+            "Links describe their destination.",
+            "Tables are simple and have header rows."
+          ]
+        }
+      ],
+      "totalLessons": 2,
+      "lessonOutline": [
+        {
+          "id": "accessible-doc-structure",
+          "title": "Format a document people can navigate",
+          "minutes": 9
+        },
+        {
+          "id": "accessible-doc-export",
+          "title": "Check images, links, and PDF exports",
+          "minutes": 12
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "client-kickoff",
+      "category": "Client management",
+      "title": "Client kickoff checklist",
+      "description": "Clarify scope, access, communication, and success criteria before work begins.",
+      "content": "CLIENT KICKOFF CHECKLIST\n[ ] Desired outcome and definition of done\n[ ] Scope: handle / draft / approve / escalate\n[ ] Priority rules and urgent issues\n[ ] Tools and least-privilege access\n[ ] Communication channel and response window\n[ ] Working hours and time zone\n[ ] File locations and naming rules\n[ ] First deliverable and due date\n[ ] Progress update cadence\n[ ] Change-request process"
+    },
+    {
+      "id": "daily-update",
+      "category": "Client management",
+      "title": "Daily progress update",
+      "description": "A concise update clients can scan in under a minute.",
+      "content": "DAILY UPDATE — [DATE]\nCompleted\n• [Outcome] — [link]\nIn progress\n• [Task] — [status / next step]\nWaiting on you\n• [Decision or access needed]\nNext work block\n• [Priority 1]\n• [Priority 2]"
+    },
+    {
+      "id": "sop",
+      "category": "Operations",
+      "title": "Standard operating procedure",
+      "description": "Document a repeatable process so another trained person can follow it.",
+      "content": "SOP TITLE: [Name]\nPURPOSE: [Why this process exists]\nTRIGGER: [When to use it]\nOWNER: [Role]\nTOOLS / ACCESS: [Approved tools]\nINPUTS: [What is needed]\nSTEPS\n1. [Action] → Expected result: [Result]\n2. [Action] → Expected result: [Result]\n3. [Action] → Expected result: [Result]\nQUALITY CHECK: [How to verify]\nEXCEPTIONS: [When and where to escalate]\nVERSION / REVIEW DATE: [Details]"
+    }
+  ],
+  "toolOutline": [
+    {
+      "id": "client-kickoff",
+      "category": "Client management",
+      "title": "Client kickoff checklist",
+      "description": "Clarify scope, access, communication, and success criteria before work begins."
+    },
+    {
+      "id": "daily-update",
+      "category": "Client management",
+      "title": "Daily progress update",
+      "description": "A concise update clients can scan in under a minute."
+    },
+    {
+      "id": "sop",
+      "category": "Operations",
+      "title": "Standard operating procedure",
+      "description": "Document a repeatable process so another trained person can follow it."
+    },
+    {
+      "id": "support-reply",
+      "category": "Customer support",
+      "title": "Customer support response",
+      "description": "Acknowledge, clarify, act, and set a realistic update expectation."
+    },
+    {
+      "id": "tool-social-calendar",
+      "category": "Social media",
+      "title": "Weekly content calendar",
+      "description": "Plan content by goal, pillar, format, approval, and result."
+    },
+    {
+      "id": "prospect-record",
+      "category": "Lead generation",
+      "title": "Prospect research record",
+      "description": "Keep prospecting evidence-based and traceable."
+    },
+    {
+      "id": "meeting-notes",
+      "category": "Executive assistant",
+      "title": "Meeting notes and actions",
+      "description": "Separate decisions from discussion and give every action an owner."
+    },
+    {
+      "id": "order-exception",
+      "category": "E-commerce",
+      "title": "Order exception log",
+      "description": "Record verified facts, customer updates, and escalation ownership."
+    },
+    {
+      "id": "weekly-report",
+      "category": "Operations",
+      "title": "Weekly project report",
+      "description": "Show outcomes, milestones, blockers, and decisions needed."
+    },
+    {
+      "id": "email-qa",
+      "category": "Marketing",
+      "title": "Email campaign QA",
+      "description": "A pre-send checklist for accuracy, consent, links, and rendering."
+    },
+    {
+      "id": "service-offer",
+      "category": "Freelance business",
+      "title": "VA service offer one-pager",
+      "description": "Position one focused service with clear deliverables and honest proof."
+    },
+    {
+      "id": "automation-map-tool",
+      "category": "Automation",
+      "title": "Automation workflow map",
+      "description": "Define triggers, steps, approvals, exceptions, and success measures before building."
+    },
+    {
+      "id": "application-tracker",
+      "category": "Career readiness",
+      "title": "VA job application tracker",
+      "description": "Track targeted applications, follow-ups, interview stages, and next actions."
+    },
+    {
+      "id": "discovery-agenda",
+      "category": "Client management",
+      "title": "15-minute discovery call agenda",
+      "description": "A focused agenda to understand the workflow before proposing a service."
+    },
+    {
+      "id": "proposal-scope-template",
+      "category": "Freelance business",
+      "title": "Proposal and scope of work",
+      "description": "Define deliverables, exclusions, client dependencies, and commercial placeholders."
+    },
+    {
+      "id": "portfolio-case-study-template",
+      "category": "Career readiness",
+      "title": "Portfolio case study outline",
+      "description": "Show the brief, process, deliverable, and quality checks without inventing client results."
+    },
+    {
+      "id": "client-handoff",
+      "category": "Operations",
+      "title": "Client handover and closeout",
+      "description": "Close a project cleanly with final links, open items, access review, and ownership."
+    },
+    {
+      "id": "canva-design-brief",
+      "category": "Creative services",
+      "title": "Canva design brief",
+      "description": "Collect approved content and design requirements before creating graphics."
+    },
+    {
+      "id": "video-edit-handoff",
+      "category": "Creative services",
+      "title": "Short-form video edit handoff",
+      "description": "Record source clips, edit decisions, captions, and export checks."
+    },
+    {
+      "id": "podcast-publish-checklist",
+      "category": "Content operations",
+      "title": "Podcast & YouTube publishing checklist",
+      "description": "Prepare episode assets and metadata for creator approval."
+    },
+    {
+      "id": "crm-cleanup-log",
+      "category": "Marketing operations",
+      "title": "CRM cleanup log",
+      "description": "Document data-cleaning rules, changes, and exceptions."
+    },
+    {
+      "id": "wordpress-qa",
+      "category": "Website operations",
+      "title": "Website content QA checklist",
+      "description": "Check an approved content update before handoff."
+    },
+    {
+      "id": "course-learner-ticket",
+      "category": "Community & education",
+      "title": "Learner support ticket",
+      "description": "Resolve learner access questions with privacy and escalation controls."
+    },
+    {
+      "id": "research-source-log",
+      "category": "Research & administration",
+      "title": "Research source log",
+      "description": "Keep each researched fact traceable to an approved source."
+    },
+    {
+      "id": "travel-itinerary",
+      "category": "Admin & lifestyle support",
+      "title": "Travel itinerary brief",
+      "description": "Separate confirmed bookings from options awaiting approval."
+    },
+    {
+      "id": "candidate-pipeline",
+      "category": "People operations",
+      "title": "Candidate pipeline tracker",
+      "description": "Track recruitment stages without making hiring decisions."
+    },
+    {
+      "id": "marketplace-listing-qa-template",
+      "category": "E-commerce operations",
+      "title": "Marketplace listing QA",
+      "description": "Check product listing fields against approved source facts."
+    },
+    {
+      "id": "first-client-weekly-plan",
+      "category": "Start here",
+      "title": "First-client weekly action plan",
+      "description": "Track small, repeatable actions toward a first client without promising a guaranteed result."
+    },
+    {
+      "id": "va-beginner-glossary",
+      "category": "Start here",
+      "title": "VA beginner dictionary",
+      "description": "Plain-language definitions of common terms you will see in VA job posts and client conversations."
+    },
+    {
+      "id": "va-first-week-setup",
+      "category": "Start here",
+      "title": "Your first-week VA setup checklist",
+      "description": "A practical order for getting ready without buying unnecessary software."
+    },
+    {
+      "id": "first-client-interview-sheet",
+      "category": "Career readiness",
+      "title": "First client interview cheat sheet",
+      "description": "Prepare your introduction, proof, questions, availability, and call setup before meeting a potential client."
+    }
+  ]
+}

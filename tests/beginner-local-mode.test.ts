@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildLocalAnalysis, buildLocalExtract, buildLocalQuestions } from "../src/lib/localCareerCoach";
 import { buildLocalPracticeDraft } from "../src/live/localCoach";
 import { scoreQuestion } from "../src/live/questionDetect";
-import { TRACKS, TOOLKIT } from "../src/academy/catalog";
+import { TRACKS, TOOLKIT } from "../netlify/lib/academy/catalog";
 import { DEMO_PROFILE } from "../shared/demo-profile";
 
 describe("beginner-first Academy", () => {

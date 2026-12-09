@@ -1,6 +1,8 @@
 # Adding lessons to the VA Academy
 
-The Academy content is data-driven. Core tracks and templates live in `src/academy/catalog.ts`; the extended specialist catalogue lives in `src/academy/advancedCatalog.ts`. Both are combined and rendered by the same course cards, lesson pages, quizzes, search, progress indicators, and Template Vault.
+The Academy content is data-driven. The full catalogue and templates live in `netlify/lib/academy/` and are served to active Pro members by `/api/academy-content`. The public `src/academy/catalog.ts` contains only the Free Preview data from `src/academy/free-preview-data.json`.
+
+**Important:** Never import the server-only full catalogue from a `src/` file. That would bundle paid lesson bodies into the public website. When adding a course, update the full server catalogue, then regenerate the limited public preview (3 Start Here lessons, 1 sample lesson per other path, 3 starter templates, and title-only Pro outlines).
 
 ## Add a new learning path
 
@@ -40,4 +42,4 @@ Use fictional sample data and explicitly label practice projects. Do not invent 
 - Review tool names and platform instructions before publishing; interfaces and policies change.
 - Keep lessons mobile-friendly and break long content into short sections.
 
-Run `npm test` and `npm run build` after adding content. `tests/academy.test.ts` checks catalogue size, identifier uniqueness, quiz answer ranges, and required lesson content.
+Run `npm test` and `npm run build` after adding content. `tests/academy.test.ts` checks the full server catalogue, public preview boundaries, identifier uniqueness, quiz answer ranges, and required lesson content.

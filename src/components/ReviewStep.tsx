@@ -90,14 +90,14 @@ export function ReviewStep({ draft, update, materials, counts, onAnalyze, onBack
           <li>{tier === "paid" ? "Your resume file stays on your device. If you choose to use generative AI, the masked text above is sent to Google's Gemini API for analysis. Your reviewed profile and question text are also sent when you request a live AI suggestion." : "Your resume and reviewed profile stay in this browser. InterviewMate organises your profile locally and does not send your resume to Gemini."}</li>
           {tier === "free" ? (
             <>
-              <li>Free mode does not call Gemini. Your resume text is organised locally in this browser, and your interview practice drafts are created locally. No resume or custom question is sent to Google.</li>
+              <li>Free mode does not call Gemini. Your resume text is organised locally in this browser. Custom-profile interview practice and live answer guidance are Pro features; the free plan can try the fictional scripted demo using a sample profile. No real resume or custom question is sent to Google.</li>
               <li>Identifier masking is still applied as an extra precaution, but it is not full anonymisation. Keep sensitive details out of practice samples and review every extracted field before using it.</li>
-              <li>Generative AI on a real resume or custom live interview question requires the site owner to configure paid Gemini access and active Pro membership. You can still use the local practice coach without paying.</li>
+              <li>Unpaid Gemini is used only for fictional demo content. Google's terms allow unpaid prompts and responses to be used to improve its products and reviewed by humans, and say not to submit sensitive, confidential, or personal information. Real resumes and custom live interview questions must not be sent through the unpaid tier. Pro includes a local profile-based answer coach; optional generative answers require paid Gemini access and active Pro membership.</li>
             </>
           ) : tier === "paid" ? (
-            <li>This site reports Gemini's paid tier. If you choose to use generative AI, the masked text may be sent to Google's Gemini API. Review Google's current data terms before sending real resume information.</li>
+            <li>This site reports Gemini's paid tier. If you choose to use generative AI, the masked text and your reviewed profile/question context are sent to Google's paid Gemini API. Google says paid prompts and responses are not used to improve its products, but may be retained for a limited period for safety and security. Review Google's current terms before continuing.</li>
           ) : (
-            <li>The app has not confirmed the AI data tier. You can still continue with the local profile organiser; it does not require an AI service.</li>
+            <li>The app has not confirmed the AI data tier. You can still organise your profile locally. The custom-profile live interview coach is a Pro feature; optional generative AI requires paid Gemini.</li>
           )}
           <li>Your resume and interview profile are kept in this browser session and are not saved to your InterviewMate account. Learning progress may be saved separately when you use the Academy; it does not include your resume. Closing this tab clears the current resume and interview workspace.</li>
         </ul>
@@ -116,10 +116,10 @@ export function ReviewStep({ draft, update, materials, counts, onAnalyze, onBack
         <Notice kind="info">We couldn't confirm the AI service. You can still build a profile privately in this browser using the local organiser. No resume text will be sent to Gemini.</Notice>
       )}
       {notConfigured && (
-        <Notice kind="info">Generative AI is not connected on this site yet. You can continue with the local profile organiser and practice coach at no AI usage cost.</Notice>
+        <Notice kind="info">Generative AI is not connected on this site yet. You can continue organising your profile locally. Pro includes the local live interview coach at no AI API cost; Gemini-powered generative answers can be enabled later.</Notice>
       )}
       {freeTierRestricted && (
-        <Notice kind="info">Free mode uses a local profile organiser and practice coach. Your resume and custom interview questions are not sent to Gemini. Generative AI requires the site owner to configure paid AI and Pro access.</Notice>
+        <Notice kind="info">Free mode uses a local profile organiser. The fictional interview demo is available with sample data; your own profile-based live coach is a Pro feature. Generative AI enhancements require paid Gemini, but are optional.</Notice>
       )}
 
       <div className="step-actions">

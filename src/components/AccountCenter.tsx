@@ -4,11 +4,12 @@ import { Icon } from "./ui";
 
 type AccountTab = "signin" | "register" | "plans";
 type BillingState = { status: "active" | "inactive" | "past_due" | "pending"; plan_id?: string; current_period_end?: string } | null;
+type SetupChecks = { accounts: boolean; payments: boolean; privateAI: boolean; missing: string[] };
 
 const PLANS = [
-  { id: "free", name: "Free Studio", price: "₱0", cadence: "forever", description: "Build your foundation before you commit.", features: ["Original beginner lessons", "VA niche learning paths", "Practice Lab and Interview Gym", "Core work templates", "Device progress plus account sync when signed in"], action: "Start free", free: true },
-  { id: "pro-monthly", name: "Pro Monthly", price: "₱399", cadence: "/ 30 days", description: "A focused month of structured career building.", features: ["Everything in Free", "AI-powered resume and job-fit analysis", "Custom live interview copilot for your own profile", "Evidence-checked answer suggestions", "Real-profile AI interview preparation"], action: "Choose monthly", featured: true },
-  { id: "pro-annual", name: "Pro Annual", price: "₱3,990", cadence: "/ 365 days", description: "Best value for a longer learning journey.", features: ["Everything in Pro Monthly", "365-day prepaid access", "One payment for the year", "Manual renewal control", "No automatic QR Ph / GCash debit"], action: "Choose annual" },
+  { id: "free", name: "Free Preview", price: "₱0", cadence: "forever", description: "Try the teaching style and decide which VA path fits you.", features: ["First 3 Start Here beginner lessons", "One sample lesson in each VA niche", "One Practice Lab scenario + 3 interview questions", "3 starter templates + classroom preview", "Microphone hardware/speech test + fictional interview demo"], action: "Start free", free: true },
+  { id: "pro-monthly", name: "Pro Career Studio", price: "₱399", cadence: "/ 30 days", description: "The complete training and first-client preparation system.", features: ["All 34 VA career paths and all 88 guided lessons", "Full Original Classroom and every niche workflow", "Complete Practice Lab and Interview Gym", "Client Launchpad, all 31 templates, and portfolio builders", "Live interview copilot with automatic question detection and local profile-based answer coach", "Evidence-checked answer drafts based on your reviewed profile", "Optional Gemini-powered resume analysis and generative answers when paid AI is configured", "Cloud-synced learning progress and account benefits"], action: "Choose monthly", featured: true },
+  { id: "pro-annual", name: "Pro Annual", price: "₱3,990", cadence: "/ 365 days", description: "Full-year access to the complete VA Career Studio.", features: ["Everything in Pro Career Studio", "365-day prepaid access", "One payment for the year", "Manual renewal control", "No automatic QR Ph / GCash debit"], action: "Choose annual" },
 ];
 
 export function AccountCenter({ session, onSessionChange, onClose, initialTab = "signin" }: {
@@ -29,6 +30,7 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
   const [billingLoading, setBillingLoading] = useState(false);
   const [prices, setPrices] = useState({ monthly: 399, annual: 3990 });
   const [checkoutReady, setCheckoutReady] = useState(false);
+  const [setupChecks, setSetupChecks] = useState<SetupChecks | null>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(true);
   const [inviteCopied, setInviteCopied] = useState(false);
   const configured = authConfigured();
@@ -45,8 +47,16 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
         const annual = Number(data?.plans?.["pro-annual"]?.amountPhp);
         if (Number.isSafeInteger(monthly) && monthly > 0 && Number.isSafeInteger(annual) && annual > 0) setPrices({ monthly, annual });
         setCheckoutReady(Boolean(data?.checkoutReady));
+        if (data?.setup && typeof data.setup === "object") {
+          setSetupChecks({
+            accounts: Boolean(data.setup.accounts),
+            payments: Boolean(data.setup.payments),
+            privateAI: Boolean(data.setup.privateAI),
+            missing: Array.isArray(data.setup.missing) ? data.setup.missing.filter((item: unknown): item is string => typeof item === "string") : [],
+          });
+        }
       })
-      .catch(() => { /* Use the displayed launch defaults if the public price endpoint is unavailable. */ setCheckoutReady(false); })
+      .catch(() => { setCheckoutReady(false); setSetupChecks(null); })
       .finally(() => setCheckoutLoading(false));
   }, []);
 
@@ -183,14 +193,17 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
         {!session && tab !== "plans" && (
           <>
             <div className="account-tabs"><button className={tab === "signin" ? "active" : ""} onClick={() => { setTab("signin"); setNotice(null); }}>Sign in</button><button className={tab === "register" ? "active" : ""} onClick={() => { setTab("register"); setNotice(null); }}>Create account</button></div>
-            {!configured && <div className="account-setup-note"><Icon name="info" size={17} /><span><b>Account connection required.</b> The sign-in interface is ready, but secure account creation is activated after the site owner connects a Supabase project and adds its public URL and anon key in Netlify.</span></div>}
-            <form className="account-form" onSubmit={submitAuth}>
+            {!configured ? <div className="account-setup-panel">
+              <span className="account-setup-icon"><Icon name="shield" size={22}/></span>
+              <div><b>Secure accounts are not connected yet.</b><p>Registration and sign-in are paused until the site owner connects Supabase. Don't enter a password here yet; no account request can be sent from this deployment.</p>
+              <ol><li>Create a free Supabase project.</li><li>Add the project URL and public anon key to Netlify build variables.</li><li>Add the server-side Supabase URL, anon key, and service-role key to Netlify functions.</li><li>Redeploy and test email confirmation, sign-in, and sign-out.</li></ol></div>
+            </div> : <form className="account-form" onSubmit={submitAuth}>
               {tab === "register" && <label>Full name<input value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" placeholder="Your name" required /></label>}
               <label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="you@example.com" required /></label>
               <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={tab === "register" ? "new-password" : "current-password"} placeholder="At least 8 characters" minLength={8} required /></label>
               {tab === "register" && <label>Confirm password<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" placeholder="Enter your password again" minLength={8} required /></label>}
-              <button className="v35-btn v35-btn-primary account-submit" type="submit" disabled={busy || !configured}>{busy ? "Please wait…" : tab === "register" ? "Create my free account" : "Sign in securely"}<Icon name="arrow" size={16} /></button>
-            </form>
+              <button className="v35-btn v35-btn-primary account-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : tab === "register" ? "Create my free account" : "Sign in securely"}<Icon name="arrow" size={16} /></button>
+            </form>}
             <p className="account-legal">By continuing, you agree to use the platform responsibly. Never upload private client data to practice exercises.</p>
           </>
         )}
@@ -210,16 +223,27 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
 
         {(tab === "plans" || session) && (
           <div className="account-plans">
-            <div className="account-plans-heading"><small>MEMBERSHIP OPTIONS</small><h3>Choose how you want to grow.</h3><p>Pay securely through PayMongo. Membership access is activated only after the payment provider confirms the payment.</p></div>
+            <div className="account-plans-heading"><small>MEMBERSHIP OPTIONS</small><h3>Unlock the complete VA Career Studio.</h3><p>Free is a limited preview. Pro unlocks the full beginner-to-client curriculum, every niche lesson, all templates, the complete practice library, Client Launchpad, and private-profile live interview AI. Access is activated only after PayMongo confirms payment.</p></div>
             <div className="account-plan-grid">
               {plans.map((plan) => <article className={`account-plan ${plan.featured ? "featured" : ""}`} key={plan.id}>
                 {plan.featured && <span className="account-plan-ribbon">MOST POPULAR</span>}
                 <h4>{plan.name}</h4><p>{plan.description}</p><div className="account-plan-price">{plan.price}<small>{plan.cadence}</small></div>
                 <ul>{plan.features.map((feature) => <li key={feature}><Icon name="check" size={14} />{feature}</li>)}</ul>
-                {plan.free ? <button className="account-plan-button free-plan" onClick={() => { onClose(); }}>Continue free</button> : <button className="account-plan-button" disabled={busy || checkoutLoading || !checkoutReady || billing?.status === "active"} onClick={() => subscribe(plan.id)}>{billing?.status === "active" ? "Pro is active" : busy ? "Opening checkout…" : checkoutLoading ? "Checking setup…" : !checkoutReady ? "Setup pending" : plan.action}<Icon name="arrow" size={14} /></button>}
+                {plan.free ? <button className="account-plan-button free-plan" onClick={() => { onClose(); }}>Continue free</button> : <button className="account-plan-button" disabled={busy || checkoutLoading || !checkoutReady || billing?.status === "active"} onClick={() => subscribe(plan.id)}>{billing?.status === "active" ? "Pro is active" : busy ? "Opening checkout…" : checkoutLoading ? "Checking setup…" : !checkoutReady ? "Setup incomplete — see checklist" : plan.action}<Icon name="arrow" size={14} /></button>}
               </article>)}
             </div>
-            <div className="account-payment-methods"><small>PAYMENT METHODS (SUBJECT TO MERCHANT APPROVAL)</small><div><span>GCash via QR Ph</span><span>Maya via QR Ph</span><span>GoTyme via QR Ph</span><span>Direct GCash / Maya after approval</span><span>Bank apps via QR Ph</span></div><p>Monthly and annual plans are prepaid access periods and require manual renewal. Automatic recurring charges are not enabled for GCash or QR Ph.</p></div>
+            {checkoutReady && setupChecks && !setupChecks.privateAI && <div className="account-ai-optional-note"><b>Pro checkout is ready.</b> The local live-interview coach is included and works without an AI API. Gemini-powered generative resume analysis and enhanced answers are optional and are not active yet.</div>}
+            {!checkoutReady && <div className="account-setup-checklist">
+              <b>Secure checkout is not connected yet.</b>
+              <p>Checkout needs the secure account system and payment provider. The local interview coach works without an AI API; Gemini-powered generative answers are an optional enhancement that can be enabled later.</p>
+              <ul>
+                <li><span className={setupChecks?.accounts ? "ready" : "missing"}>{setupChecks?.accounts ? "✓" : "1"}</span><span><b>Accounts & membership database</b><small>{setupChecks ? (setupChecks.accounts ? "Supabase connected" : "Connect Supabase Auth, database, and server keys") : "Unable to verify connection"}</small></span></li>
+                <li><span className={setupChecks?.payments ? "ready" : "missing"}>{setupChecks?.payments ? "✓" : "2"}</span><span><b>Payment provider</b><small>{setupChecks ? (setupChecks.payments ? "PayMongo keys and webhook configured" : "Activate PayMongo and add its secret key plus signed webhook secret") : "Unable to verify connection"}</small></span></li>
+                <li><span className={setupChecks?.privateAI ? "ready" : "optional"}>{setupChecks?.privateAI ? "✓" : "·"}</span><span><b>Optional Gemini-powered AI enhancement</b><small>{setupChecks ? (setupChecks.privateAI ? "Paid Gemini API configured for private-profile analysis and generative answer enhancement" : "Not configured. The local live-interview coach still works; paid Gemini can be enabled later.") : "Optional service; not required to activate Pro Academy."}</small></span></li>
+              </ul>
+              <p className="account-setup-footnote">Never paste API keys or passwords into this page or into chat. Add them only in the correct provider dashboard and Netlify environment variables.</p>
+            </div>}
+            <div className="account-payment-methods"><small>PAYMENT METHODS (SUBJECT TO MERCHANT APPROVAL)</small><div><span>GCash via QR Ph</span><span>Maya via QR Ph</span><span>GoTyme via QR Ph</span><span>Participating bank apps via QR Ph</span><span>Direct GCash / Maya only if PayMongo approves and enables them</span></div><p>Monthly and annual plans are prepaid access periods and require manual renewal. Automatic recurring charges are not enabled for GCash or QR Ph.</p></div>
           </div>
         )}
       </section>

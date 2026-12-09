@@ -1,6 +1,6 @@
 # InterviewMate AI — account and payment activation
 
-This release includes the sign-in/register interface, Supabase Auth REST integration, PayMongo Hosted Checkout creation, signed webhook verification, membership lookup, and referral-link capture. These services become live only after the site owner adds their own provider credentials and runs the database setup. Do not publish live payment buttons before completing the test checklist.
+This release includes the sign-in/register interface, Supabase Auth REST integration, PayMongo Hosted Checkout creation, signed webhook verification, membership lookup, referral-link capture, and server-side Pro content delivery. These services become live only after the site owner adds provider credentials and runs the database setup. The register form is intentionally hidden until Supabase is configured. Pro checkout is intentionally paused until Supabase and PayMongo are ready. The local live-interview coach works without a paid AI API; Gemini-powered generative answers are optional.
 
 ## 1. Create the Supabase project
 
@@ -36,23 +36,26 @@ Set these under **Netlify → Site configuration → Environment variables**. Re
 | `SUPABASE_URL` | Server-side Supabase URL |
 | `SUPABASE_ANON_KEY` | Server-side verification of signed-in users |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only subscription writes and membership reads; never expose |
-| `GEMINI_API_KEY` | Server-only AI generation key; use a paid billing-enabled key for Pro |
-| `GEMINI_TIER` | Set to `paid` only after the paid Gemini key is configured; `.env.example` defaults to `free` |
+| `GEMINI_API_KEY` | Optional server-only generative-AI key; keep it server-side |
+| `GEMINI_TIER` | Set to `paid` only after paid Gemini is configured; `.env.example` defaults to `free` |
 | `PAYMONGO_SECRET_KEY` | Server-only PayMongo test/live secret key |
 | `PAYMONGO_WEBHOOK_SECRET` | Verifies signed PayMongo webhook requests |
 | `PAYMONGO_PAYMENT_METHOD_TYPES` | Optional list of methods enabled on the merchant account; default is `qrph` |
 | `BILLING_PRO_MONTHLY_PHP` | Optional monthly price in whole pesos; default `399` |
 | `BILLING_PRO_ANNUAL_PHP` | Optional annual price in whole pesos; default `3990` |
 
-The `.env.example` file lists the variable names. Set `GEMINI_TIER=paid` with a paid Gemini API key before enabling Pro checkout; Pro AI endpoints require both an active Pro membership and the paid Gemini tier. Never commit real values or paste secret keys into chat.
+The `.env.example` file lists the variable names. Set `GEMINI_TIER=paid` only when a billing-enabled Gemini API key is configured. This is optional for Pro checkout; the local live-interview coach works without it. Pro generative-AI endpoints require both an active Pro membership and the paid Gemini tier. The unpaid Gemini tier is limited to synthetic demo content only: Google states that unpaid prompts/responses may be used to improve its products and may be reviewed by humans, and says not to submit sensitive, confidential, or personal information. Never send a learner resume or private interview profile through the unpaid tier. Never commit real values or paste secret keys into chat.
 
 ## 4. Membership and renewal behaviour
 
-- Free Studio remains available without payment.
+- **Free Preview** includes the first 3 Start Here lessons, one sample lesson per niche, 3 starter templates, one Practice Lab scenario, 3 Interview Gym questions, sample Original Classroom walkthroughs, the microphone hardware/speech test, and a fictional scripted interview demo.
+- **Pro Career Studio** unlocks all 34 paths and 88 lessons, all 31 templates, the complete Practice Lab and Interview Gym, Client Launchpad, the full 88-lesson Original Classroom, cloud progress, and a live interview copilot with automatic question detection and local profile-based answer drafts. Paid Gemini can optionally add generative resume/job-fit analysis and enhanced answers.
+- Public client code contains only the free lesson previews and course outlines. Full lesson bodies and full templates are held in `netlify/lib/academy` and returned by `/api/academy-content` only after server-side verification of an active Pro membership. The endpoint uses private/no-store responses and rejects inactive or unauthenticated requests.
 - Pro Monthly is a prepaid 30-day period; Pro Annual is a prepaid 365-day period.
-- GCash and QR Ph are one-time payments. The customer renews manually when the prepaid period ends. This build does not pretend GCash/QR Ph supports automatic recurring debits.
+- QR Ph is a one-time payment. The customer renews manually when the prepaid period ends. This build does not pretend QR Ph supports automatic recurring debits.
 - The PayMongo webhook is the source of truth. The success redirect only tells the user that the payment flow returned; it does not unlock Pro.
-- Server-side Pro checks protect real-resume AI generation and custom live-copilot suggestions. Academy lessons, Practice Lab, Interview Gym, templates, and Client Launchpad remain free in this release.
+- Server-side Pro checks protect full Academy content and generative-AI endpoints. The Pro local live-interview coach can build evidence-based drafts in the browser without sending a real resume to an AI provider.
+- Checkout readiness requires two services: (1) Supabase Auth/database and (2) PayMongo secret plus webhook signing secret. If either is missing, plan buttons remain disabled and the account screen shows the missing setup item. Paid Gemini is optional; without it, Pro members still receive the full Academy and local interview copilot, while generative AI enhancements remain unavailable.
 - The webhook verifies `Paymongo-Signature` against the raw request body before parsing, checks the event mode, confirms a paid Checkout Session and expected amount, then calls an idempotent Supabase database function. Repeated webhook deliveries cannot extend the same payment period twice. A successful full refund of the latest membership payment marks that current membership period as cancelled; partial refunds do not automatically revoke access under the supplied policy.
 - Referral links record the referring code at registration. Referral rewards/credits are intentionally not promised or granted yet; define the reward policy and abuse controls before launching incentives.
 
