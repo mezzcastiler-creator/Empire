@@ -1,4 +1,4 @@
-# Paano i-test ang Sign-up at Payment sa Netlify (v3.9)
+# Paano i-test ang Sign-up at Payment sa Netlify (v3.10)
 
 Simpleng gabay ito para sa may-ari ng site. Puwede mo itong sundan mula sa phone.
 Kung may hindi gumana, kopyahin ang unang pulang error at ipadala.
@@ -17,8 +17,15 @@ Gumagana lang ang sign-up, payment at Pro kung tumatakbo ang **Netlify Functions
 | GitHub repo na naka-connect sa Netlify (o `netlify deploy --build`) | **Oo** |
 | Netlify Drop (drag-and-drop ng `dist`) | **Hindi.** Demo lang ito ng itsura |
 
-Paano mag-upload mula sa phone: tingnan ang `docs/PHONE-DEPLOYMENT.md`.
-Gumawa ng bagong branch (halimbawa `v3-9-preview`) para hindi magalaw ang live site.
+### Paano i-connect ang GitHub (puwede sa phone)
+1. Sa Netlify: **Add new project → Import an existing project → GitHub**.
+2. Piliin ang repo na **Empire**.
+3. Sa **Branch to deploy**, piliin ang `claude/bold-planck-36uecy` (nandito ang v3.10).
+   Bagong site ito, kaya hindi nito gagalawin ang live site mo.
+4. Hayaan ang settings na galing sa `netlify.toml` (build `npm run build`, publish `dist`, functions `netlify/functions`).
+5. Pindutin ang **Deploy**, tapos ituloy sa Hakbang 1 sa ibaba.
+
+Iba pang paraan mula sa phone: `docs/PHONE-DEPLOYMENT.md`.
 
 ---
 
