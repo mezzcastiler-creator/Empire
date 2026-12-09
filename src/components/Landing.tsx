@@ -2,10 +2,13 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { getStatus, PREVIEW } from "../lib/api";
 import { getMotionPref, setMotionPref, useMotion, type MotionPref } from "../lib/motion";
 import { ACADEMY_COUNTS } from "../academy/counts";
+import { TOOL_CATALOG, type ToolId } from "../careers/catalog";
+import { PLAN_CARDS, pesos } from "../lib/membership";
 import { Icon } from "./ui";
 import { Pearl } from "./landing/Pearl";
 import { useLuxe } from "./landing/useLuxe";
 import "./landing/landing.css";
+import "./landing/landing-bright.css";
 
 // Home page, "studio at night": a real-time iridescent pearl (the coach that listens), a phone that
 // turns to face you as the copilot works, stacking roadmap cards and a closing portal of light.
@@ -111,10 +114,14 @@ function PhoneMock() {
   );
 }
 
-export function Landing({ onDemo, onMicTest, onAcademy, onAccount, onPlans }: {
+const FEATURED_TOOLS: ToolId[] = ["niche", "planner", "mock", "safety", "tracker", "portfolio"];
+const [FREE_PLAN, PRO_PLAN, ANNUAL_PLAN] = PLAN_CARDS;
+
+export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPlans }: {
   onDemo: () => void;
   onMicTest: () => void;
   onAcademy: () => void;
+  onTools: (tool?: ToolId) => void;
   onAccount: () => void;
   onPlans: () => void;
 }) {
@@ -278,6 +285,36 @@ export function Landing({ onDemo, onMicTest, onAcademy, onAccount, onPlans }: {
         </ul>
       </section>
 
+      {/* ---------- Career tools ---------- */}
+      <section className="lx-section lx-tools-sec" aria-labelledby="lx-tools-title">
+        <div className="lx-head lx-head-row" data-rv>
+          <div>
+            <p className="lx-kicker">Career tools</p>
+            <h2 id="lx-tools-title">{TOOL_CATALOG.length} tools for the <em>work around the work.</em></h2>
+          </div>
+          <div>
+            <p>Find your niche, plan your month, check a job post for scams and track every application. Free, and saved on your own device.</p>
+            <button className="lx-btn lx-btn-pearl" onClick={() => onTools()} data-magnet>Open all {TOOL_CATALOG.length} tools <Arrow /></button>
+          </div>
+        </div>
+        <ul className="lx-toolgrid">
+          {FEATURED_TOOLS.map((id, i) => {
+            const tool = TOOL_CATALOG.find((item) => item.id === id)!;
+            return (
+              <li key={id} data-rv style={{ "--d": `${(i % 3) * 70}ms` } as CSSProperties}>
+                <button className="lx-tool" onClick={() => onTools(id)} data-tilt>
+                  <span className="lx-tool-ic" aria-hidden="true"><Icon name={tool.icon} size={18} /></span>
+                  <span className="lx-tool-group">{tool.group}</span>
+                  <b>{tool.name}</b>
+                  <small>{tool.line}</small>
+                  <span className="lx-niche-go" aria-hidden="true"><Icon name="arrow" size={15} /></span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
       {/* ---------- Toolkit bento ---------- */}
       <section className="lx-section" aria-labelledby="lx-kit-title">
         <div className="lx-head" data-rv>
@@ -317,6 +354,30 @@ export function Landing({ onDemo, onMicTest, onAcademy, onAccount, onPlans }: {
         </div>
       </section>
 
+      {/* ---------- Free and Pro ---------- */}
+      <section className="lx-section lx-plans-sec" aria-labelledby="lx-plans-title">
+        <div className="lx-head" data-rv>
+          <p className="lx-kicker">Membership</p>
+          <h2 id="lx-plans-title">Start free. <em>Go Pro when you're ready.</em></h2>
+          <p>Pro is prepaid for 30 or 365 days through PayMongo (QR Ph, GCash, Maya and more). Nothing renews automatically: when your days end you go back to Free, and you renew only if you want to.</p>
+        </div>
+        <div className="lx-plans">
+          <article className="lx-plan" data-rv>
+            <span className="lx-tile-tag">{FREE_PLAN.name}</span>
+            <p className="lx-plan-price"><strong>{pesos(FREE_PLAN.defaultPhp)}</strong> <small>{FREE_PLAN.cadence}</small></p>
+            <ul>{FREE_PLAN.features.map((f) => <li key={f}><Icon name="check" size={15} /> {f}</li>)}</ul>
+            <button className="lx-btn lx-btn-glass" onClick={onAcademy}>Start learning free</button>
+          </article>
+          <article className="lx-plan lx-plan-pro" data-rv style={{ "--d": "90ms" } as CSSProperties}>
+            <span className="lx-tile-tag">Pro membership</span>
+            <p className="lx-plan-price"><strong>{pesos(PRO_PLAN.defaultPhp)}</strong> <small>{PRO_PLAN.cadence}</small></p>
+            <p className="lx-plan-alt">or {pesos(ANNUAL_PLAN.defaultPhp)} {ANNUAL_PLAN.cadence}, paid once</p>
+            <ul>{PRO_PLAN.features.map((f) => <li key={f}><Icon name="check" size={15} /> {f}</li>)}</ul>
+            <button className="lx-btn lx-btn-pearl" onClick={onPlans} data-magnet>Compare plans <Arrow /></button>
+          </article>
+        </div>
+      </section>
+
       {/* ---------- Final call: portal of light ---------- */}
       <section className="lx-final" data-scene="through" aria-labelledby="lx-final-title">
         <div className="lx-portal" aria-hidden="true"><i /><b /><span /></div>
@@ -335,6 +396,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onAccount, onPlans }: {
         <div className="lx-footer-top">
           <nav className="lx-footer-links" aria-label="Footer">
             <button onClick={onAcademy}>VA Academy</button>
+            <button onClick={() => onTools()}>Career tools</button>
             <button onClick={onPlans}>Membership</button>
             <button onClick={onAccount}>Sign in / Register</button>
             <button onClick={onMicTest}>Microphone test</button>

@@ -1,8 +1,19 @@
-# InterviewMate AI v3.7 — VA Career Studio
+# InterviewMate AI v3.8 — VA Career Studio
 
 **Learn a skill. Build proof. Prepare for your first client.**
 
 InterviewMate AI is an original VA training and interview-preparation platform. It is designed for people starting with no VA knowledge and guides them from understanding the role, choosing a niche, setting up tools, practising real workflows, building an honest portfolio, applying for work, and preparing for client interviews.
+
+## What's new in v3.8
+
+- **Brighter design.** Pearl and lavender for learning, tools, plans and account screens; midnight indigo only for the home hero, Pro showcases, the Live Interview Studio console and the footer. The 3D pearl, glass, scroll reveals, tilt and magnetic buttons are kept.
+- **Accounts:** forgot/reset password, email-link handling, resend confirmation, profile name, payment history and account deletion. No sign-up form is shown until Supabase is connected; an owner setup panel shows instead.
+- **Payments:** a payment history table, failed-payment records, refund status, a "confirming your payment" screen that waits for PayMongo's signed webhook, and a plans comparison page. Pro is prepaid and renewed manually.
+- **Pro content on the server:** the full Practice Lab, Interview Gym, mock client projects and guide parts 4–15 are no longer in the public bundle. A test scans the built site for locked text.
+- **15 career tools**, all working on the device: Niche Finder, Skills Assessment, Learning Planner (30-day roadmap), Free Tools Directory, VA Dictionary, Mock Client Projects, Onboarding Simulator, Client Communication Studio, Portfolio Builder, Application Tracker, Job Safety Center, First Client Sprint, Bookmarks & Notes, Progress Dashboard and Download Center.
+- **Graphic Design VA guide** in the new 15-part format.
+
+Owner setup: [docs/OWNER-SETUP.md](docs/OWNER-SETUP.md). Change log: [docs/CHANGELOG-v3.8.0.md](docs/CHANGELOG-v3.8.0.md). Test results and what was not tested: [docs/QA-REPORT.md](docs/QA-REPORT.md).
 
 ## What's new in v3.7.1
 
@@ -31,15 +42,25 @@ InterviewMate AI is an original VA training and interview-preparation platform. 
 | Other niche paths | 1 sample lesson per path | All 70 remaining lesson bodies |
 | Original Classroom | Sample walkthroughs | All 88 walkthroughs |
 | Template Vault | 3 starter templates | All 31 templates |
-| Practice Lab | 1 sample scenario | All scenarios and feedback |
-| Interview Gym | 3 sample questions | Full question library and first-client call practice |
+| Practice Lab | 2 sample scenarios | All 6 scenarios and feedback |
+| Interview Gym | 3 sample questions | All 22 questions, including first-client call practice |
+| Career tools (15) | All 15, saved on your device | All 15 |
+| Mock client projects | 2 fictional briefs | All 8 fictional briefs |
+| 15-part niche guide (Graphic Design VA) | Parts 1–3 and the outline | All 15 parts, with a fictional client example and an original video script |
 | Client Launchpad | Preview of outputs | Editable offer, outreach, portfolio, and 30-day builders |
 | Interview preparation | Fictional scripted demo + microphone test | Custom-profile live copilot with local answer coach; optional paid Gemini enhancement |
 | Progress | Local on this device | Local plus account sync after Supabase setup |
 
 Free progress is measured against the accessible preview lessons, not against the full paid course. A completed free preview is not represented as completion of the entire course.
 
-## v3.7 owner guides
+## Owner guides
+
+- [Owner setup (v3.8)](docs/OWNER-SETUP.md)
+- [v3.8 change log](docs/CHANGELOG-v3.8.0.md)
+- [v3.8 QA report](docs/QA-REPORT.md)
+- [Before and after (v3.8)](docs/BEFORE-AFTER-v3.8.md)
+- [Academy audit (v3.8)](docs/ACADEMY-AUDIT-v3.8.md)
+- [Merge checklist (v3.8)](docs/MERGE-CHECKLIST.md)
 
 - [Netlify build packaging fix](docs/NETLIFY-BUILD-FIX-v3.7.1.md)
 - [v3.7.1 change log](docs/CHANGELOG-v3.7.1.md)
@@ -104,10 +125,7 @@ A source ZIP is not a built static site. It must be built by Netlify or another 
 
 ## Validation status
 
-- TypeScript/TSX syntax transpilation passed for all modified front-end and server files.
-- The server-only full Academy catalogue compiles independently.
-- Public preview data was generated from the original full catalogue: 34 path outlines, 36 free lesson previews, and 3 free templates; full server catalogue remains 34 paths, 88 lessons, and 31 templates.
-- Full Vite build and Vitest suite were not run because dependency installation timed out in this environment. Actual Netlify environment, Supabase auth, PayMongo checkout/webhook, optional Gemini API, and physical Android microphone tests still require deployment and credentials.
+See [docs/QA-REPORT.md](docs/QA-REPORT.md) for the v3.8 results: `npm ci`, typecheck, the full test suite (including real-Postgres billing SQL tests and a built-bundle scan for locked Pro text), the production build, eight screen widths and an automated accessibility scan. It also lists everything that could **not** be tested here (live Supabase, PayMongo sandbox payments, Netlify deploy, real phones and microphones).
 
 ## Developer commands
 

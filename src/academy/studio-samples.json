@@ -1,0 +1,71 @@
+{
+ "scenarios": [
+  {
+   "title": "The overloaded client inbox",
+   "category": "Executive assistance",
+   "brief": "At 8:30 AM, a client has 42 unread emails. One message is from a long-term customer reporting a failed order, one is a meeting request for tomorrow, one is a newsletter, and one is a bank security alert.",
+   "question": "What should you do first?",
+   "options": [
+    "Archive the newsletter and reply to every message in order.",
+    "Follow the client's escalation rules for the security alert, identify the customer issue, and triage the rest by agreed priority.",
+    "Delete all messages that look unimportant."
+   ],
+   "answer": 1,
+   "feedback": "Correct. Security-related messages and customer-impacting issues need careful triage. Follow the client's escalation rules; do not make security decisions or financial changes yourself. Then organise routine requests by priority and authority."
+  },
+  {
+   "title": "A deadline is at risk",
+   "category": "Project coordination",
+   "brief": "A weekly report is due in two hours. The source spreadsheet has missing figures, and the person who owns the data is offline.",
+   "question": "How do you protect the deadline and accuracy?",
+   "options": [
+    "Estimate the missing figures so the report looks complete.",
+    "Send the report without mentioning the gaps.",
+    "Flag the missing data immediately, contact the agreed backup or client, and prepare the verified sections with the gap clearly labelled."
+   ],
+   "answer": 2,
+   "feedback": "Correct. Never invent data. Make the risk visible early, prepare what can be verified, and ask for an authorised decision about the incomplete section."
+  }
+ ],
+ "interviewGroups": [
+  {
+   "id": "starter",
+   "label": "Beginner & warm-up",
+   "questions": [
+    {
+     "q": "Tell me about yourself and why you want to work as a Virtual Assistant.",
+     "why": "The interviewer is checking whether you can explain your direction clearly and connect your background to the role.",
+     "structure": "Present situation → relevant strengths → proof or practice sample → why this role.",
+     "signals": [
+      "A clear 30–60 second introduction",
+      "Two strengths supported by examples",
+      "A specific reason for applying"
+     ],
+     "avoid": "Do not recite your entire life story or claim experience you do not have."
+    },
+    {
+     "q": "Why should we choose you if you are new to freelancing?",
+     "why": "The client wants to understand your reliability, learning habits, and evidence of readiness.",
+     "structure": "Acknowledge your level → show transferable skills → give a practice example → explain how you reduce risk.",
+     "signals": [
+      "Honest experience level",
+      "Relevant transferable skills",
+      "A concrete sample or practice task"
+     ],
+     "avoid": "Do not apologise repeatedly or pretend to have managed clients when you have not."
+    },
+    {
+     "q": "What are your strongest skills, and which skill are you improving?",
+     "why": "This tests self-awareness and whether you can describe a realistic development plan.",
+     "structure": "Strength → evidence → current learning goal → action you are taking.",
+     "signals": [
+      "Specific strengths",
+      "Evidence or example",
+      "A practical improvement plan"
+     ],
+     "avoid": "Avoid saying you have no weaknesses or that you are an expert at everything."
+    }
+   ]
+  }
+ ]
+}

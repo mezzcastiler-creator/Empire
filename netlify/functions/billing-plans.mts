@@ -1,10 +1,6 @@
 import type { Config } from "@netlify/functions";
 import { json, throttle } from "../lib/guard";
-
-function configuredPrice(name: string, fallback: number): number {
-  const value = Number(process.env[name] ?? fallback);
-  return Number.isSafeInteger(value) && value >= 1 && value <= 100000 ? value : fallback;
-}
+import { configuredPaymentMethods, planPricePhp } from "../lib/plans";
 
 export default async (req: Request) => {
   if (req.method !== "GET") return json({ error: "Method not allowed." }, 405);
@@ -28,9 +24,12 @@ export default async (req: Request) => {
     checkoutReady,
     setup: { accounts, payments, privateAI, missing },
     plans: {
-      "pro-monthly": { amountPhp: configuredPrice("BILLING_PRO_MONTHLY_PHP", 399), days: 30 },
-      "pro-annual": { amountPhp: configuredPrice("BILLING_PRO_ANNUAL_PHP", 3990), days: 365 },
+      "pro-monthly": { amountPhp: planPricePhp("pro-monthly"), days: 30 },
+      "pro-annual": { amountPhp: planPricePhp("pro-annual"), days: 365 },
     },
+    // Hosted Checkout with QR Ph and e-wallets is a one-time payment. Members renew by paying again.
+    renewal: "manual",
+    paymentMethods: configuredPaymentMethods(),
   });
 };
 

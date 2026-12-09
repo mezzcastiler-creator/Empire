@@ -1,5 +1,7 @@
 -- InterviewMate AI: account, referral, and verified membership schema.
 -- Run this in Supabase SQL Editor after creating your project.
+-- v3.8: then run docs/SUPABASE-UPGRADE-v3.8.sql as well. The v3.8 webhook calls functions that only
+-- the upgrade file creates (interviewmate_record_payment, interviewmate_record_failed_payment).
 
 create extension if not exists pgcrypto;
 

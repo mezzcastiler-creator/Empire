@@ -19,14 +19,17 @@ import { LiveCopilot } from "./components/LiveCopilot";
 import { ProFeatureGate } from "./components/ProFeatureGate";
 import { Results, type ResultStage, type SectionState } from "./components/Results";
 import { MicTest } from "./components/MicTest";
-import { AccountCenter } from "./components/AccountCenter";
+import { AccountCenter, type AccountNotice, type AccountTab } from "./components/AccountCenter";
+import { PlansPage } from "./components/PlansPage";
+import type { ToolId } from "./components/CareerTools";
 import { Notice } from "./components/ui";
-import { restoreSession, type AuthSession } from "./lib/auth";
+import { completeAuthRedirect, restoreSession, type AuthSession } from "./lib/auth";
 
 // The Academy carries the full lesson catalogue, so it loads only when opened.
+const CareerTools = lazy(() => import("./components/CareerTools").then((module) => ({ default: module.CareerTools })));
 const Academy = lazy(() => import("./components/Academy").then((m) => ({ default: m.Academy })));
 
-type View = "landing" | "demo" | "demo-live" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
+type View = "plans" | "tools" | "landing" | "demo" | "demo-live" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
 
 const idle = <T,>(): SectionState<T> => ({ status: "idle", progress: 0 });
 const errorMessage = (err: unknown) => (err instanceof AppError ? err.message : "Something unexpected went wrong. Please try again.");
@@ -35,7 +38,8 @@ export default function App() {
   const [view, setView] = useState<View>("landing");
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [accountTab, setAccountTab] = useState<"signin" | "register" | "plans">("signin");
+  const [accountTab, setAccountTab] = useState<AccountTab>("signin");
+  const [accountNotice, setAccountNotice] = useState<AccountNotice | null>(null);
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [draft, setDraft] = useState<Draft>(initialDraft);
   const [profile, setProfile] = useState<ExtractResult | null>(null);
@@ -49,13 +53,27 @@ export default function App() {
   const [voiceConsent, setVoiceConsent] = useState(false);
   const [micTestBack, setMicTestBack] = useState<View>("landing");
   const [academyBack, setAcademyBack] = useState<View>("landing");
+  const [academyTrack, setAcademyTrack] = useState<string | undefined>(undefined);
+  const [toolsBack, setToolsBack] = useState<View>("landing");
+  const [plansBack, setPlansBack] = useState<View>("landing");
+  const [initialTool, setInitialTool] = useState<ToolId | undefined>(undefined);
   const openMicTest = (from: View) => {
     setMicTestBack(from);
     setView("mictest");
   };
-  const openAcademy = (from: View) => {
-    setAcademyBack(from);
+  const openAcademy = (from: View, trackId?: string) => {
+    if (from !== "academy") setAcademyBack(from);
+    setAcademyTrack(trackId);
     setView("academy");
+  };
+  const openTools = (from: View, tool?: ToolId) => {
+    if (from !== "tools") setToolsBack(from);
+    setInitialTool(tool);
+    setView("tools");
+  };
+  const openPlans = (from: View) => {
+    if (from !== "plans") setPlansBack(from);
+    setView("plans");
   };
   const profileRef = useRef<ExtractResult | null>(null);
   const aborts = useRef<AbortController[]>([]);
@@ -67,7 +85,22 @@ export default function App() {
   }, [view]);
 
   useEffect(() => {
-    restoreSession().then(setAuthSession);
+    // An email link (confirm sign-up or reset password) lands here with tokens in the URL fragment.
+    completeAuthRedirect().then((redirect) => {
+      if (redirect.kind === "signed-in") {
+        setAuthSession(redirect.session);
+        setAccountNotice(redirect.type === "recovery" ? { kind: "info", text: "Choose a new password to finish resetting it." } : { kind: "ok", text: "Your email is confirmed and you're signed in." });
+        setAccountTab(redirect.type === "recovery" ? "reset" : "plans");
+        setAccountOpen(true);
+        return;
+      }
+      if (redirect.kind === "error") {
+        setAccountNotice({ kind: "error", text: redirect.message });
+        setAccountTab(redirect.code === "otp_expired" ? "forgot" : "signin");
+        setAccountOpen(true);
+      }
+      restoreSession().then(setAuthSession);
+    });
     const payment = new URLSearchParams(window.location.search).get("payment");
     if (payment === "success" || payment === "cancelled") {
       setAccountTab("plans");
@@ -243,14 +276,15 @@ export default function App() {
         </button>
         <nav className="topbar-actions desktop-nav" aria-label="Main navigation">
           {view !== "academy" && <button className="top-link academy-nav-link" onClick={() => openAcademy(view)}>VA Academy</button>}
-          <button className="top-link pro-link" onClick={() => { setAccountTab("plans"); setAccountOpen(true); }}>Membership</button>
+          {view !== "tools" && <button className="top-link" onClick={() => openTools(view)}>Career tools</button>}
+          <button className="top-link pro-link" onClick={() => openPlans(view)}>Membership</button>
           <button className="top-link account-link" onClick={() => { setAccountTab(authSession ? "plans" : "signin"); setAccountOpen(true); }}>{authSession ? "My account" : "Sign in / Register"}</button>
           {view === "landing" && <button className="top-link setup-nav-link" onClick={() => setView("resume")}>Interview setup</button>}
           {profile && view !== "hub" && view !== "landing" && view !== "academy" && (
             <button className="top-link" onClick={() => setView("hub")}>My interview</button>
           )}
         </nav>
-        <button className="mobile-plans-button" onClick={() => { setAccountTab("plans"); setAccountOpen(true); }} aria-label="View membership and pricing">Plans</button>
+        <button className="mobile-plans-button" onClick={() => openPlans(view)} aria-label="Compare membership plans">Plans</button>
         <button className="mobile-account-button" onClick={() => { setAccountTab(authSession ? "plans" : "signin"); setAccountOpen(true); }} aria-label={authSession ? "Open my account" : "Sign in or register"}>
           {authSession ? "Account" : "Sign in"}
         </button>
@@ -260,9 +294,10 @@ export default function App() {
         {mobileMenuOpen && (
           <nav id="mobile-main-menu" className="mobile-main-menu" aria-label="Mobile navigation">
             {view !== "academy" && <button onClick={() => openAcademy(view)}>VA Academy <span>Learn skills and build your portfolio</span></button>}
+            {view !== "tools" && <button onClick={() => openTools(view)}>Career tools <span>15 free tools: niche finder, tracker, scam checker…</span></button>}
             {view === "landing" && <button onClick={() => setView("resume")}>Interview setup <span>Prepare using your own background</span></button>}
             {profile && view !== "hub" && <button onClick={() => setView("hub")}>My interview <span>Open your interview workspace</span></button>}
-            <button onClick={() => { setAccountTab("plans"); setAccountOpen(true); }}>Membership & pricing <span>Compare Free Studio and Pro access</span></button>
+            <button onClick={() => openPlans(view)}>Membership & pricing <span>Compare Free Studio and Pro access</span></button>
             <button onClick={() => openMicTest(view)}>Microphone test <span>Check your device before an interview</span></button>
             <button onClick={() => { setAccountTab(authSession ? "plans" : "signin"); setAccountOpen(true); }}>{authSession ? "My account" : "Sign in / Register"}<span>Manage your account and invitations</span></button>
           </nav>
@@ -278,8 +313,21 @@ export default function App() {
 
       {stepIndex >= 0 && <Stepper current={stepIndex} />}
 
-      <div className={`page${view === "academy" || view === "landing" ? " page-wide" : ""}`} key={view}>
-      {view === "landing" && <Landing onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => { setAccountTab("plans"); setAccountOpen(true); }} />}
+      <div className={`page${view === "academy" || view === "landing" || view === "tools" || view === "plans" ? " page-wide" : ""}`} key={view}>
+      {view === "plans" && <PlansPage onBack={() => setView(plansBack)} onChoose={(planId) => { if (planId === "free") { openAcademy("plans"); return; } setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }} />}
+      {view === "tools" && (
+        <Suspense fallback={<p className="faint" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening your career tools…</p>}>
+          <CareerTools
+            session={authSession}
+            initialTool={initialTool}
+            onBack={() => setView(toolsBack)}
+            onOpenTrack={(trackId) => openAcademy("tools", trackId)}
+            onUpgrade={() => openPlans("tools")}
+            onMicTest={() => openMicTest("tools")}
+          />
+        </Suspense>
+      )}
+      {view === "landing" && <Landing onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onTools={(tool) => openTools("landing", tool)} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => openPlans("landing")} />}
 
       {view === "mictest" && (
         <MicTest
@@ -420,6 +468,9 @@ export default function App() {
       {view === "academy" && (
         <Suspense fallback={<p className="faint" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening the VA Academy…</p>}>
           <Academy
+            key={academyTrack ?? "catalog"}
+            initialTrackId={academyTrack}
+            onTools={(tool) => openTools("academy", tool as ToolId | undefined)}
             onBack={() => setView(academyBack)}
             onUpgrade={() => { setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }}
             session={authSession}
@@ -456,7 +507,7 @@ export default function App() {
         </ProFeatureGate>
       )}
       </div>
-      {accountOpen && <AccountCenter session={authSession} onSessionChange={setAuthSession} onClose={() => setAccountOpen(false)} initialTab={accountTab} />}
+      {accountOpen && <AccountCenter session={authSession} onSessionChange={setAuthSession} onClose={() => { setAccountOpen(false); setAccountNotice(null); }} initialTab={accountTab} initialNotice={accountNotice} onComparePlans={() => setView("plans")} />}
     </div>
   );
 }

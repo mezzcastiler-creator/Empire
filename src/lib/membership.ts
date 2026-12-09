@@ -1,0 +1,104 @@
+// One description of Free vs Pro for every screen (account dialog, Academy membership tab,
+// comparison page). Prices shown here are defaults; the live price comes from /api/billing-plans.
+// What a plan can open is decided on the server, never by this file.
+
+export interface PlanCard {
+  id: "free" | "pro-monthly" | "pro-annual";
+  name: string;
+  defaultPhp: number;
+  cadence: string;
+  description: string;
+  features: string[];
+  action: string;
+  featured?: boolean;
+}
+
+export const PLAN_CARDS: PlanCard[] = [
+  {
+    id: "free",
+    name: "Free Studio",
+    defaultPhp: 0,
+    cadence: "forever",
+    description: "Learn how the studio teaches and find the VA path that fits you.",
+    features: [
+      "Zero-to-first-client journey and 30-day roadmap",
+      "First 3 Start Here lessons + 1 sample lesson in every niche",
+      "All 15 career tools on your own device",
+      "2 Practice Lab scenarios, 3 Interview Gym questions, 2 mock client projects",
+      "Microphone test and the scripted interview demo",
+    ],
+    action: "Continue free",
+  },
+  {
+    id: "pro-monthly",
+    name: "Pro · 30 days",
+    defaultPhp: 399,
+    cadence: "/ 30 days",
+    description: "Everything you need to go from beginner to your first client interview.",
+    features: [
+      "All 34 paths, 88 lessons and the full Graphic Design VA guide",
+      "Every template in the vault, ready to download",
+      "Full Practice Lab, Interview Gym and every mock client project",
+      "Client Launchpad offer and outreach builder",
+      "Live Interview Copilot based on your reviewed profile",
+    ],
+    action: "Get 30 days",
+    featured: true,
+  },
+  {
+    id: "pro-annual",
+    name: "Pro · 365 days",
+    defaultPhp: 3990,
+    cadence: "/ 365 days",
+    description: "The same Pro access, paid once for the whole year.",
+    features: ["Everything in Pro", "365 days of access from the day PayMongo confirms payment", "About 2 months free compared with paying monthly", "You decide if and when to renew"],
+    action: "Get 365 days",
+  },
+];
+
+export type Access = "yes" | "sample" | "no";
+
+export interface ComparisonRow {
+  feature: string;
+  free: Access;
+  pro: Access;
+  note?: string;
+}
+
+export const COMPARISON: ComparisonRow[] = [
+  { feature: "Zero to Your First VA Client journey (18 steps)", free: "yes", pro: "yes" },
+  { feature: "30-day beginner roadmap", free: "yes", pro: "yes" },
+  { feature: "Start Here beginner lessons", free: "sample", pro: "yes", note: "Free: first 3 lessons" },
+  { feature: "Niche learning paths (34 paths, 88 lessons)", free: "sample", pro: "yes", note: "Free: 1 sample lesson per niche" },
+  { feature: "Full 15-part niche guides", free: "sample", pro: "yes", note: "Free: outline and first parts" },
+  { feature: "Template vault (31 templates)", free: "sample", pro: "yes", note: "Free: 3 starter templates" },
+  { feature: "Career tools (all 15)", free: "yes", pro: "yes", note: "Saved on your device" },
+  { feature: "Mock client projects", free: "sample", pro: "yes", note: "Free: 2 projects" },
+  { feature: "Practice Lab scenarios", free: "sample", pro: "yes", note: "Free: 2 scenarios" },
+  { feature: "Interview Gym question bank", free: "sample", pro: "yes", note: "Free: 3 questions" },
+  { feature: "Client Launchpad builder", free: "no", pro: "yes" },
+  { feature: "Original Classroom (narrated lessons)", free: "sample", pro: "yes" },
+  { feature: "Microphone and speech test", free: "yes", pro: "yes" },
+  { feature: "Scripted interview demo", free: "yes", pro: "yes" },
+  { feature: "Live Interview Copilot with your own profile", free: "no", pro: "yes" },
+  { feature: "Cloud progress sync across devices", free: "no", pro: "yes", note: "Needs an account" },
+];
+
+export const RENEWAL_NOTE =
+  "Pro is prepaid for 30 or 365 days. QR Ph, GCash and Maya payments are one-time payments, so nothing is charged automatically. When your access ends you go back to Free, and you can renew any time by paying again. Renewing early adds the new days to the end of your current access.";
+
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  qrph: "QR Ph (GCash, Maya, GoTyme and bank apps that scan QR Ph)",
+  gcash: "GCash",
+  paymaya: "Maya",
+  card: "Credit or debit card",
+  grab_pay: "GrabPay",
+  shopeepay: "ShopeePay",
+  dob: "Direct online banking (banks PayMongo supports)",
+  brankas: "Bank transfer via Brankas",
+  billease: "BillEase",
+};
+
+export function pesos(amount: number): string {
+  return `₱${amount.toLocaleString("en-PH")}`;
+}

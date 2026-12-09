@@ -6,8 +6,8 @@ This release includes the sign-in/register interface, Supabase Auth REST integra
 
 1. Create a Supabase project and note its Project URL.
 2. In **Project Settings → API**, copy the public `anon` key and the `service_role` key. Never put the service-role key in a browser variable or source file.
-3. Open **SQL Editor** and run `docs/SUPABASE-BILLING-SETUP.sql`.
-4. In **Authentication → URL Configuration**, set the Site URL to the final HTTPS website domain and add the preview/staging domains to Redirect URLs.
+3. Open **SQL Editor** and run `docs/SUPABASE-BILLING-SETUP.sql`, then run `docs/SUPABASE-UPGRADE-v3.8.sql`. Both are required: the v3.8 webhook calls functions that only the upgrade file creates. Both files are safe to run again.
+4. In **Authentication → URL Configuration**, set the Site URL to the final HTTPS website domain and add the preview/staging domains to Redirect URLs (for example `https://YOUR-DOMAIN/**` and `https://deploy-preview-*--YOUR-SITE.netlify.app/**`). Email confirmation and password-reset links return to these addresses.
 5. For the first launch, enable email confirmation. Test registration, confirmation, sign-in, and sign-out.
 
 ## 2. Create and activate PayMongo
@@ -20,7 +20,7 @@ This release includes the sign-in/register interface, Supabase Auth REST integra
 6. In **Settings → Developers → Webhooks**, create a test-mode endpoint for your staging/test deploy and a separate live-mode endpoint for your production deploy. Each endpoint has its own signing secret. Add the appropriate endpoint secret as `PAYMONGO_WEBHOOK_SECRET` in that Netlify deploy context.
 7. Add this endpoint URL:
    `https://YOUR-DOMAIN/api/paymongo-webhook`
-8. Subscribe to `checkout_session.payment.paid` and `payment.refund.updated`.
+8. Subscribe to `checkout_session.payment.paid`, `payment.failed` and `payment.refund.updated`. Only `checkout_session.payment.paid` can switch Pro on; `payment.failed` is only recorded in the member's payment history.
 9. Hosted Checkout is configured from the server. The default payment method is `qrph`. To show additional methods, set `PAYMONGO_PAYMENT_METHOD_TYPES` to a comma-separated list of methods that are actually enabled for the merchant, for example:
    `qrph,gcash,paymaya,dob,brankas,card`
    The PayMongo method identifiers are `gcash`, `paymaya`, `qrph`, `dob`, `brankas`, and `card`. A method that is not enabled on the merchant account will not become available just because it appears in this setting.

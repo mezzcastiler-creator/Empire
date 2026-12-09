@@ -14,13 +14,33 @@ The project ZIP contains source code, Netlify Functions, and configuration. It i
 6. Open the deploy log. If it fails, copy the first red error and send it for diagnosis.
 7. Test the generated preview URL before publishing it to the main site.
 
+### Uploading the v3.8 ZIP from an Android phone (GitHub website)
+
+1. Extract `InterviewMate-v3.8.0-source.zip` with the Files app. `package.json`, `netlify.toml` and the `netlify/` folder are at the top level.
+2. In Chrome, open your repository on github.com (switch to "Desktop site" if the upload button is missing).
+3. Create a new branch, for example `v3-8-preview`, so production is not touched.
+4. **Add file → Upload files**, select the extracted files and folders, and commit to that branch.
+5. Netlify builds a **branch deploy / deploy preview** for that branch. Test it (see `docs/OWNER-SETUP.md`, section 4).
+6. Only when the preview passes, merge the branch into the production branch.
+
+## Git-connected Netlify vs Netlify Drop
+
+| | Git-connected site (recommended) | Netlify Drop |
+|---|---|---|
+| Builds the source | Yes, in Netlify's cloud | No. You upload already-built files |
+| Netlify Functions (accounts, payments, Pro content, AI) | **Work** | **Do not work.** Drop publishes static files only |
+| Sign-in, checkout, Pro lessons | Work once keys are set | Not available |
+| Use it for | The real site and previews | A **limited front-end demo** only |
+
 ## If using Netlify Drop
 
-Only upload the contents of a successful build output folder (`dist`) to a manual static deploy. A `dist` folder must first be created by running `npm ci` and `npm run build` in a build environment. The current source ZIP does not contain that build output.
+Only upload the contents of a successful build output folder (`dist`) to a manual static deploy. A `dist` folder must first be created by running `npm ci` and `npm run build` in a build environment. The source ZIP does not contain that build output.
+
+A Drop deploy is a **limited front-end demo**: the home page, free lessons, the 15 career tools, the microphone test and the scripted demo work, but accounts, payments, Pro content and AI answers do not, because Drop does not run Netlify Functions. Label it as a demo wherever you share it.
 
 ## Required environment variables
 
-Use `.env.example` and `docs/SETUP-AUTH-BILLING.md` as the source of truth. Never put secret API keys in frontend code or upload them in a public repository. Supabase and PayMongo must be configured before real registration and payments are enabled.
+Use `.env.example`, `docs/OWNER-SETUP.md` and `docs/SETUP-AUTH-BILLING.md` as the source of truth. Never put secret API keys in frontend code or upload them in a public repository. Supabase and PayMongo must be configured before real registration and payments are enabled.
 
 ## Safe rollout
 

@@ -67,7 +67,7 @@ async function parseResponse(response: Response): Promise<Record<string, unknown
 
 export async function registerAccount(email: string, password: string, fullName: string, referredBy?: string): Promise<{ session: AuthSession | null; needsEmailConfirmation: boolean }> {
   if (!authConfigured()) throw new Error("Account registration is not connected yet. Add the Supabase project URL and public anon key in your Netlify environment variables first.");
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(authRedirectUrl())}`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ email: email.trim(), password, data: { full_name: fullName.trim(), referred_by: referredBy || null } }),
@@ -151,4 +151,116 @@ export function referredByFromUrl(): string | undefined {
     return ref.toUpperCase();
   }
   try { return sessionStorage.getItem("interviewmate.referral.pending") ?? undefined; } catch { return undefined; }
+}
+
+/* ---------- Email links, password recovery, profile and account deletion ---------- */
+
+/** Where Supabase sends people back after they click a link in an email. */
+export function authRedirectUrl(): string {
+  return typeof window === "undefined" ? "" : `${window.location.origin}/`;
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  if (!authConfigured()) throw new Error("Password reset is not connected yet. The site owner must connect Supabase first.");
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(authRedirectUrl())}`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ email: email.trim() }),
+  });
+  // Supabase answers the same way whether or not the address has an account, so nobody can
+  // use this form to find out who is registered.
+  await parseResponse(response);
+}
+
+export async function resendVerification(email: string): Promise<void> {
+  if (!authConfigured()) throw new Error("Email verification is not connected yet.");
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/resend?redirect_to=${encodeURIComponent(authRedirectUrl())}`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ type: "signup", email: email.trim() }),
+  });
+  await parseResponse(response);
+}
+
+export type AuthRedirect =
+  | { kind: "none" }
+  | { kind: "signed-in"; type: "signup" | "recovery" | "magiclink" | "email_change" | "invite"; session: AuthSession }
+  | { kind: "error"; code: string; message: string };
+
+/**
+ * Reads the result of an email link from the URL fragment (`#access_token=…&type=recovery`
+ * or `#error=…&error_code=otp_expired`). Pure: pass the hash and it returns what happened.
+ */
+export function parseAuthRedirect(hash: string): AuthRedirect {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  if (params.get("error") || params.get("error_code")) {
+    const code = params.get("error_code") || params.get("error") || "auth_error";
+    const friendly = code === "otp_expired"
+      ? "That email link has expired or was already used. Request a new one below."
+      : (params.get("error_description") || "That email link could not be used.").replace(/\+/g, " ");
+    return { kind: "error", code, message: friendly };
+  }
+  const accessToken = params.get("access_token");
+  const refreshToken = params.get("refresh_token");
+  const type = params.get("type");
+  if (!accessToken || !refreshToken || !type) return { kind: "none" };
+  if (!["signup", "recovery", "magiclink", "email_change", "invite"].includes(type)) return { kind: "none" };
+  const expiresIn = Number(params.get("expires_in") || 3600);
+  const expiresAt = Number(params.get("expires_at")) || Math.floor(Date.now() / 1000) + (Number.isFinite(expiresIn) ? expiresIn : 3600);
+  return {
+    kind: "signed-in",
+    type: type as "signup" | "recovery" | "magiclink" | "email_change" | "invite",
+    session: { access_token: accessToken, refresh_token: refreshToken, expires_at: expiresAt, user: { id: "" } },
+  };
+}
+
+/** Finishes an email link: confirms the token with Supabase, stores the session and cleans the URL. */
+export async function completeAuthRedirect(): Promise<AuthRedirect> {
+  if (typeof window === "undefined" || !window.location.hash) return { kind: "none" };
+  const result = parseAuthRedirect(window.location.hash);
+  if (result.kind === "none") return result;
+  // Remove tokens from the address bar and browser history straight away.
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  if (result.kind === "error" || !authConfigured()) return result;
+  try {
+    const user = await fetchUser(result.session.access_token);
+    const session = { ...result.session, user };
+    saveSession(session);
+    return { ...result, session };
+  } catch {
+    return { kind: "error", code: "invalid_link", message: "That email link is no longer valid. Request a new one below." };
+  }
+}
+
+async function updateUser(session: AuthSession, body: Record<string, unknown>): Promise<AuthSession> {
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, { method: "PUT", headers: headers(session.access_token), body: JSON.stringify(body) });
+  const user = await parseResponse(response) as unknown as AuthUser;
+  const next = { ...session, user: { ...session.user, ...user } };
+  saveSession(next);
+  return next;
+}
+
+export function setNewPassword(session: AuthSession, password: string): Promise<AuthSession> {
+  if (password.length < 8) return Promise.reject(new Error("Use at least 8 characters."));
+  return updateUser(session, { password });
+}
+
+export function updateProfileName(session: AuthSession, fullName: string): Promise<AuthSession> {
+  const clean = fullName.trim().slice(0, 80);
+  if (!clean) return Promise.reject(new Error("Enter the name you want to use."));
+  return updateUser(session, { data: { full_name: clean } });
+}
+
+/** Must match DELETE_CONFIRMATION in netlify/lib/supabase-admin.ts. */
+export const DELETE_CONFIRMATION = "DELETE MY ACCOUNT";
+
+export async function deleteAccount(session: AuthSession, confirm: string): Promise<void> {
+  const response = await fetch("/api/account-delete", {
+    method: "POST",
+    headers: { "content-type": "application/json", Authorization: `Bearer ${session.access_token}` },
+    body: JSON.stringify({ confirm }),
+  });
+  const data = await response.json().catch(() => ({})) as { error?: string };
+  if (!response.ok) throw new Error(data.error || "We could not delete the account right now.");
+  saveSession(null);
 }

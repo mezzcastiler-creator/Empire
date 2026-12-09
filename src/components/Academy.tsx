@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
-import { TRACKS as FREE_TRACKS, TOOLKIT as FREE_TOOLKIT, TOOLKIT_OUTLINE, type AcademyLesson, type AcademyTrack, type ToolkitItem } from "../academy/catalog";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { TRACKS as FREE_TRACKS, TOOLKIT as FREE_TOOLKIT, TOOLKIT_OUTLINE, type AcademyLesson, type AcademyTrack } from "../academy/catalog";
 import { CopyButton, Icon } from "./ui";
 import { AcademyStudio, type AcademyStudioTab } from "./AcademyStudio";
 import type { AuthSession } from "../lib/auth";
+import { useProContent } from "../lib/proContent";
+import { GuideReader } from "./GuideReader";
+import { isBookmarked, toggleBookmark } from "../careers/storage";
 
 type AcademyView = "catalog" | "track" | "lesson";
 type AcademyTab = "paths" | "toolkit" | AcademyStudioTab;
 type ProgressMap = Record<string, boolean>;
 type PracticeEntry = { text: string; savedAt: number | null };
 type PracticeMap = Record<string, PracticeEntry>;
-type MembershipState = "checking" | "free" | "pro";
 const PROGRESS_KEY = "interviewmate.academy.progress.v1";
 const PRACTICE_KEY = "interviewmate.academy.practice.v2";
 const PATH_FINDER_OPTIONS = [
@@ -57,12 +59,9 @@ function trackProgress(track: AcademyTrack, progress: ProgressMap) {
   return { completed, total: track.lessons.length, percent: Math.round((completed / track.lessons.length) * 100) };
 }
 
-export function Academy({ onBack, onUpgrade, session }: { onBack: () => void; onUpgrade: () => void; session: AuthSession | null }) {
+export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }: { onBack: () => void; onUpgrade: () => void; onTools?: (tool?: string) => void; session: AuthSession | null; initialTrackId?: string }) {
   const [view, setView] = useState<AcademyView>("catalog");
-  const [tracks, setTracks] = useState<AcademyTrack[]>(FREE_TRACKS);
-  const [toolkit, setToolkit] = useState<ToolkitItem[]>(FREE_TOOLKIT);
-  const [membership, setMembership] = useState<MembershipState>("free");
-  const [membershipMessage, setMembershipMessage] = useState<string | null>(null);
+  const { tracks, toolkit, studio, membership, message: membershipMessage } = useProContent(session);
   const isPro = membership === "pro";
   const [tab, setTab] = useState<AcademyTab>("paths");
   const [trackId, setTrackId] = useState(FREE_TRACKS[0].id);
@@ -78,51 +77,6 @@ export function Academy({ onBack, onUpgrade, session }: { onBack: () => void; on
   const [syncState, setSyncState] = useState<"local" | "syncing" | "synced" | "offline">("local");
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [quizChecked, setQuizChecked] = useState(false);
-
-  useEffect(() => {
-    if (!session) {
-      setMembership("free");
-      setTracks(FREE_TRACKS);
-      setToolkit(FREE_TOOLKIT);
-      setMembershipMessage(null);
-      return;
-    }
-    let cancelled = false;
-    setMembership("checking");
-    setMembershipMessage(null);
-    fetch("/api/billing-status", { headers: { Authorization: `Bearer ${session.access_token}` } })
-      .then(async (response) => {
-        const data = await response.json().catch(() => ({})) as { status?: string; error?: string };
-        if (!response.ok) throw new Error(data.error || "Membership verification is unavailable.");
-        return data;
-      })
-      .then(async (billing) => {
-        if (cancelled) return;
-        if (billing.status !== "active") {
-          setMembership("free");
-          setTracks(FREE_TRACKS);
-          setToolkit(FREE_TOOLKIT);
-          return;
-        }
-        const response = await fetch("/api/academy-content", { headers: { Authorization: `Bearer ${session.access_token}` } });
-        const content = await response.json().catch(() => ({})) as { tracks?: AcademyTrack[]; toolkit?: ToolkitItem[]; error?: string };
-        if (!response.ok || !Array.isArray(content.tracks) || !Array.isArray(content.toolkit)) {
-          throw new Error(content.error || "We could not unlock the full Academy. Your account remains safe on the free preview.");
-        }
-        if (cancelled) return;
-        setTracks(content.tracks);
-        setToolkit(content.toolkit);
-        setMembership("pro");
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        setMembership("free");
-        setTracks(FREE_TRACKS);
-        setToolkit(FREE_TOOLKIT);
-        setMembershipMessage(error instanceof Error ? error.message : "Membership could not be verified. Showing the free preview.");
-      });
-    return () => { cancelled = true; };
-  }, [session?.user.id, session?.access_token]);
 
   useEffect(() => {
     if (view !== "catalog" || tab === "paths") {
@@ -194,6 +148,15 @@ export function Academy({ onBack, onUpgrade, session }: { onBack: () => void; on
     const text = `${item.title} ${item.description} ${item.category}`.toLowerCase();
     return (!query.trim() || text.includes(query.trim().toLowerCase())) && (toolCategory === "All tools" || item.category === toolCategory);
   }), [toolkit, query, toolCategory]);
+
+  const [lessonSaved, setLessonSaved] = useState(false);
+  useEffect(() => { setLessonSaved(isBookmarked(`lesson:${lessonId}`)); }, [lessonId]);
+  const openedInitial = useRef(false);
+  useEffect(() => {
+    if (openedInitial.current || !initialTrackId) return;
+    const track = tracks.find((item) => item.id === initialTrackId);
+    if (track) { openedInitial.current = true; openTrack(track); }
+  }, [initialTrackId, tracks]);
 
   function openTrack(track: AcademyTrack) {
     setTrackId(track.id);
@@ -316,6 +279,13 @@ export function Academy({ onBack, onUpgrade, session }: { onBack: () => void; on
             <div className="academy-start-action"><strong>{startTrack.lessons.length} beginner lessons</strong><span>No experience required · Start free</span><button className="btn btn-primary" onClick={() => openCourseLesson(startTrack.id, startTrack.lessons[0].id)}>Start from lesson 1 <Icon name="arrow" size={16}/></button></div>
           </section>}
 
+          {onTools && <section className="academy-quick-tools" aria-label="Plan and practise">
+            <button onClick={() => onTools("planner")}><Icon name="calendar" size={18}/><span><b>30-day roadmap</b><small>One hour a day, free</small></span></button>
+            <button onClick={() => onTools("niche")}><Icon name="compass" size={18}/><span><b>Niche Finder</b><small>Find the work that fits you</small></span></button>
+            <button onClick={() => onTools("mock")}><Icon name="briefcase" size={18}/><span><b>Mock client projects</b><small>Fictional briefs to practise on</small></span></button>
+            <button onClick={() => onTools()}><Icon name="grid" size={18}/><span><b>All 15 career tools</b><small>Tracker, scam checker, portfolio…</small></span></button>
+          </section>}
+
           {finderOpen && <section className="academy-finder">
             <div><span className="academy-kicker">QUICK PATH FINDER</span><h2>What kind of work feels natural to you?</h2><p>Choose the closest match. This is a starting recommendation, not a formal assessment.</p></div>
             <div className="academy-finder-options">{PATH_FINDER_OPTIONS.map((option) => <button key={option.id} className={finderFocus === option.id ? "selected" : ""} onClick={() => setFinderFocus(option.id)}><strong>{option.title}</strong><small>{option.detail}</small></button>)}</div>
@@ -379,7 +349,7 @@ export function Academy({ onBack, onUpgrade, session }: { onBack: () => void; on
                 {!isPro && filteredToolOutline.filter((item) => !FREE_TOOLKIT.some((free) => free.id === item.id)).map((item) => <article className="toolkit-card toolkit-locked" key={item.id}><div className="toolkit-card-top"><span className="toolkit-icon"><Icon name="lock" size={19} /></span><span className="badge">PRO TEMPLATE</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="toolkit-lock-copy">The complete editable checklist and copy-ready template are included in Pro.</div><button className="btn btn-ghost" onClick={onUpgrade}>Unlock template <Icon name="arrow" size={14}/></button></article>)}
                 {filteredTools.length === 0 && filteredToolOutline.length === 0 && <div className="academy-empty">No templates match that search.</div>}
               </div>
-            ) : <AcademyStudio tab={tab} onOpenLesson={openCourseLesson} tracks={tracks} isPro={isPro} onUpgrade={onUpgrade} />}
+            ) : <AcademyStudio tab={tab} onOpenLesson={openCourseLesson} tracks={tracks} studio={studio} isPro={isPro} onUpgrade={onUpgrade} />}
           </section>
           <section className="academy-note"><Icon name="shield" size={18} /><p><strong>Built for responsible client work.</strong> Lessons teach practical workflows, not professional licensing. Always follow your client's policies, local laws, platform rules, and role boundaries—especially for finance, healthcare, and personal data.</p></section>
         </>
@@ -400,6 +370,7 @@ export function Academy({ onBack, onUpgrade, session }: { onBack: () => void; on
             <div className="academy-starter-projects"><article><span>YOUR FIRST PROJECT</span><p>{selectedTrack.starterKit.firstProject}</p></article><article><span>PORTFOLIO PROOF</span><p>{selectedTrack.starterKit.portfolioProof}</p></article></div>
             <div className="academy-starter-checks"><b>Before applying, check that you can:</b>{selectedTrack.starterKit.clientReadyChecklist.map((item) => <span key={item}><Icon name="check" size={14}/>{item}</span>)}</div>
           </section>}
+          {studio.guides.filter((guide) => guide.trackId === selectedTrack.id).map((guide) => <GuideReader key={guide.id} guide={guide} isPro={isPro} onUpgrade={onUpgrade} />)}
           <div className="academy-detail-columns">
             <div className="academy-lesson-list"><div className="academy-subhead"><h2>Course curriculum</h2><span>{isPro ? `${trackProgress(selectedTrack, progress).completed}/${selectedTrack.lessons.length} complete` : `${trackProgress(selectedTrack, progress).completed}/${selectedTrack.lessons.length} preview complete · ${Math.max(0, (selectedTrack.totalLessons ?? selectedTrack.lessons.length) - selectedTrack.lessons.length)} locked`}</span></div>
               {(selectedTrack.lessonOutline ?? selectedTrack.lessons.map((lesson) => ({ id: lesson.id, title: lesson.title, minutes: lesson.minutes }))).map((outline, index) => {
@@ -417,7 +388,7 @@ export function Academy({ onBack, onUpgrade, session }: { onBack: () => void; on
       {view === "lesson" && (
         <section className="academy-lesson-page">
           <div className="academy-lesson-header"><span className="academy-kicker">{selectedTrack.title.toUpperCase()} / LESSON {selectedTrack.lessons.findIndex((lesson) => lesson.id === selectedLesson.id) + 1}</span><span className="badge">{selectedLesson.minutes} MIN READ</span></div>
-          <h1>{selectedLesson.title}</h1><p className="lede">{selectedLesson.goal}</p>
+          <h1>{selectedLesson.title}</h1><p className="lede">{selectedLesson.goal}</p><button className={`academy-save-lesson${lessonSaved ? " is-saved" : ""}`} aria-pressed={lessonSaved} onClick={() => setLessonSaved(toggleBookmark({ id: `lesson:${selectedLesson.id}`, kind: "lesson", title: selectedLesson.title, trackId: selectedTrack.id }))}><Icon name="bookmark" size={15}/>{lessonSaved ? "Saved to Bookmarks" : "Save lesson"}</button>
           {selectedLesson.tools && selectedLesson.tools.length > 0 && <section className="academy-lesson-tools"><span className="academy-kicker">TOOLS YOU WILL NEED</span><div>{selectedLesson.tools.map((tool) => <span key={tool}>{tool}</span>)}</div></section>}
           {selectedLesson.setupSteps && selectedLesson.setupSteps.length > 0 && <section className="academy-step-guide"><span className="academy-kicker">FOLLOW THESE STEPS IN ORDER</span><ol>{selectedLesson.setupSteps.map((step, index) => <li key={step}><b>{String(index + 1).padStart(2, "0")}</b><span>{step}</span></li>)}</ol></section>}
           <div className="academy-lesson-content">
