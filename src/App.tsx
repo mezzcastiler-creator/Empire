@@ -231,7 +231,7 @@ export default function App() {
   const home = () => setView(profile ? "hub" : "landing");
 
   return (
-    <div className="shell">
+    <div className={`shell${view === "landing" ? " is-landing" : ""}`}>
       <header className="topbar">
         <button className="brand" onClick={home} aria-label="InterviewMate AI home">
           <span className="brand-mark" aria-hidden="true">
