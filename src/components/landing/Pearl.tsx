@@ -15,7 +15,7 @@ function webglAvailable(): boolean {
  * The hero pearl. A CSS pearl paints instantly and stays for reduced motion, low-power phones,
  * Data Saver and browsers without WebGL; elsewhere the real-time three.js pearl fades in over it.
  */
-export function Pearl({ scrollRef, tone = "iris" }: { scrollRef: { current: ((p: number) => void) | null }; tone?: "iris" | "warm" }) {
+export function Pearl({ scrollRef }: { scrollRef: { current: ((p: number) => void) | null } }) {
   const motion = useMotion();
   const host = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
@@ -31,7 +31,7 @@ export function Pearl({ scrollRef, tone = "iris" }: { scrollRef: { current: ((p:
     const start = () =>
       import("./pearlScene").then(({ createPearl }) => {
         if (cancelled) return;
-        handle = createPearl(el, { small, tone, onReady: () => setLive(true) });
+        handle = createPearl(el, { small, onReady: () => setLive(true) });
         scrollRef.current = (p) => handle?.setScroll(p);
       }).catch(() => undefined);
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
@@ -43,7 +43,7 @@ export function Pearl({ scrollRef, tone = "iris" }: { scrollRef: { current: ((p:
       handle?.dispose();
       setLive(false);
     };
-  }, [motion, scrollRef, tone]);
+  }, [motion, scrollRef]);
 
   return (
     <div className={`lx-pearl${live ? " is-live" : ""}`} aria-hidden="true">

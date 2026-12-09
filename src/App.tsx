@@ -24,26 +24,6 @@ import { restoreSession, type AuthSession } from "./lib/auth";
 
 // The Academy carries the full lesson catalogue, so it loads only when opened.
 const Academy = lazy(() => import("./components/Academy").then((m) => ({ default: m.Academy })));
-// Design concept under review: #concept-a or #concept-b shows it, #current the live home page.
-// A build with VITE_CONCEPT=a opens on the concept and shows a switcher between the three.
-const NightDesk = lazy(() => import("./components/concept/NightDesk").then((m) => ({ default: m.NightDesk })));
-const CONCEPT_BUILD = import.meta.env.VITE_CONCEPT === "a";
-function readConcept(): "a" | "b" | null {
-  const h = window.location.hash;
-  if (h === "#concept-a") return "a";
-  if (h === "#concept-b") return "b";
-  if (h === "#current") return null;
-  return CONCEPT_BUILD ? "a" : null;
-}
-function useConcept() {
-  const [concept, setConcept] = useState(readConcept);
-  useEffect(() => {
-    const on = () => setConcept(readConcept());
-    window.addEventListener("hashchange", on);
-    return () => window.removeEventListener("hashchange", on);
-  }, []);
-  return concept;
-}
 
 type View = "landing" | "demo" | "demo-live" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
 
@@ -249,11 +229,9 @@ export default function App() {
 
   const stepIndex = view === "resume" ? 0 : view === "role" ? 1 : view === "review" || view === "extracting" || view === "profile" ? 2 : -1;
   const home = () => setView(profile ? "hub" : "landing");
-  const concept = useConcept();
-  const onConcept = view === "landing" && concept !== null;
 
   return (
-    <div className={`shell${view === "landing" ? " is-landing" : ""}${onConcept ? " is-concept" : ""}`}>
+    <div className={`shell${view === "landing" ? " is-landing" : ""}`}>
       <header className="topbar">
         <button className="brand" onClick={home} aria-label="InterviewMate AI home">
           <span className="brand-mark" aria-hidden="true">
@@ -301,19 +279,7 @@ export default function App() {
       {stepIndex >= 0 && <Stepper current={stepIndex} />}
 
       <div className={`page${view === "academy" || view === "landing" ? " page-wide" : ""}`} key={view}>
-      {view === "landing" && !onConcept && <Landing onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => { setAccountTab("plans"); setAccountOpen(true); }} />}
-      {onConcept && (
-        <Suspense fallback={null}>
-          <NightDesk variant={concept} onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onPlans={() => { setAccountTab("plans"); setAccountOpen(true); }} />
-        </Suspense>
-      )}
-      {CONCEPT_BUILD && view === "landing" && (
-        <nav className="nd-switch" aria-label="Compare designs">
-          <a href="#concept-a" aria-current={concept === "a" ? "page" : undefined}>Concept A</a>
-          <a href="#concept-b" aria-current={concept === "b" ? "page" : undefined}>Concept B</a>
-          <a href="#current" aria-current={concept === null ? "page" : undefined}>Current</a>
-        </nav>
-      )}
+      {view === "landing" && <Landing onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => { setAccountTab("plans"); setAccountOpen(true); }} />}
 
       {view === "mictest" && (
         <MicTest
