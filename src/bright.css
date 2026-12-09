@@ -802,3 +802,12 @@ html:not(.lx-scrolled) .shell.is-landing .lang-switch-track { background: rgba(2
   .lang-switch-label::after { content: "TL"; font-size: 11px; }
   .brand-name { font-size: 12px; }
 }
+
+/* ---------- v3.10 polish: quiz answer feels rewarding, calmly ---------- */
+.academy-quiz-options button { transition-property: border-color, background-color, transform; transition-duration: 200ms; transition-timing-function: ease-out; }
+.academy-quiz-options button:active { transform: scale(0.98); }
+.academy-quiz-options button.is-right > span { animation: academy-pop 420ms cubic-bezier(.2, 1.4, .4, 1); }
+.academy-quiz-feedback { animation: academy-rise 320ms ease-out; }
+@keyframes academy-pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
+@keyframes academy-rise { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .academy-quiz-options button.is-right > span, .academy-quiz-feedback { animation: none; } .academy-quiz-options button:active { transform: none; } }

@@ -236,9 +236,9 @@
 .qhelp-lines li > .lv { grid-column: 2; }
 .lv { display: grid; gap: 6px; }
 .lv-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.lv-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--accent-ink); background: var(--card); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: background 0.18s, border-color 0.18s, transform 0.18s; }
+.lv-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--accent-ink); background: var(--card); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition-property: background-color, border-color, transform, box-shadow; transition-duration: 160ms; transition-timing-function: ease-out; }
 .lv-btn:hover:not(:disabled) { background: var(--gold-tint); }
-.lv-btn:active:not(:disabled) { transform: scale(0.97); }
+.lv-btn:active:not(:disabled) { transform: scale(0.96); }
 .lv-btn:disabled { color: var(--ink-3); cursor: not-allowed; }
 .lv-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lv-btn.is-on { color: #fff; background: var(--accent-ink); border-color: var(--accent-ink); }
@@ -249,7 +249,7 @@
 .lv-rec.is-on { color: #fff; background: #c2334f; border-color: #c2334f; }
 .lv-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: lv-pulse 1s ease-in-out infinite; }
 @keyframes lv-pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
-.lv-icon { width: 36px; padding: 0; justify-content: center; color: var(--ink-3); }
+.lv-icon { width: 40px; padding: 0; justify-content: center; color: var(--ink-3); }
 .lv-note { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
 .lv-note.is-error { color: #a12b42; }
 .rescue-now-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
@@ -261,3 +261,24 @@
 .sim-who button.is-on small { color: #5a4fa0; }
 .sim-who button:focus-visible { outline: 2px solid #bba5ff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .lv-dot { animation: none; } .lv-btn { transition: none; } }
+
+/* ---------- v3.10 polish: simulator settings row ---------- */
+.sim-controls { display: grid; gap: 12px; justify-items: start; }
+.sim-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sim-who button { min-height: 36px; transition-property: background-color, color, box-shadow; transition-duration: 180ms; transition-timing-function: ease-out; }
+.sim-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 8px 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); color: rgba(251, 250, 255, 0.86); background: rgba(255, 255, 255, 0.06); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition-property: background-color, border-color, transform; transition-duration: 160ms; transition-timing-function: ease-out; }
+.sim-toggle b { min-width: 34px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: rgba(251, 250, 255, 0.7); font-size: 11.5px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; transition-property: background-color, color; transition-duration: 180ms; }
+.sim-toggle[aria-pressed="true"] { border-color: rgba(187, 165, 255, 0.55); background: rgba(187, 165, 255, 0.14); }
+.sim-toggle[aria-pressed="true"] b { background: linear-gradient(180deg, #fff, #ece6ff); color: #24234b; }
+.sim-toggle:hover { background: rgba(255, 255, 255, 0.1); }
+.sim-toggle:active { transform: scale(0.96); }
+.sim-toggle:focus-visible { outline: 2px solid #bba5ff; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .sim-controls { justify-items: stretch; }
+  .sim-controls > .btn { width: 100%; justify-content: center; }
+  .sim-settings { display: grid; grid-template-columns: 1fr 1fr; }
+  .sim-who { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+  .sim-who button { justify-content: center; }
+  .sim-toggle { justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { .sim-toggle, .sim-toggle b, .sim-who button { transition: none; } .sim-toggle:active { transform: none; } }

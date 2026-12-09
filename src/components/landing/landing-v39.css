@@ -339,7 +339,6 @@ html[data-motion="lite"] .lc-aura i { animation: none; }
 .lx-start-bar i { display: block; height: 100%; border-radius: inherit; background: var(--iri); transition: width 600ms cubic-bezier(.2,.8,.2,1); }
 .lx-start-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
 .lx-start-step { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 20px 22px; border-radius: 22px; background: var(--glass); box-shadow: var(--ring), var(--lift); transition: transform 300ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms; }
-.lx-start-step:hover { transform: translateY(-2px); }
 .lx-start-step.is-next { box-shadow: inset 0 0 0 1.5px rgba(118, 84, 232, 0.45), var(--lift); }
 .lx-start-step.is-next::before { content: "Next"; position: absolute; top: -10px; left: 22px; padding: 2px 10px; border-radius: 99px; background: var(--lilac); color: #fff; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
 .lx-start-n { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: var(--ring); color: var(--lilac); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
@@ -358,4 +357,4 @@ html[data-motion="lite"] .lc-aura i { animation: none; }
   .lx-words { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 420px) { .lx-words { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .lx-start-step, .lx-start-bar i { transition: none; } .lx-start-step:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lx-start-step, .lx-start-bar i { transition: none; } }

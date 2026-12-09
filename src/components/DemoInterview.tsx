@@ -255,20 +255,22 @@ export function DemoInterview({ profile, questions, sample, personName, language
         <div className="sim-controls">
           {phase === "ready" && <button className="btn btn-primary" onClick={() => askQuestion(0)}><Icon name="play" size={16} /> Start the interview</button>}
           {(phase === "asking" || phase === "answer") && <button className="btn btn-ghost btn-sm" onClick={repeat} disabled={!voice}><Icon name="refresh" size={15} /> Repeat question</button>}
-          {ttsSupported() && <button className="btn btn-text btn-sm" aria-pressed={slow} onClick={() => setSlow(!slow)}>{slow ? "Slow voice: on" : "Slow voice: off"}</button>}
-          {ttsSupported() && (
-            <div className="sim-who" role="group" aria-label="Interviewer voice">
-              {(Object.keys(INTERVIEWERS) as InterviewerId[]).map((id) => (
-                <button key={id} className={who === id ? "is-on" : ""} aria-pressed={who === id} onClick={() => { setInterviewer(id); setWho(id); }}>
-                  {INTERVIEWERS[id].name}<small>{id === "maya" ? "woman" : "man"}</small>
-                </button>
-              ))}
-            </div>
-          )}
           {ttsSupported() ? (
-            <button className="btn btn-text btn-sm" aria-pressed={!voice} onClick={() => { if (voice) stopSpeaking(); setVoice(!voice); }}>
-              <Icon name="volume" size={15} /> {voice ? "Voice on" : "Voice off"}
-            </button>
+            <div className="sim-settings">
+              <div className="sim-who" role="group" aria-label="Interviewer voice">
+                {(Object.keys(INTERVIEWERS) as InterviewerId[]).map((id) => (
+                  <button key={id} className={who === id ? "is-on" : ""} aria-pressed={who === id} onClick={() => { setInterviewer(id); setWho(id); }}>
+                    {INTERVIEWERS[id].name}<small>{id === "maya" ? "woman" : "man"}</small>
+                  </button>
+                ))}
+              </div>
+              <button className="sim-toggle" aria-pressed={slow} onClick={() => setSlow(!slow)}>
+                <span>Slow voice</span><b aria-hidden="true">{slow ? "On" : "Off"}</b>
+              </button>
+              <button className="sim-toggle" aria-pressed={voice} onClick={() => { if (voice) stopSpeaking(); setVoice(!voice); }}>
+                <Icon name="volume" size={15} /><span>Voice</span><b aria-hidden="true">{voice ? "On" : "Off"}</b>
+              </button>
+            </div>
           ) : <span className="badge">Voice unavailable in this browser</span>}
         </div>
       </section>

@@ -62,7 +62,7 @@ export function StartHere({ onAcademy, onMicTest, onDemo, onNiche, onRoadmap }: 
         {steps.map((s, i) => {
           const isDone = done.includes(s.id);
           return (
-            <li key={s.id} className={`lx-start-step${isDone ? " is-done" : ""}${s.id === nextId ? " is-next" : ""}`} style={{ "--i": i } as CSSProperties}>
+            <li key={s.id} className={`lx-start-step${isDone ? " is-done" : ""}${s.id === nextId ? " is-next" : ""}`} style={{ "--i": i, "--d": `${i * 90}ms` } as CSSProperties} data-rv>
               <span className="lx-start-n" aria-hidden="true">{isDone ? <Icon name="check" size={16} /> : i + 1}</span>
               <div className="lx-start-copy">
                 <h3>{s.title} <small>{s.time}</small></h3>
