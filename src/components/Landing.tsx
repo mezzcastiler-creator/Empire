@@ -277,7 +277,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
       <section className="lx-section lx-plans-sec" aria-labelledby="lx-plans-title" data-section>
         <div className="lx-head" data-rv>
           <h2 id="lx-plans-title">Start free. <span className="hl">Go Pro when you're ready.</span></h2>
-          <p>Pro is prepaid for 30 or 365 days through PayMongo (QR Ph, GCash, Maya and more). Nothing renews automatically: when your days end you go back to Free, and you renew only if you want to.</p>
+          <p>Pro is prepaid for 30 or 365 days. Pay by scanning our GCash, Maya or bank QR. Nothing renews automatically: when your days end you go back to Free, and you renew only if you want to.</p>
         </div>
         <div className="lx-plans">
           <article className="lx-plan" data-rv>

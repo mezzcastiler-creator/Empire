@@ -40,7 +40,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: "How do I pay, and does it renew?",
-    a: "Through PayMongo with QR Ph, GCash, Maya and other methods. It is a one-time payment, so nothing renews or charges you automatically. When your days end you go back to Free.",
-    tl: "Isang bayad lang, walang auto-renew.",
+    a: "Scan our GCash, Maya or bank QR, pay the exact amount, then send the reference number from your receipt. Pro switches on once we confirm the payment, usually within the day. It is a one-time payment, so nothing renews or charges you automatically. When your days end you go back to Free.",
+    tl: "I-scan ang QR, bayaran, tapos i-send ang reference number. Isang bayad lang, walang auto-renew.",
   },
 ];

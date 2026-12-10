@@ -15,6 +15,7 @@ const PATHS: Record<string, string> = {
   demo: "/demo",
   "demo-live": "/demo",
   "setup-check": "/setup-check",
+  admin: "/admin",
   resume: "/interview-setup",
 };
 

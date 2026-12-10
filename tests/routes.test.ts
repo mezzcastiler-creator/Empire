@@ -15,6 +15,8 @@ describe("page addresses", () => {
     expect(routeFromLocation("/plans/")).toEqual({ view: "plans" });
     expect(routeFromLocation("/refunds")).toEqual({ view: "legal", legal: "refunds" });
     expect(routeFromLocation("/", "?setup-check")).toEqual({ view: "setup-check" });
+    expect(routeFromLocation("/admin")).toEqual({ view: "admin" });
+    expect(pathFor("admin")).toBe("/admin");
     expect(routeFromLocation("/", "?payment=success")).toEqual({ view: "landing" });
     expect(routeFromLocation("/nope")).toEqual({ view: "landing" });
   });

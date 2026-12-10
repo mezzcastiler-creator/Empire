@@ -49,9 +49,9 @@ export function PlansPage({ onBack, onChoose }: { onBack: () => void; onChoose: 
 
     <section className="plans-faq">
       <article><h3>How renewal works</h3><p>{RENEWAL_NOTE}</p></article>
-      <article><h3>When Pro switches on</h3><p>Only after PayMongo's signed payment confirmation reaches our server. Seeing the "payment successful" page is not enough on its own, so nobody can unlock Pro by opening that page.</p></article>
+      <article><h3>When Pro switches on</h3><p>After you pay our QR and send the reference number from your receipt, we check that the payment really arrived in our GCash, Maya or bank account, then switch Pro on, usually within the day. Sending a reference number alone never unlocks Pro.</p></article>
       <article><h3>Is the Pro content really locked?</h3><p>Yes. Full lessons, templates, practice sets and mock projects are sent by the server only after it checks your active membership. They are not hidden somewhere inside the free page.</p></article>
-      <article><h3>Refunds</h3><p>If a payment is fully refunded through PayMongo, the Pro period it paid for ends. A partial refund leaves your access as it is.</p></article>
+      <article><h3>Refunds</h3><p>Ask with the reference number shown in your account. See the Refunds page for how it works. A full refund ends the Pro period it paid for; a partial refund leaves your access as it is.</p></article>
     </section>
   </main>;
 }

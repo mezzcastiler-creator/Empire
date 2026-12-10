@@ -60,14 +60,14 @@ function Privacy() {
     </section>
     <section>
       <h2>Payments</h2>
-      <p>Payments are handled by PayMongo (QR Ph, GCash, Maya and other methods). We never see your card or e-wallet details. We receive and keep the payment reference, amount, method type and status, to switch on Pro and for our records. Payment records are kept for accounting even if you delete your account, without the link to your account.</p>
+      <p>You pay by scanning our GCash, Maya or bank QR in your own app. We never see your card, PIN or login. Our GCash, Maya or bank app shows us what it shows any receiver of a payment, which can include the sender's name or part of the account number. After paying, you send us the reference number, and we keep it with the amount, the payment method, the plan and its review status, linked to your account, so we can check the payment and switch on Pro. Payment records are kept for accounting even if you delete your account, without the link to your account.</p>
     </section>
     <section>
       <h2>Who else receives data</h2>
       <ul>
         <li><b>Supabase</b>: sign-in and account database.</li>
         <li><b>Cloudflare</b>: hosting. To limit abuse, your IP address is used briefly, and only a one-way scrambled form of it is kept for the daily AI limit.</li>
-        <li><b>PayMongo</b>: payments.</li>
+        <li><b>GCash, Maya or your bank</b>: the payment itself, under their own privacy policies.</li>
         <li><b>Google</b>: AI feedback and analysis (as described above), and your browser's speech-to-text.</li>
       </ul>
     </section>
@@ -103,7 +103,7 @@ function Terms() {
     </section>
     <section>
       <h2>Pro membership</h2>
-      <p>Pro is prepaid: {pesos(MONTH.defaultPhp)} for 30 days or {pesos(YEAR.defaultPhp)} for 365 days. Your days start when PayMongo confirms the payment. Nothing renews automatically: when your days end you go back to Free and keep your free features. Paying again early adds the new days to the end of your current access.</p>
+      <p>Pro is prepaid: {pesos(MONTH.defaultPhp)} for 30 days or {pesos(YEAR.defaultPhp)} for 365 days. Your days start when we confirm your payment arrived and approve it. Nothing renews automatically: when your days end you go back to Free and keep your free features. Paying again early adds the new days to the end of your current access.</p>
     </section>
     <section>
       <h2>Lessons and templates</h2>
@@ -121,7 +121,7 @@ function Refunds() {
   return <>
     <section>
       <h2>How refunds work</h2>
-      <p>Pro is a one-time prepaid payment, so you are never charged again without paying yourself. To ask for a refund, send your request with the payment reference shown in <b>My account</b> and say what went wrong. Approved refunds are returned through PayMongo to the method you paid with.</p>
+      <p>Pro is a one-time prepaid payment, so you are never charged again without paying yourself. To ask for a refund, send your request with the payment reference shown in <b>My account</b> and say what went wrong. Approved refunds are sent back to the GCash, Maya or bank account you paid from.</p>
     </section>
     <section>
       <h2>What a refund does to your access</h2>

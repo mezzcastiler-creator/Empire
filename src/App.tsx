@@ -41,13 +41,14 @@ const AccountCenter = lazy(() => import("./components/AccountCenter").then((m) =
 const PlansPage = lazy(() => import("./components/PlansPage").then((m) => ({ default: m.PlansPage })));
 const LegalPage = lazy(() => import("./components/LegalPage").then((m) => ({ default: m.LegalPage })));
 const SetupCheck = lazy(() => import("./components/SetupCheck").then((m) => ({ default: m.SetupCheck })));
+const AdminPayments = lazy(() => import("./components/AdminPayments").then((m) => ({ default: m.AdminPayments })));
 const viewLoading = <p className="faint view-loading" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening…</p>;
 const CareerTools = lazy(() => import("./components/CareerTools").then((module) => ({ default: module.CareerTools })));
 const Academy = lazy(() => import("./components/Academy").then((m) => ({ default: m.Academy })));
 // The interview coach (practice, 12 lessons, progress) also loads only when opened.
 const InterviewCoach = lazy(() => import("./components/InterviewCoach"));
 
-type View = "coach" | "setup-check" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "resume-demo" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy" | "legal";
+type View = "coach" | "setup-check" | "admin" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "resume-demo" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy" | "legal";
 
 const idle = <T,>(): SectionState<T> => ({ status: "idle", progress: 0 });
 const errorMessage = (err: unknown) => (err instanceof AppError ? err.message : "Something unexpected went wrong. Please try again.");
@@ -615,6 +616,12 @@ export default function App() {
         </div>
       )}
 
+      {view === "admin" && (
+        <Suspense fallback={<p className="faint" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening payments…</p>}>
+          <AdminPayments session={authSession} onSignIn={() => { setAccountTab("signin"); setAccountOpen(true); }} />
+        </Suspense>
+      )}
+
       {view === "academy" && (
         <Suspense fallback={<p className="faint" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening the VA Academy…</p>}>
           <Academy
@@ -660,7 +667,7 @@ export default function App() {
       </div>
       {accountOpen && (
         <Suspense fallback={null}>
-          <AccountCenter session={authSession} onSessionChange={setAuthSession} onClose={() => { setAccountOpen(false); setAccountNotice(null); }} initialTab={accountTab} initialNotice={accountNotice} onComparePlans={() => setView("plans")} />
+          <AccountCenter session={authSession} onSessionChange={setAuthSession} onClose={() => { setAccountOpen(false); setAccountNotice(null); }} initialTab={accountTab} initialNotice={accountNotice} onComparePlans={() => setView("plans")} onAdmin={() => setView("admin")} />
         </Suspense>
       )}
     </div>

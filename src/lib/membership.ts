@@ -51,7 +51,7 @@ export const PLAN_CARDS: PlanCard[] = [
     defaultPhp: 3990,
     cadence: "/ 365 days",
     description: "The same Pro access, paid once for the whole year.",
-    features: ["Everything in Pro", "365 days of access from the day PayMongo confirms payment", "About 2 months free compared with paying monthly", "You decide if and when to renew"],
+    features: ["Everything in Pro", "365 days of access from the day your payment is confirmed", "About 2 months free compared with paying monthly", "You decide if and when to renew"],
     action: "Get 365 days",
   },
 ];
@@ -86,7 +86,7 @@ export const COMPARISON: ComparisonRow[] = [
 ];
 
 export const RENEWAL_NOTE =
-  "Pro is prepaid for 30 or 365 days. QR Ph, GCash and Maya payments are one-time payments, so nothing is charged automatically. When your access ends you go back to Free, and you can renew any time by paying again. Renewing early adds the new days to the end of your current access.";
+  "Pro is prepaid for 30 or 365 days. Every payment (GCash, Maya, bank or QR) is a one-time payment, so nothing is charged automatically. When your access ends you go back to Free, and you can renew any time by paying again. Renewing early adds the new days to the end of your current access.";
 
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   qrph: "QR Ph (GCash, Maya, GoTyme and bank apps that scan QR Ph)",

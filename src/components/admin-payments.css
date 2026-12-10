@@ -1,0 +1,59 @@
+/* /admin: owner's review of QR payments. Phone first, big tap targets, state shown by words. */
+.admin-pay { display: grid; gap: 14px; max-width: 760px; margin: 0 auto; padding: 24px 0 64px; color: var(--ink); }
+.admin-pay h1 { margin: 0; font-size: clamp(26px, 6vw, 34px); line-height: 1.15; }
+.admin-pay-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-pay-refresh { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--accent-ink); background: #fff; cursor: pointer; }
+.admin-pay-refresh:disabled { opacity: 0.55; cursor: progress; }
+.admin-pay-rule { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 14px; color: var(--ink-2); background: #fbf7ee; font-size: 14px; line-height: 1.55; }
+.admin-pay-rule svg { flex: 0 0 auto; margin-top: 2px; color: #7a5a14; }
+.admin-pay-rule b { color: #5b4421; }
+
+.admin-pay-filters { display: flex; gap: 6px; padding: 4px; overflow-x: auto; border-radius: 14px; background: var(--pearl-2); scrollbar-width: none; }
+.admin-pay-filters button { flex: 1 0 auto; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 11px; color: var(--ink-2); background: transparent; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.admin-pay-filters button.active { color: var(--accent-ink); background: #fff; box-shadow: 0 1px 2px rgba(37, 35, 58, 0.08); }
+
+.admin-pay-notice { margin: 0; padding: 11px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-pay-notice.is-ok { color: #1f6b52; background: #e3f6ee; }
+.admin-pay-notice.is-error { color: #8a3a50; background: #fdecf1; }
+.admin-pay-muted, .admin-pay-empty { margin: 0; padding: 18px; border: 1px dashed var(--line-strong); border-radius: 16px; color: var(--ink-3); font-size: 14.5px; text-align: center; }
+.admin-pay-link { padding: 0; border: 0; color: var(--accent-ink); background: none; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.admin-pay-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; transition: opacity 0.2s; }
+.admin-pay-list.is-loading { opacity: 0.6; }
+.admin-pay-card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
+.admin-pay-card.is-pending { border-color: var(--line-strong); }
+.admin-pay-gate { justify-items: start; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.admin-pay-gate p { margin: 0; overflow-wrap: anywhere; }
+.admin-pay-gate svg { color: var(--accent-ink); }
+.admin-pay-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.admin-pay-amount { font-size: 24px; font-variant-numeric: tabular-nums; }
+.admin-pay-chip { padding: 4px 11px; border-radius: 999px; color: var(--accent-ink); background: var(--pearl-2); font-size: 12.5px; font-weight: 800; }
+.admin-pay-chip.is-approved { color: #1f6b52; background: #e3f6ee; }
+.admin-pay-chip.is-rejected { color: #8a3a50; background: #fdecf1; }
+
+.admin-pay-card dl { display: grid; gap: 8px; margin: 0; }
+.admin-pay-card dl > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: baseline; gap: 10px; }
+.admin-pay-card dt { color: var(--ink-3); font-size: 13px; }
+.admin-pay-card dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--ink); font-size: 14.5px; overflow-wrap: anywhere; }
+.admin-pay-ref { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.admin-pay-copy { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--accent-ink); background: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.admin-pay-email { word-break: break-all; }
+
+.admin-pay-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-pay-approve, .admin-pay-reject { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 160px; min-height: 48px; padding: 0 16px; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.admin-pay-approve { border: 1px solid transparent; color: #fff; background: #1f7a5a; }
+.admin-pay-approve.is-armed { background: #135c42; box-shadow: 0 0 0 3px rgba(31, 122, 90, 0.25); }
+.admin-pay-reject { border: 1px solid #e7c3cd; color: #8a3a50; background: #fff; }
+.admin-pay-reject.is-confirm { color: #fff; background: #a3445d; border-color: transparent; }
+.admin-pay-approve:disabled, .admin-pay-reject:disabled { opacity: 0.6; cursor: progress; }
+.admin-pay-reject-box { display: grid; gap: 8px; }
+.admin-pay-reject-box label { font-size: 14px; font-weight: 700; }
+.admin-pay-reject-box input { min-height: 48px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 12px; font: inherit; font-size: 16px; }
+.admin-pay-reject-box .admin-pay-actions { align-items: center; }
+.admin-pay-reject-box .admin-pay-link { min-height: 44px; padding: 0 10px; }
+
+@media (max-width: 480px) {
+  .admin-pay { padding-top: 12px; }
+  .admin-pay-card { padding: 14px; }
+  .admin-pay-card dl > div { grid-template-columns: 78px minmax(0, 1fr); }
+}

@@ -6,12 +6,12 @@ import "./setup-check.css";
 
 type CheckState = "ok" | "missing" | "fix" | "warn" | "info";
 interface Check { id: string; area: "accounts" | "payments" | "safety" | "ai"; state: CheckState; title: string; detail: string }
-interface Report { accountsReady: boolean; paymentsReady: boolean; paymentMode: "test" | "live" | "none"; checks: Check[]; checkedAt: string; site: string }
+interface Report { accountsReady: boolean; paymentsReady: boolean; paymentMode: "test" | "live" | "qr" | "none"; checks: Check[]; checkedAt: string; site: string }
 
 const AREAS: { id: Check["area"]; title: string; tl: string }[] = [
   { id: "safety", title: "Safety", tl: "Kaligtasan ng mga susi" },
   { id: "accounts", title: "Sign-up and accounts (Supabase)", tl: "Pag-register at pag-login" },
-  { id: "payments", title: "Payments (PayMongo)", tl: "Bayad at Pro" },
+  { id: "payments", title: "Payments (QR or PayMongo)", tl: "Bayad at Pro" },
   { id: "ai", title: "Optional AI", tl: "Hindi kailangan" },
 ];
 
@@ -67,7 +67,7 @@ export function SetupCheck({ compact = false }: { compact?: boolean }) {
           <ul className="setup-check-summary">
             <li className={report.accountsReady ? "is-ok" : "is-bad"}><b>{report.accountsReady ? "Sign-up is ready to test" : "Sign-up is not ready yet"}</b></li>
             <li className={report.paymentsReady ? "is-ok" : "is-bad"}>
-              <b>{report.paymentsReady ? `Payments are ready (${report.paymentMode === "live" ? "LIVE money" : "test mode"})` : "Payments are not ready yet"}</b>
+              <b>{report.paymentsReady ? report.paymentMode === "qr" ? "Payments are ready (pay by QR, approved by you at /admin)" : `Payments are ready (${report.paymentMode === "live" ? "LIVE money" : "test mode"})` : "Payments are not ready yet"}</b>
             </li>
           </ul>
           {AREAS.map((area) => {

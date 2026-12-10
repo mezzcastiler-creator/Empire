@@ -4,6 +4,8 @@ import {
   resendVerification, setNewPassword, signInAccount, signOutAccount, updateProfileName, type AuthSession, type PasswordStrength,
 } from "../lib/auth";
 import { PAYMENT_METHOD_LABELS, PLAN_CARDS, RENEWAL_NOTE, pesos } from "../lib/membership";
+import { QR_METHODS } from "../../shared/manual-pay";
+import { QrPay, QrSubmissions, useQrSubmissions } from "./QrPay";
 import { Icon } from "./ui";
 
 export type AccountTab = "signin" | "register" | "forgot" | "reset" | "plans" | "profile";
@@ -21,17 +23,26 @@ const STATUS_LABEL: Record<string, string> = {
   not_completed: "Not completed",
 };
 
+const PAY_WITH: Record<string, string> = { gcash: "GCash", maya: "Maya", bank: "your bank app" };
+
+/** ["GCash", "Maya", "your bank app"] → "GCash, Maya or your bank app". */
+function listWords(words: string[]): string {
+  return words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} or ${words[words.length - 1]}`;
+}
+
 function nameOf(session: AuthSession): string {
   return (session.user.user_metadata?.full_name as string | undefined) || "";
 }
 
-export function AccountCenter({ session, onSessionChange, onClose, initialTab = "signin", initialNotice = null, onComparePlans }: {
+export function AccountCenter({ session, onSessionChange, onClose, initialTab = "signin", initialNotice = null, onComparePlans, onAdmin }: {
   session: AuthSession | null;
   onSessionChange: (session: AuthSession | null) => void;
   onClose: () => void;
   initialTab?: AccountTab;
   initialNotice?: AccountNotice | null;
   onComparePlans?: () => void;
+  /** Opens the owner's payment review page. Shown only to site admins. */
+  onAdmin?: () => void;
 }) {
   const [tab, setTab] = useState<AccountTab>(initialTab);
   const [fullName, setFullName] = useState("");
@@ -48,6 +59,10 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
   const [methods, setMethods] = useState<string[]>(["qrph"]);
   const [checkoutReady, setCheckoutReady] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState(true);
+  const [qrReady, setQrReady] = useState(false);
+  const [qrMethodIds, setQrMethodIds] = useState<string[]>([]);
+  const [qrPlan, setQrPlan] = useState<string | null>(null);
+  const qrPanel = useRef<HTMLDivElement>(null);
   const [inviteCopied, setInviteCopied] = useState(false);
   const [history, setHistory] = useState<PaymentRow[] | null>(null);
   const [historyError, setHistoryError] = useState("");
@@ -57,6 +72,13 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
   const configured = authConfigured();
   const code = useMemo(() => session ? referralCode(session.user.id) : "", [session]);
   const isPro = billing?.status === "active";
+  // Pay by QR is used when PayMongo is not set up and the owner has added at least one QR code.
+  // The server lists the methods it accepts; the images come from the same shared file.
+  const qrMethods = useMemo(() => QR_METHODS.filter((method) => method.image && qrMethodIds.includes(method.id)), [qrMethodIds]);
+  const useQr = !checkoutReady && qrReady && qrMethods.length > 0;
+  const payReady = checkoutReady || useQr;
+  const qr = useQrSubmissions(session, configured);
+  const pendingQr = qr.rows?.filter((row) => row.status === "pending") ?? [];
 
   useEffect(() => { if (session) setProfileName(nameOf(session)); }, [session?.user.id]);
 
@@ -69,8 +91,10 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
         if (Number.isSafeInteger(monthly) && monthly > 0 && Number.isSafeInteger(annual) && annual > 0) setPrices({ monthly, annual });
         if (Array.isArray(data?.paymentMethods) && data.paymentMethods.length) setMethods(data.paymentMethods.filter((item: unknown): item is string => typeof item === "string"));
         setCheckoutReady(Boolean(data?.checkoutReady));
+        setQrReady(Boolean(data?.qr?.ready));
+        if (Array.isArray(data?.qr?.methods)) setQrMethodIds(data.qr.methods.filter((item: unknown): item is string => typeof item === "string"));
       })
-      .catch(() => setCheckoutReady(false))
+      .catch(() => { setCheckoutReady(false); setQrReady(false); })
       .finally(() => setCheckoutLoading(false));
   }, []);
 
@@ -152,7 +176,10 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
     else setBilling(null);
   }, [session?.access_token, configured]);
 
-  useEffect(() => { if (tab === "profile" && session) void loadHistory(); }, [tab, session?.access_token]);
+  useEffect(() => { if (tab === "profile" && session) { void loadHistory(); qr.reload(); } }, [tab, session?.access_token]);
+
+  // Bring the QR panel into view when a plan is picked, so phone users see it under the cards.
+  useEffect(() => { if (qrPlan) qrPanel.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [qrPlan]);
 
   function go(next: AccountTab) {
     setTab(next);
@@ -231,6 +258,11 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
     if (!session) {
       go("register");
       setNotice({ kind: "info", text: "Create your free account or sign in first, so your Pro access is linked to you." });
+      return;
+    }
+    if (useQr) {
+      setNotice(null);
+      setQrPlan(planId);
       return;
     }
     if (inFlight.current) return;
@@ -315,6 +347,7 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
     setNotice({ kind: "ok", text: "You have signed out." });
   }
 
+  const planButtonLabel = (planId: string, action: string) => busy ? "Opening checkout…" : checkoutLoading ? "Checking setup…" : !payReady ? "Pro checkout opens soon" : isPro ? `Renew: add ${planId === "pro-annual" ? 365 : 30} days` : action;
   const priceFor = (id: string) => id === "pro-monthly" ? prices.monthly : id === "pro-annual" ? prices.annual : 0;
   const heading = tab === "reset" ? "Choose a new password." : tab === "forgot" ? "Reset your password." : session ? (tab === "profile" ? "Your profile." : "Welcome to your studio.") : tab === "register" ? "Create your account." : tab === "plans" ? "Choose your next step." : "Your next chapter starts here.";
   const showAuthForms = (!session && (tab === "signin" || tab === "register" || tab === "forgot")) || (tab === "reset" && session);
@@ -362,6 +395,7 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
 
         {session && tab !== "reset" && (
           <div className="account-signed-in">
+            {qr.isAdmin && onAdmin && <button className="account-admin-link" type="button" onClick={() => { onClose(); onAdmin(); }}><Icon name="shield" size={16} /><span><b>Review QR payments</b><small>Only you see this, as the site owner.</small></span><Icon name="arrow" size={15} /></button>}
             <div className="account-user-row"><span className="account-avatar" aria-hidden="true">{nameOf(session).slice(0, 1).toUpperCase() || session.user.email?.slice(0, 1).toUpperCase() || "U"}</span><span><b>{nameOf(session) || "Your account"}</b><small>{session.user.email}</small></span><span className="account-status-chip">Signed in</span></div>
             <div className="account-membership-status">
               <span className="membership-orbit" aria-hidden="true">✦</span>
@@ -383,7 +417,8 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
             </form>
             <section className="account-history" aria-labelledby="history-title">
               <h3 id="history-title">Payment history</h3>
-              {historyError ? <p className="account-muted">{historyError}</p> : history === null ? <p className="account-muted">Loading…</p> : history.length === 0 ? <p className="account-muted">No payments yet.</p> : (
+              {qr.rows && <QrSubmissions rows={qr.rows} methods={QR_METHODS} />}
+              {historyError ? (!qr.rows?.length && <p className="account-muted">{historyError}</p>) : history === null ? <p className="account-muted">Loading…</p> : history.length === 0 ? (!qr.rows?.length && <p className="account-muted">No payments yet.</p>) : (
                 <ul>{history.map((row) => <li key={row.reference_number}>
                   <span><b>{row.plan_id === "pro-annual" ? "Pro for 365 days" : "Pro for 30 days"}</b><small>{new Date(row.created_at).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" })} · {row.reference_number}{row.payment_method ? ` · ${PAYMENT_METHOD_LABELS[row.payment_method]?.split(" (")[0] ?? row.payment_method}` : ""}</small>{row.failure_message && <small className="account-fail">{row.failure_message}</small>}</span>
                   <span className={`account-pay-status is-${row.status}`}>{STATUS_LABEL[row.status] ?? row.status}</span>
@@ -406,17 +441,19 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
 
         {(tab === "plans" || (session && tab !== "profile" && tab !== "reset")) && (
           <div className="account-plans">
-            <div className="account-plans-heading"><small>MEMBERSHIP</small><h3>Free to start. Pro when you're ready.</h3><p>Pro switches on only after PayMongo confirms your payment.{onComparePlans && <> <button className="account-text-button inline" onClick={() => { onClose(); onComparePlans(); }}>Compare Free and Pro</button></>}</p></div>
+            <div className="account-plans-heading"><small>MEMBERSHIP</small><h3>Free to start. Pro when you're ready.</h3><p>{useQr ? `Scan our QR with ${listWords(qrMethods.map((method) => PAY_WITH[method.id]))}. Pro switches on once we confirm your payment, usually within the day.` : checkoutReady ? "Pro switches on only after PayMongo confirms your payment." : "Pro switches on only after your payment is confirmed."}{onComparePlans && <> <button className="account-text-button inline" onClick={() => { onClose(); onComparePlans(); }}>Compare Free and Pro</button></>}</p></div>
             <div className="account-plan-grid">
               {PLAN_CARDS.map((plan) => <article className={`account-plan ${plan.featured ? "featured" : ""}`} key={plan.id}>
                 {plan.featured && <span className="account-plan-ribbon">Most chosen</span>}
                 <h4>{plan.name}</h4><p>{plan.description}</p><div className="account-plan-price">{pesos(priceFor(plan.id))}<small>{plan.cadence}</small></div>
                 <ul>{plan.features.map((feature) => <li key={feature}><Icon name="check" size={14} />{feature}</li>)}</ul>
-                {plan.id === "free" ? <button className="account-plan-button free-plan" onClick={onClose}>{plan.action}</button> : <button className="account-plan-button" disabled={busy || checkoutLoading || !checkoutReady} onClick={() => subscribe(plan.id)}>{busy ? "Opening checkout…" : checkoutLoading ? "Checking setup…" : !checkoutReady ? "Pro checkout opens soon" : isPro ? `Renew: add ${plan.id === "pro-annual" ? 365 : 30} days` : plan.action}<Icon name="arrow" size={14} /></button>}
+                {plan.id === "free" ? <button className="account-plan-button free-plan" onClick={onClose}>{plan.action}</button> : <button className="account-plan-button" aria-pressed={useQr ? qrPlan === plan.id : undefined} disabled={busy || checkoutLoading || !payReady} onClick={() => subscribe(plan.id)}>{planButtonLabel(plan.id, plan.action)}<Icon name="arrow" size={14} /></button>}
               </article>)}
             </div>
-            {!checkoutReady && !checkoutLoading && <NotOpenYet checkout />}
-            <div className="account-payment-methods"><small>How you can pay</small><div>{methods.map((method) => <span key={method}>{PAYMENT_METHOD_LABELS[method] ?? method}</span>)}</div><p>{RENEWAL_NOTE}</p></div>
+            {pendingQr.length > 0 && <div className="account-notice info" role="status">Your {pendingQr.length === 1 ? "payment" : `${pendingQr.length} payments`} ({pendingQr.map((row) => row.reference_code).join(", ")}) {pendingQr.length === 1 ? "is" : "are"} waiting for review. Pro switches on as soon as {pendingQr.length === 1 ? "it is" : "they are"} confirmed.</div>}
+            {useQr && session && qrPlan && <div ref={qrPanel}><QrPay key={qrPlan} session={session} planId={qrPlan} amountPhp={priceFor(qrPlan)} methods={qrMethods} onClose={() => setQrPlan(null)} onSubmitted={qr.reload} /></div>}
+            {!payReady && !checkoutLoading && <NotOpenYet checkout />}
+            <div className="account-payment-methods"><small>How you can pay</small><div>{useQr ? qrMethods.map((method) => <span key={method.id}>{/QR/.test(method.label) ? method.label : `${method.label} QR`}</span>) : methods.map((method) => <span key={method}>{PAYMENT_METHOD_LABELS[method] ?? method}</span>)}</div><p>{RENEWAL_NOTE}</p></div>
           </div>
         )}
       </section>
@@ -432,7 +469,6 @@ function PasswordMeter({ strength }: { strength: PasswordStrength }) {
   </div>;
 }
 
-/** Shown instead of a working-looking form when the owner has not connected the services yet. */
 // What a visitor sees while accounts or payments are not switched on for this site. Owner details
 // (which setting is missing and where to add it) live at /setup-check, not in front of customers.
 function NotOpenYet({ checkout = false }: { checkout?: boolean }) {
