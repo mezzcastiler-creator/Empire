@@ -11,6 +11,8 @@ Honest list of what does not work yet, what is limited, and why. "Owner" means i
 | 3 | PayMongo keys and webhook not set | Pro checkout is switched off ("Checkout not connected yet") | Owner: step 3, test mode first |
 | 4 | Live account and payment tests not run | Code is covered by automated tests (SQL with a real Postgres engine, endpoint tests, browser tests), but not against your real Supabase/PayMongo | Run the checklists in steps 2 and 3 once the keys are in |
 
+| 4a | Netlify account credits are used up | New deploys are refused ("Skipped due to account credit usage exceeded"). The live site runs commit `fee7ce7`, without the fix that continues automatically after the AI notice (tap "Get feedback" again) | Owner: credit reset, or add credits/upgrade (paid), then redeploy |
+
 ## Payments
 
 | # | Issue | Notes |
@@ -26,6 +28,7 @@ Honest list of what does not work yet, what is limited, and why. "Owner" means i
 | 8 | Free Gemini tier has daily limits set by Google, and the site has its own limits (40 coach requests per visitor per day, 1,000 AI requests per day for the whole site) | When a limit is reached the coach says so and offers the quick check. Limits can be changed with environment variables. No unlimited AI is promised |
 | 9 | On the free tier Google may use prompts to improve its products | The coach asks first, removes emails, phone numbers and links, and never sends resumes or profiles. Resume/profile AI needs `GEMINI_TIER=paid` plus Pro |
 | 10 | AI feedback can still be imperfect | The server rejects feedback that doesn't quote the answer and recomputes the score itself, but the wording of advice is AI-written. It is labelled "AI coach feedback" |
+| 10a | Short provider/config hiccups can happen | Once, for a few minutes after a refused deploy, the coach said "not connected" although the key was set; it recovered by itself. The page falls back to the quick check and says so |
 | 11 | The quick check is simple rules, not AI | It is labelled "Quick check (not AI)". It can misjudge unusual answers; it only quotes the person's own words |
 
 ## Interview coach

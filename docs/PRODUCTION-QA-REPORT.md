@@ -1,6 +1,7 @@
 # Production QA report: v3.11.0
 
 Date: 2026-12-10 · Branch `claude/bold-planck-36uecy` · Live site: https://interviewmate-v310.netlify.app (footer shows "Version 3.11.0")
+Live build: commit `fee7ce7`. The later fix for B12 (commit `27283bd`) and these docs are on GitHub but **not on the live site**: the next Netlify deploy was refused because the Netlify account's credits are used up (see Blockers).
 Backup of the previous source: git tag `backup/v3.10.1-before-production-repair` (local) and commit `586f1fe` on GitHub.
 
 **Verdict: not production-ready yet.** Everything that can run without the owner's Supabase and PayMongo accounts is built and tested, and the AI coach was tested live. Accounts and payments are blocked only by missing owner configuration (listed at the end with the exact missing items).
@@ -102,7 +103,8 @@ Pricing unchanged: ₱399 / 30 days, ₱3,990 / 365 days.
 | **Live** no notice → refused (400 `privacy_restricted`) | PASS | |
 | **Live** cross-site request → 403 | PASS | |
 | **Live** too-short answer → 400 with a clear message | PASS | |
-| **Live** in the browser: notice shown before any AI call; email and phone removed before sending; person told what was removed | PASS | Request body contained `[EMAIL]` and `[PHONE]`, not the real values |
+| **Live** in the browser (phone size): notice shown before any AI call; email and phone removed before sending; person told what was removed; AI feedback quotes the answer | PASS | Request body contained `[EMAIL]` and `[PHONE]`, not the real values. On the live build the person must tap "Get feedback" once more after accepting the notice (B12; fixed in `27283bd`, waiting for deploy) |
+| **Live** stability | Note | For a few minutes around 02:38 UTC, right after the refused deploy, `/api/coach` answered "not connected" while `/api/status` said connected. It recovered by itself; 5 later calls all returned AI feedback. The page fell back to the quick check and said so |
 | Paid-tier features (resume/profile AI) | **BLOCKED** | Missing: billing on the Gemini project and `GEMINI_TIER=paid` (owner decision) |
 
 ## 9. Interview engine test results
@@ -129,7 +131,9 @@ Pricing unchanged: ₱399 / 30 days, ₱3,990 / 365 days.
 | Coach browser QA at 390 / 768 / 1440: 51 checks (no sideways scroll, axe WCAG A/AA, console errors, flows) | PASS (51/51) |
 | Home page axe WCAG A/AA, phone and desktop | PASS (0 violations) |
 | Academy, Career tools, Membership, Account, Interview setup: axe at 1440 | PASS (0 violations) |
-| Deploy to Netlify (`interviewmate-v310`) | PASS. Live bundle contains 3.11.0 |
+| Deploy to Netlify (`interviewmate-v310`), commit `fee7ce7` | PASS. Live bundle contains 3.11.0 |
+| Deploy of commit `8e764da` (B12 fix + docs) | **BLOCKED**: Netlify refused it with "Skipped due to account credit usage exceeded". Missing: Netlify account credits |
+| B12 fix verified locally in the browser (feedback and AI questions both continue after accepting the notice) | PASS |
 
 ## 11. Blockers
 
@@ -138,7 +142,8 @@ Pricing unchanged: ₱399 / 30 days, ₱3,990 / 365 days.
 3. **Email delivery**: custom SMTP (or confirmation off for testing).
 4. **PayMongo test keys and webhook** missing.
 5. **Real-phone microphone test** needs a device.
-6. Optional: paid Gemini (only for resume/profile AI).
+6. **Netlify account credits are used up.** New deploys are refused, so the B12 fix is not live yet. Buying credits or changing the Netlify plan costs money and is the owner's decision; it was not done from here.
+7. Optional: paid Gemini (only for resume/profile AI).
 
 ## 12. Exact owner actions
 
@@ -148,3 +153,4 @@ Follow `docs/OWNER-SETUP-GUIDE.md`:
 3. PayMongo test mode: webhook `https://interviewmate-v310.netlify.app/api/paymongo-webhook` with events `checkout_session.payment.paid`, `payment.failed`, `payment.refund.updated` → add `PAYMONGO_SECRET_KEY` and `PAYMONGO_WEBHOOK_SECRET` → redeploy.
 4. Open `/api/setup-check` until both `accountsReady` and `paymentsReady` are true, then run the test lists in the guide (or ask Claude to run the live account and payment tests).
 5. Test the microphone on your phone.
+6. Netlify: wait for the monthly credit reset or add credits/upgrade (your choice and cost), then redeploy the branch (or ask Claude to). Until then, on the live site tap "Get feedback" again after accepting the AI notice.
