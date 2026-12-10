@@ -487,3 +487,13 @@ revoke all on function public.interviewmate_limit_sessions() from public, anon, 
 -- The first payment function (process_interviewmate_payment) was replaced by
 -- interviewmate_record_payment in v3.8 and is no longer called by the server.
 drop function if exists public.process_interviewmate_payment(text, uuid, text, text, text, integer, integer);
+
+-- 3c. Defence in depth: learning progress and referrals are written only by the server (service
+--     role), so browsers get no write rights on them, and no browser role may TRUNCATE anything
+--     (TRUNCATE is not covered by row-level security).
+revoke insert, update, delete on public.learner_progress from anon, authenticated;
+revoke insert, update, delete on public.referrals from anon, authenticated;
+revoke all on public.learner_progress from anon;
+revoke all on public.referrals from anon;
+revoke truncate on public.profiles, public.referrals, public.subscriptions, public.billing_events,
+  public.learner_progress, public.payment_attempts, public.interview_sessions from anon, authenticated;

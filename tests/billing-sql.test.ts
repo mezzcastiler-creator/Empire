@@ -176,10 +176,19 @@ describe("billing SQL on a real Postgres", () => {
     const subs = await asUser<{ user_id: string }>(USER_B, "select user_id from public.subscriptions");
     expect(subs.map((row) => row.user_id)).toEqual([USER_B]);
     await expect(asUser(USER_B, "update public.subscriptions set current_period_end = now() + interval '10 years'")).rejects.toThrow(/permission denied/);
-    // Tables from the original setup that the upgrade does not revoke are still protected by RLS.
-    const progress = await asUser<{ user_id: string }>(USER_B, `insert into public.learner_progress(user_id) values ('${USER_B}') returning user_id`).catch((error: Error) => error.message);
-    expect(String(progress)).toMatch(/row-level security|permission denied/);
+    // Learning progress and referrals are written by the server only, so browsers have no write rights at all.
+    await expect(asUser(USER_B, `insert into public.learner_progress(user_id) values ('${USER_B}')`)).rejects.toThrow(/permission denied/);
+    await expect(asUser(USER_B, `update public.referrals set referral_code = 'HACKED'`)).rejects.toThrow(/permission denied/);
+    await expect(asUser(USER_B, "delete from public.referrals")).rejects.toThrow(/permission denied/);
     await expect(asUser(USER_B, `insert into public.payment_attempts(user_id, request_id, reference_number, plan_id, amount_php) values ('${USER_B}', gen_random_uuid(), 'IM-HACK', 'pro-monthly', 1)`)).rejects.toThrow(/permission denied/);
+  });
+
+  it("no browser role can empty a table with TRUNCATE (row-level security does not cover it)", async () => {
+    for (const table of ["profiles", "referrals", "subscriptions", "billing_events", "learner_progress", "payment_attempts", "interview_sessions"]) {
+      await expect(asUser(USER_B, `truncate public.${table} cascade`)).rejects.toThrow(/permission denied/);
+    }
+    const rows = await db.query<{ n: number }>("select count(*)::int as n from public.profiles");
+    expect(rows.rows[0].n).toBeGreaterThan(0);
   });
 
   it("browsers cannot call the payment functions", async () => {
