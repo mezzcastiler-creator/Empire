@@ -1,8 +1,20 @@
-# InterviewMate AI v3.10 — VA Career Studio
+# InterviewMate AI v3.11 — VA Career Studio
 
 **Learn a skill. Build proof. Prepare for your first client.**
 
 InterviewMate AI is an original VA training and interview-preparation platform. It is designed for people starting with no VA knowledge and guides them from understanding the role, choosing a niche, setting up tools, practising real workflows, building an honest portfolio, applying for work, and preparing for client interviews.
+
+## What's new in v3.11.0 (production repair)
+
+- **Interview coach** (Practice · Learn · Progress): questions for 8 VA roles, 5 question types and 3 levels; answer by typing or speaking.
+- **Feedback grounded in your answer.** AI feedback (Gemini) must quote your own words for what you did well and what to improve, explains why and how, and gives a stronger example. If it can't quote you, the reply is rejected. Without AI, a labelled quick check (simple rules, not AI) runs in your browser.
+- **12 interview lessons**, each with examples, an exercise and "Practise this now".
+- **Progress**: scores per skill, strongest and weakest areas, next steps; saved on the device, and in your account when signed in (scores only).
+- **Accounts**: clear error messages, password strength meter, duplicate-email detection, names saved from sign-up.
+- **One database file**: `supabase/schema.sql` (run once; safe to run again).
+- **Fully bright home page**: hero, live-call showcase and footer in pearl and lavender.
+
+Owner steps: `docs/OWNER-SETUP-GUIDE.md`. Results: `docs/PRODUCTION-QA-REPORT.md`.
 
 ## What's new in v3.10.1 (repair round)
 
@@ -45,7 +57,7 @@ Full list with the reason for each change: `docs/WHAT-CHANGED-AND-WHY-v3.9.md`.
 - **16 career tools**, all working on the device: First Client Roadmap (10 plain steps with scripts), Niche Finder, Skills Assessment, Learning Planner (30-day roadmap), Free Tools Directory, VA Dictionary, Mock Client Projects, Onboarding Simulator, Client Communication Studio, Portfolio Builder, Application Tracker, Job Safety Center, First Client Sprint, Bookmarks & Notes, Progress Dashboard and Download Center.
 - **Graphic Design VA guide** in the new 15-part format.
 
-Owner setup: [docs/OWNER-SETUP.md](docs/OWNER-SETUP.md). Change log: [docs/CHANGELOG-v3.8.0.md](docs/CHANGELOG-v3.8.0.md). Test results and what was not tested: [docs/QA-REPORT.md](docs/QA-REPORT.md).
+Owner setup: [docs/OWNER-SETUP-GUIDE.md](docs/OWNER-SETUP-GUIDE.md). Environment variables: [docs/ENVIRONMENT-VARIABLES.md](docs/ENVIRONMENT-VARIABLES.md). Test results (v3.11.0): [docs/PRODUCTION-QA-REPORT.md](docs/PRODUCTION-QA-REPORT.md). Known issues: [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
 
 ## What's new in v3.7.1
 
@@ -87,7 +99,7 @@ Free progress is measured against the accessible preview lessons, not against th
 
 ## Owner guides
 
-- [Owner setup (v3.8)](docs/OWNER-SETUP.md)
+- [Owner setup guide (v3.11)](docs/OWNER-SETUP-GUIDE.md)
 - [v3.8 change log](docs/CHANGELOG-v3.8.0.md)
 - [v3.8 QA report](docs/QA-REPORT.md)
 - [Before and after (v3.8)](docs/BEFORE-AFTER-v3.8.md)

@@ -14,7 +14,8 @@ For paid services, Google says it does not use prompts or responses to improve i
 Paid Gemini API usage is pay-as-you-go, not a flat Gemini subscription. Costs depend on the selected model and the number of input/output tokens. Add rate limits and budget alerts before opening Pro access.
 
 ## InterviewMate policy
-- Free plan: local practice coach and fictional demo only.
+- Free plan: fictional demo, the quick check, and the interview coach (from v3.11.0, see below).
+- Interview coach on the free Gemini tier (changed in v3.11.0, on purpose): practice answers to general interview questions may be sent to Gemini only after the person accepts a short notice that explains Google may use free-tier prompts. The browser removes emails, phone numbers and links first, and the server refuses a coach request that did not accept the notice. No resume or profile is sent. The person can always choose "quick check only", which never leaves the device.
 - Pro: private-profile AI resume analysis and live-interview answer generation only when the site owner has configured a paid Gemini API project and the learner has active Pro membership.
 - Never expose `GEMINI_API_KEY` in browser code.
 - Do not use a learner's resume in the unpaid Gemini tier.

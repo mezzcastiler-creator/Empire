@@ -1,0 +1,150 @@
+# Production QA report: v3.11.0
+
+Date: 2026-12-10 · Branch `claude/bold-planck-36uecy` · Live site: https://interviewmate-v310.netlify.app (footer shows "Version 3.11.0")
+Backup of the previous source: git tag `backup/v3.10.1-before-production-repair` (local) and commit `586f1fe` on GitHub.
+
+**Verdict: not production-ready yet.** Everything that can run without the owner's Supabase and PayMongo accounts is built and tested, and the AI coach was tested live. Accounts and payments are blocked only by missing owner configuration (listed at the end with the exact missing items).
+
+Labels: **PASS** = ran and passed · **FAIL** = ran and failed (none open) · **BLOCKED** = could not run; the missing item is named.
+
+---
+
+## 1. Bugs found
+
+| # | Area | Bug | How it was found |
+|---|---|---|---|
+| B1 | Product | No interview coach: no role/type/difficulty questions, no answer evaluation, no learning center, no progress | Directive audit |
+| B2 | Auth | Signing up with an email that already has an account looked like a success (Supabase returns a user with no identities) | Code audit + test |
+| B3 | Auth | Supabase error codes reached people as raw text (e.g. `email_address_not_authorized`, rate limits) | Code audit |
+| B4 | Auth | Only a length rule for passwords; no strength guidance; no name validation | Code audit |
+| B5 | Database | Two SQL files that had to be run in order; an old unused payment function stayed in the database; the name from sign-up was not saved to the profile | Code audit |
+| B6 | Setup check | `/api/setup-check` could not tell that the database was from an older version | Code audit |
+| B7 | Design | Home hero, live-call showcase and footer were full dark sections (directive: bright, no all-dark sections) | Screenshot audit |
+| B8 | Accessibility | Coach "You did well" heading green on mint was 4.2:1 (needs 4.5:1) | axe, browser QA |
+| B9 | Accessibility | Coach page had no `<main>` landmark | Browser QA |
+| B10 | Coach | Quick check scored a proper "Tell me about yourself" answer as off-topic (word overlap does not work for that question) | Browser QA screenshot review |
+| B11 | Coach | Quick check told people to "add a tool or a number" when the answer already had both (generic advice) | Browser QA screenshot review |
+| B12 | Coach | Accepting the AI notice closed it but did not send the answer; the person had to press again. Also the click event could be read as "notice accepted" for AI questions | **Live test on the deployed site** |
+| B13 | Coach (phone) | Feedback header squeezed beside the score ring; tabs cut off; a single score drawn as one full-width bar | Phone screenshots |
+| B14 | Docs | Owner setup still said "run these two files" after the SQL was merged | Doc review |
+
+## 2. Bugs fixed
+
+All 14 fixed and re-tested: B1 (new coach, below), B2–B4 (`src/lib/auth.ts`, `AccountCenter.tsx`), B5 (`supabase/schema.sql`), B6 (`setup-check.ts`), B7 (`landing-daylight.css`, `pearlScene.ts`), B8–B9, B12–B13 (`InterviewCoach.tsx`, `coach.css`), B10–B11 (`quickCheck.ts` + new tests), B14 (docs). During the design change the "Tagalog help" switch became unreadable on the new light hero; it was caught in screenshots and fixed before deploy.
+
+## 3. Files modified
+
+`.env.example`, `README.md`, `package.json`, `package-lock.json` (3.11.0), `docs/NETLIFY-TEST-GUIDE.md`, `docs/OWNER-SETUP.md` (now points to the new guide), `docs/PRODUCT-ROADMAP.md`, `docs/SETUP-AUTH-BILLING.md`, `docs/GEMINI-PRIVACY-AND-COST.md`, `docs/NEXT-STEPS.md`, `docs/PHONE-DEPLOYMENT.md`, `netlify/functions/status.mts`, `netlify/lib/setup-check.ts`, `src/App.tsx`, `src/bright.css`, `src/components/AccountCenter.tsx`, `src/components/Landing.tsx`, `src/components/landing/pearlScene.ts`, `src/lib/auth.ts`, `tests/auth-session.test.ts`, `tests/billing-sql.test.ts`, `tests/setup-check.test.ts`.
+
+## 4. New files
+
+- Coach engine (server): `netlify/functions/coach.mts` (POST `/api/coach`), `netlify/lib/coach.ts`, `shared/coach.ts`
+- Coach app: `src/components/InterviewCoach.tsx`, `src/coach/{api,bank,cloud,history,quickCheck,tutorials}.ts`, `src/coach/coach.css`
+- Home page: `src/components/landing/CoachTeaser.tsx`, `coach-teaser.css`, `landing-daylight.css`
+- Database: `supabase/schema.sql`
+- Tests: `tests/coach-endpoint.test.ts`, `tests/coach-quickcheck.test.ts`, `tests/payment-endpoints.test.ts`
+- Docs: `docs/OWNER-SETUP-GUIDE.md`, `docs/ENVIRONMENT-VARIABLES.md`, `docs/KNOWN-ISSUES.md`, this report
+
+Removed: `docs/SUPABASE-BILLING-SETUP.sql`, `docs/SUPABASE-UPGRADE-v3.8.sql` (merged into `supabase/schema.sql`).
+
+## 5. Database changes (`supabase/schema.sql`, safe to run again)
+
+- One file with all tables, policies and functions (profiles, referrals, subscriptions, billing_events, learner_progress, payment_attempts, payment and refund functions).
+- `profiles.full_name`, filled from the sign-up name and kept in sync when the name changes; existing profiles are back-filled.
+- Browsers can no longer insert, update or delete `profiles` rows (reads stay "own row only").
+- New table `interview_sessions` (practice scores): Row Level Security so a person can read, add and delete only their own rows; no updates; no anonymous access; strict value checks; at most 1,000 rows per person; one row per practice attempt. The answer text is **not** stored.
+- Old function `process_interviewmate_payment` dropped.
+
+Tested by running the whole file twice on a real Postgres engine (PGlite) with Supabase-style roles: 16 tests PASS.
+
+## 6. Authentication test results
+
+| Test | Result | Notes |
+|---|---|---|
+| Error messages mapped to plain words (17 Supabase codes, 429, 5xx) | PASS | `tests/auth-session.test.ts` |
+| Wrong password message | PASS | |
+| Duplicate email detected (empty identities) | PASS | Switches to the sign-in tab |
+| Email-confirmation flow returns "check your email", no session | PASS | |
+| Client refuses bad name, bad email, weak password before sending | PASS | |
+| Password strength labels | PASS | |
+| Session survives refresh / network drop; redirect handling | PASS | `auth-session`, `auth-redirect` (16 tests total) |
+| RLS: own rows only; browser cannot write profiles or billing | PASS | `tests/billing-sql.test.ts` |
+| Live sign-up, confirmation email, login, logout, reset, persistence on the real site | **BLOCKED** | Missing: a Supabase project and the Netlify variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Live `/api/setup-check` confirms `accountsReady: false` |
+| Live email delivery to real users | **BLOCKED** | Missing: custom SMTP in Supabase (or "Confirm email" off for testing) |
+
+## 7. Payment test results
+
+| Test | Result | Notes |
+|---|---|---|
+| Webhook HMAC signature check, 5-minute window, test/live match, amount/plan/metadata checks, idempotency, failed and refund events | PASS | `tests/paymongo-webhook.test.ts` (13) |
+| Webhook handler: valid event activates through the database function with the server key | PASS | `tests/payment-endpoints.test.ts` |
+| Webhook: bad signature 401, missing header 401, duplicate not applied twice, database down 500 (so PayMongo retries), missing secret 503 | PASS | |
+| Pro check: active passes; expired, cancelled, never paid, forged token and database failure are all blocked | PASS | |
+| Billing status: expired shows inactive; active shows plan and end date | PASS | |
+| Payment functions in SQL: activate once, extend on renewal, refunds end the paid period | PASS | `billing-sql` |
+| Live: unsigned webhook on the real site is refused | PASS | 503 "Webhook service is not configured" (no keys yet, nothing processed) |
+| Live: checkout without an account/setup is refused | PASS | 503 with a clear message; no fake success |
+| Live test-mode checkout, webhook delivery, Pro activation, history | **BLOCKED** | Missing: `PAYMONGO_SECRET_KEY` (sk_test_), `PAYMONGO_WEBHOOK_SECRET` (whsk_), the PayMongo webhook at `https://interviewmate-v310.netlify.app/api/paymongo-webhook`, and the Supabase setup above |
+
+Pricing unchanged: ₱399 / 30 days, ₱3,990 / 365 days.
+
+## 8. Gemini test results
+
+| Test | Result | Notes |
+|---|---|---|
+| Request validation, size limits, prompt rules (answer treated as data) | PASS | `tests/coach-endpoint.test.ts` (21) |
+| Feedback without a real quote from the answer is rejected; score recomputed on the server; quotes checked | PASS | |
+| Model fallback when busy, bad key, quota, refused or generic reply | PASS | |
+| Endpoint: 503 without key, 403 cross-site, 400 without the notice, 200 with AI | PASS | |
+| **Live** `/api/status` | PASS | `aiConfigured: true`, tier `free`, coach `ai: true`, `noticeRequired: true` |
+| **Live** AI questions (Customer Support, behavioral, intermediate) | PASS | 3 role-specific questions in about 5 s, model `gemini-3.8-flash` |
+| **Live** AI evaluation of a real answer | PASS | About 6.5 s. All 4 quotes are exact phrases from the answer; score 88 matches the server formula; STAR check correctly found the task missing; a better answer and next step were given |
+| **Live** no notice → refused (400 `privacy_restricted`) | PASS | |
+| **Live** cross-site request → 403 | PASS | |
+| **Live** too-short answer → 400 with a clear message | PASS | |
+| **Live** in the browser: notice shown before any AI call; email and phone removed before sending; person told what was removed | PASS | Request body contained `[EMAIL]` and `[PHONE]`, not the real values |
+| Paid-tier features (resume/profile AI) | **BLOCKED** | Missing: billing on the Gemini project and `GEMINI_TIER=paid` (owner decision) |
+
+## 9. Interview engine test results
+
+| Test | Result | Notes |
+|---|---|---|
+| Question bank: 8 roles × 5 types × 3 levels, mixed sets | PASS | Browser QA |
+| Quick check labelled "not AI"; every quote is the person's own words | PASS | `coach-quickcheck` (6) + browser check (3 of 3 quotes found in the answer, at 3 sizes) |
+| Quick check: real intro scored relevant; story answer to "Tell me about yourself" flagged; no tip for things already present | PASS | Regression tests for B10, B11 |
+| Feedback shows did well / improve (why, how) / wording fixes / better answer / next step | PASS | Browser QA and live AI |
+| 12 lessons listed, each opens, "Practise this now" starts the exercise | PASS | 390 / 768 / 1440 |
+| History and progress: saved, averages, strongest/weakest skill, next steps, delete | PASS | |
+| Account sync of scores | PASS (code) / **BLOCKED** (live) | SQL and code paths tested; live needs the Supabase setup |
+| Microphone answers on a real phone | **BLOCKED** | Needs a physical phone; automation has no real microphone |
+
+## 10. Build, browser and deploy results
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | PASS |
+| `npm test`: 23 files, 344 tests | PASS |
+| `npm run build` | PASS (size warning for large files, see KNOWN-ISSUES #16) |
+| Public bundle has no secret values | PASS (`tests/public-bundle.test.ts`; manual grep found only names in help text) |
+| Coach browser QA at 390 / 768 / 1440: 51 checks (no sideways scroll, axe WCAG A/AA, console errors, flows) | PASS (51/51) |
+| Home page axe WCAG A/AA, phone and desktop | PASS (0 violations) |
+| Academy, Career tools, Membership, Account, Interview setup: axe at 1440 | PASS (0 violations) |
+| Deploy to Netlify (`interviewmate-v310`) | PASS. Live bundle contains 3.11.0 |
+
+## 11. Blockers
+
+1. **Supabase project does not exist.** Creating it from here was refused by the safety check without the owner's explicit go-ahead, and the service-role key can only be copied by the owner.
+2. **Five Supabase variables** missing in Netlify.
+3. **Email delivery**: custom SMTP (or confirmation off for testing).
+4. **PayMongo test keys and webhook** missing.
+5. **Real-phone microphone test** needs a device.
+6. Optional: paid Gemini (only for resume/profile AI).
+
+## 12. Exact owner actions
+
+Follow `docs/OWNER-SETUP-GUIDE.md`:
+1. Create the Supabase project (free, Singapore) → run `supabase/schema.sql` → set Site URL `https://interviewmate-v310.netlify.app` and Redirect URL `https://interviewmate-v310.netlify.app/**` → custom SMTP.
+2. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` in Netlify → Clear cache and deploy.
+3. PayMongo test mode: webhook `https://interviewmate-v310.netlify.app/api/paymongo-webhook` with events `checkout_session.payment.paid`, `payment.failed`, `payment.refund.updated` → add `PAYMONGO_SECRET_KEY` and `PAYMONGO_WEBHOOK_SECRET` → redeploy.
+4. Open `/api/setup-check` until both `accountsReady` and `paymentsReady` are true, then run the test lists in the guide (or ask Claude to run the live account and payment tests).
+5. Test the microphone on your phone.

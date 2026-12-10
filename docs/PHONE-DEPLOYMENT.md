@@ -20,7 +20,7 @@ The project ZIP contains source code, Netlify Functions, and configuration. It i
 2. In Chrome, open your repository on github.com (switch to "Desktop site" if the upload button is missing).
 3. Create a new branch, for example `v3-8-preview`, so production is not touched.
 4. **Add file → Upload files**, select the extracted files and folders, and commit to that branch.
-5. Netlify builds a **branch deploy / deploy preview** for that branch. Test it (see `docs/OWNER-SETUP.md`, section 4).
+5. Netlify builds a **branch deploy / deploy preview** for that branch. Test it (see `docs/OWNER-SETUP-GUIDE.md`).
 6. Only when the preview passes, merge the branch into the production branch.
 
 ## Git-connected Netlify vs Netlify Drop
@@ -40,7 +40,7 @@ A Drop deploy is a **limited front-end demo**: the home page, free lessons, the 
 
 ## Required environment variables
 
-Use `.env.example`, `docs/OWNER-SETUP.md` and `docs/SETUP-AUTH-BILLING.md` as the source of truth. Never put secret API keys in frontend code or upload them in a public repository. Supabase and PayMongo must be configured before real registration and payments are enabled.
+Use `.env.example`, `docs/OWNER-SETUP-GUIDE.md`, `docs/ENVIRONMENT-VARIABLES.md` and `docs/SETUP-AUTH-BILLING.md` as the source of truth. Never put secret API keys in frontend code or upload them in a public repository. Supabase and PayMongo must be configured before real registration and payments are enabled.
 
 ## Safe rollout
 

@@ -2,6 +2,18 @@
 
 Read this first when you come back. It says what is done and what is next.
 
+## Done: v3.11.0 production repair (branch `claude/bold-planck-36uecy`)
+- Interview coach: practice (8 roles, 5 types, 3 levels), 12 lessons, progress; AI feedback that must quote the answer; quick check when AI is off.
+- Accounts: clear error messages, password meter, duplicate-email detection; one database file `supabase/schema.sql`.
+- Payments: endpoint tests for the webhook and the Pro check. Live test still needs PayMongo test keys.
+- Home page fully bright (hero, live-call showcase, footer).
+- Reports: `docs/PRODUCTION-QA-REPORT.md`, `docs/OWNER-SETUP-GUIDE.md`, `docs/ENVIRONMENT-VARIABLES.md`, `docs/KNOWN-ISSUES.md`.
+
+## Next for v3.11.x, in order
+1. Owner: create the Supabase project, run `supabase/schema.sql`, add the 5 Supabase variables (`docs/OWNER-SETUP-GUIDE.md` steps 1–2). Then Claude can run the live account tests.
+2. Owner: PayMongo test keys and webhook (step 3). Then Claude can run the live payment tests.
+3. Real-phone mic test of the coach and the live helper.
+
 ## Done: v3.10.1 repair round (branch `claude/bold-planck-36uecy`)
 - Live listening: no double recognisers, auto-reconnect, silent exit, restart-loop guard.
 - Question detection fixes with a 39-case regression test; follow-ups wait for a tap.
@@ -20,7 +32,7 @@ Read this first when you come back. It says what is done and what is next.
 - Focused security check: `docs/SECURITY-CHECK-v3.10.md` (no confirmed problems).
 - Notes: `docs/WHAT-CHANGED-AND-WHY-v3.10.md`.
 
-## Next, in order
+## Next (from v3.10), in order
 1. Real-device test: open the Live screen on Chrome for Android, allow the mic, and ask "Tell me about yourself", then "Tell me more"; also record a voice line on an iPhone and an Android phone. Tell Claude what happened.
 2. PayMongo sandbox payment on the deployed Netlify site (`/?setup-check` first).
 3. More premium design: an isometric "how the live coach works" figure (mic, question, simple English lines), richer hero motion. Phone first, reduced-motion safe. Must not claim voice recognition of who is speaking.

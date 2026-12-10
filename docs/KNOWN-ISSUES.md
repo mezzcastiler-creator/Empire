@@ -1,0 +1,51 @@
+# Known issues and limits (v3.11.0)
+
+Honest list of what does not work yet, what is limited, and why. "Owner" means it needs the site owner; "Code" means a future code change.
+
+## Blocked until the owner finishes setup
+
+| # | Issue | Effect today | Fix |
+|---|---|---|---|
+| 1 | No Supabase project yet, so the 5 Supabase variables are missing in Netlify | Sign-up, sign-in, saved progress in an account and Pro are switched off. The site says so clearly; nothing fake is shown | Owner: `docs/OWNER-SETUP-GUIDE.md` steps 1–2 |
+| 2 | Supabase's built-in email sends only to your Supabase team members, a few per hour | Real users would not receive confirmation or reset emails | Owner: custom SMTP (step 1.5), or turn off "Confirm email" for testing only |
+| 3 | PayMongo keys and webhook not set | Pro checkout is switched off ("Checkout not connected yet") | Owner: step 3, test mode first |
+| 4 | Live account and payment tests not run | Code is covered by automated tests (SQL with a real Postgres engine, endpoint tests, browser tests), but not against your real Supabase/PayMongo | Run the checklists in steps 2 and 3 once the keys are in |
+
+## Payments
+
+| # | Issue | Notes |
+|---|---|---|
+| 5 | A checkout the person closes without paying shows as "pending" in payment history | It changes to "not completed" after 24 hours. Pro is never switched on by it |
+| 6 | If an account is deleted after starting a checkout but before paying, the webhook for that payment fails and PayMongo retries it | Rare. No Pro is granted to anyone. Refund it from the PayMongo dashboard if it happens |
+| 7 | Only QR Ph is offered by default | GCash and Maya need `PAYMONGO_PAYMENT_METHOD_TYPES=qrph,gcash,paymaya` **and** those methods enabled on your PayMongo account |
+
+## AI (Gemini)
+
+| # | Issue | Notes |
+|---|---|---|
+| 8 | Free Gemini tier has daily limits set by Google, and the site has its own limits (40 coach requests per visitor per day, 1,000 AI requests per day for the whole site) | When a limit is reached the coach says so and offers the quick check. Limits can be changed with environment variables. No unlimited AI is promised |
+| 9 | On the free tier Google may use prompts to improve its products | The coach asks first, removes emails, phone numbers and links, and never sends resumes or profiles. Resume/profile AI needs `GEMINI_TIER=paid` plus Pro |
+| 10 | AI feedback can still be imperfect | The server rejects feedback that doesn't quote the answer and recomputes the score itself, but the wording of advice is AI-written. It is labelled "AI coach feedback" |
+| 11 | The quick check is simple rules, not AI | It is labelled "Quick check (not AI)". It can misjudge unusual answers; it only quotes the person's own words |
+
+## Interview coach
+
+| # | Issue | Notes |
+|---|---|---|
+| 12 | Speaking an answer depends on the browser's speech recognition | Works best in Chrome (Android, desktop). Safari support is partial; Firefox has none. Typing always works. Not tested on real phones by automation |
+| 13 | Answer text stays on the device | By design, only scores, the question and the top tip are saved to the account. Clearing browser data removes the answer texts (scores in the account remain) |
+| 14 | History limits | 200 entries on the device; 1,000 per account. Past 1,000 the database refuses new rows and the newest scores stay on the device only (the app does not yet explain this; Code) |
+| 15 | The coach's browser tests run as scripts during QA, not in CI | Unit and endpoint tests run with `npm test`. Adding a browser test runner to CI is a future step (Code) |
+
+## Site and design
+
+| # | Issue | Notes |
+|---|---|---|
+| 16 | Large JavaScript files (main bundle about 590 kB, 3D scene about 550 kB before compression) | The 3D scene and PDF tools load only when needed. Splitting the main bundle further would speed up the first visit on slow phones (Code) |
+| 17 | The 3D pearl on the home page needs WebGL | Without it a CSS pearl is shown. Reduced-motion settings are respected |
+| 18 | The site address contains "v310" | Cosmetic. Renaming the Netlify site changes the address; update Supabase URLs and the PayMongo webhook if you rename |
+| 19 | Best-effort request throttling | Per-minute throttles are per server instance; daily limits use Netlify Blobs. Good enough for a small site, not a hard security boundary |
+
+## Not production-ready yet
+
+The site must not be called production-ready until items 1–4 are done and their live checklists pass. Everything that does not need those services has been built and tested; see `docs/PRODUCTION-QA-REPORT.md`.
