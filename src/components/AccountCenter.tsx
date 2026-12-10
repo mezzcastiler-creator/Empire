@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { SetupCheck } from "./SetupCheck";
 import {
   DELETE_CONFIRMATION, authConfigured, checkPassword, deleteAccount, referralCode, registerAccount, requestPasswordReset,
   resendVerification, setNewPassword, signInAccount, signOutAccount, updateProfileName, type AuthSession, type PasswordStrength,
@@ -10,7 +9,6 @@ import { Icon } from "./ui";
 export type AccountTab = "signin" | "register" | "forgot" | "reset" | "plans" | "profile";
 export type AccountNotice = { kind: "error" | "ok" | "info"; text: string };
 type BillingState = { status: "active" | "inactive"; plan_id?: string; current_period_end?: string } | null;
-type SetupChecks = { accounts: boolean; payments: boolean; privateAI: boolean; missing: string[] };
 type PaymentRow = { reference_number: string; plan_id: string; amount_php: number; status: string; payment_method: string | null; failure_message: string | null; created_at: string };
 type CheckoutWatch = { state: "idle" | "waiting" | "active" | "failed" | "timeout" | "cancelled"; reference?: string };
 
@@ -49,7 +47,6 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
   const [prices, setPrices] = useState({ monthly: 399, annual: 3990 });
   const [methods, setMethods] = useState<string[]>(["qrph"]);
   const [checkoutReady, setCheckoutReady] = useState(false);
-  const [setupChecks, setSetupChecks] = useState<SetupChecks | null>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(true);
   const [inviteCopied, setInviteCopied] = useState(false);
   const [history, setHistory] = useState<PaymentRow[] | null>(null);
@@ -72,16 +69,8 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
         if (Number.isSafeInteger(monthly) && monthly > 0 && Number.isSafeInteger(annual) && annual > 0) setPrices({ monthly, annual });
         if (Array.isArray(data?.paymentMethods) && data.paymentMethods.length) setMethods(data.paymentMethods.filter((item: unknown): item is string => typeof item === "string"));
         setCheckoutReady(Boolean(data?.checkoutReady));
-        if (data?.setup && typeof data.setup === "object") {
-          setSetupChecks({
-            accounts: Boolean(data.setup.accounts),
-            payments: Boolean(data.setup.payments),
-            privateAI: Boolean(data.setup.privateAI),
-            missing: Array.isArray(data.setup.missing) ? data.setup.missing.filter((item: unknown): item is string => typeof item === "string") : [],
-          });
-        }
       })
-      .catch(() => { setCheckoutReady(false); setSetupChecks(null); })
+      .catch(() => setCheckoutReady(false))
       .finally(() => setCheckoutLoading(false));
   }, []);
 
@@ -356,7 +345,7 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
         {showAuthForms && (
           <>
             {tab !== "reset" && tab !== "forgot" && <div className="account-tabs" role="tablist"><button role="tab" aria-selected={tab === "signin"} className={tab === "signin" ? "active" : ""} onClick={() => go("signin")}>Sign in</button><button role="tab" aria-selected={tab === "register"} className={tab === "register" ? "active" : ""} onClick={() => go("register")}>Create account</button></div>}
-            {!configured ? <OwnerSetup checks={setupChecks} /> : <form className="account-form" onSubmit={submitAuth}>
+            {!configured ? <NotOpenYet /> : <form className="account-form" onSubmit={submitAuth}>
               {tab === "register" && <label>Full name<input value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" placeholder="Your name" required maxLength={80} /></label>}
               {tab !== "reset" && <label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="you@example.com" required /></label>}
               {tab !== "forgot" && <label>{tab === "reset" ? "New password" : "Password"}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={tab === "signin" ? "current-password" : "new-password"} placeholder={tab === "signin" ? "Your password" : "8+ characters, letters and numbers"} minLength={tab === "signin" ? 6 : 8} required /></label>}
@@ -367,7 +356,7 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
               {tab === "signin" && <button type="button" className="account-text-button" onClick={() => go("forgot")}>Forgot your password?</button>}
               {tab === "forgot" && <button type="button" className="account-text-button" onClick={() => go("signin")}>Back to sign in</button>}
             </form>}
-            {tab === "register" && configured && <p className="account-legal">We'll email you a confirmation link. Never upload private client data to practice exercises.</p>}
+            {tab === "register" && configured && <p className="account-legal">If we email you a confirmation link, open it to finish. Never upload private client data to practice exercises.</p>}
           </>
         )}
 
@@ -423,10 +412,10 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
                 {plan.featured && <span className="account-plan-ribbon">Most chosen</span>}
                 <h4>{plan.name}</h4><p>{plan.description}</p><div className="account-plan-price">{pesos(priceFor(plan.id))}<small>{plan.cadence}</small></div>
                 <ul>{plan.features.map((feature) => <li key={feature}><Icon name="check" size={14} />{feature}</li>)}</ul>
-                {plan.id === "free" ? <button className="account-plan-button free-plan" onClick={onClose}>{plan.action}</button> : <button className="account-plan-button" disabled={busy || checkoutLoading || !checkoutReady} onClick={() => subscribe(plan.id)}>{busy ? "Opening checkout…" : checkoutLoading ? "Checking setup…" : !checkoutReady ? "Checkout not connected yet" : isPro ? `Renew: add ${plan.id === "pro-annual" ? 365 : 30} days` : plan.action}<Icon name="arrow" size={14} /></button>}
+                {plan.id === "free" ? <button className="account-plan-button free-plan" onClick={onClose}>{plan.action}</button> : <button className="account-plan-button" disabled={busy || checkoutLoading || !checkoutReady} onClick={() => subscribe(plan.id)}>{busy ? "Opening checkout…" : checkoutLoading ? "Checking setup…" : !checkoutReady ? "Pro checkout opens soon" : isPro ? `Renew: add ${plan.id === "pro-annual" ? 365 : 30} days` : plan.action}<Icon name="arrow" size={14} /></button>}
               </article>)}
             </div>
-            {!checkoutReady && !checkoutLoading && <OwnerSetup checks={setupChecks} checkout />}
+            {!checkoutReady && !checkoutLoading && <NotOpenYet checkout />}
             <div className="account-payment-methods"><small>How you can pay</small><div>{methods.map((method) => <span key={method}>{PAYMENT_METHOD_LABELS[method] ?? method}</span>)}</div><p>{RENEWAL_NOTE}</p></div>
           </div>
         )}
@@ -444,16 +433,11 @@ function PasswordMeter({ strength }: { strength: PasswordStrength }) {
 }
 
 /** Shown instead of a working-looking form when the owner has not connected the services yet. */
-function OwnerSetup({ checks, checkout = false }: { checks: SetupChecks | null; checkout?: boolean }) {
+// What a visitor sees while accounts or payments are not switched on for this site. Owner details
+// (which setting is missing and where to add it) live at /setup-check, not in front of customers.
+function NotOpenYet({ checkout = false }: { checkout?: boolean }) {
   return <div className="account-setup-checklist">
-    <b>{checkout ? "Secure checkout is not connected yet." : "Accounts are not connected yet."}</b>
-    <p>{checkout ? "Nothing can be bought on this deployment yet. Free lessons and tools still work." : "Sign-up is switched off until the site owner connects Supabase, so no password can be sent from this page. Free lessons and tools still work without an account."}</p>
-    <ul>
-      <li><span className={checks?.accounts ? "ready" : "missing"}>{checks?.accounts ? "✓" : "1"}</span><span><b>Accounts and membership database</b><small>{checks ? (checks.accounts ? "Supabase connected" : "Owner: add the Supabase URL, anon key and service-role key in Netlify") : "Status unavailable on this deployment (static preview)"}</small></span></li>
-      <li><span className={checks?.payments ? "ready" : "missing"}>{checks?.payments ? "✓" : "2"}</span><span><b>PayMongo payments</b><small>{checks ? (checks.payments ? "PayMongo key and signed webhook configured" : "Owner: add the PayMongo secret key and webhook signing secret in Netlify") : "Status unavailable on this deployment (static preview)"}</small></span></li>
-      <li><span className={checks?.privateAI ? "ready" : "optional"}>{checks?.privateAI ? "✓" : "·"}</span><span><b>Optional: paid Gemini</b><small>{checks?.privateAI ? "Paid Gemini configured" : "Not needed. The local interview coach works without it."}</small></span></li>
-    </ul>
-    <p className="account-setup-footnote">Owner guide: docs/OWNER-SETUP.md. Never paste keys or passwords into this page or into a chat.</p>
-    <SetupCheck compact />
+    <b>{checkout ? "Pro checkout opens soon." : "Accounts open soon."}</b>
+    <p>{checkout ? "Payments are not switched on yet, so nothing can be bought today. Free lessons and every career tool already work." : "Sign-up is not switched on yet. Free lessons and tools work without an account."}</p>
   </div>;
 }
