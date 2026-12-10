@@ -43,6 +43,17 @@ Kept as is, on purpose:
 | Home page speed (local preview, no throttling, so it is a best case): LCP 1100 ms at 390, 448 ms at 768, 616 ms at 1440; CLS ≤ 0.002 | Measured |
 | Largest files (gzip): main 180 kB, 3D pearl scene 136 kB (loaded separately), PDF reader 134 kB (only when a resume is uploaded), CSS 59 kB | Measured, not changed this round |
 
+### On the deployed test site (https://interviewmate-v310.netlify.app, deploy 6b19fc8b7239844b6a6d16a4)
+
+| Check | Result |
+|-------|--------|
+| `/`, `/api/status`, `/api/billing-plans`, `/voice/manifest.json` answer 200; status lists the new model order | PASS |
+| One real Gemini call with the fictional demo profile: 200 in 5.2 s on `gemini-3.8-flash`, 70-word answer (about 30 s spoken) with a direct start, one sourced example and a link to the job; the fact-check flagged 1 item for review | PASS |
+| Custom profile on free-tier Gemini is refused (403), so no real resume reaches the free tier | PASS |
+| Unsigned PayMongo webhook is refused (503, not configured) | PASS |
+| Browser test with a fake recogniser on the live site, phone and desktop: all Live Copilot checks | PASS (16/16) |
+| Console errors on the live site | One error, and it is not from this app: Netlify adds its own toolbar script (`/.netlify/scripts/hud`), which tries to run inline code and is blocked by the site's strict Content Security Policy. With that script blocked, the console is clean. The policy was kept strict on purpose. The owner can hide Netlify's toolbar in the Netlify site settings if they want a clean console. |
+
 ## 3. Security and privacy
 
 No security behaviour was loosened.
