@@ -33,7 +33,7 @@ export function ReviewStep({ draft, update, materials, counts, onAnalyze, onBack
     <main className="fade-in">
       <header className="step-head">
         <p className="eyebrow">Step 3 of 4 · Review &amp; consent</p>
-        <h2>Review &amp; analyse</h2>
+        <h1>Review &amp; analyse</h1>
         <p>One check before your profile is built: review the information and understand what stays in this browser.</p>
       </header>
 

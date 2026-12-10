@@ -63,7 +63,7 @@ export function RoleStep({ draft, update, onNext, onBack }: Props) {
     <main className="fade-in">
       <header className="step-head">
         <p className="eyebrow">Step 2 of 4 · Add job description</p>
-        <h2>The role you want <span className="faint" style={{ fontFamily: "var(--sans)", fontSize: 16, fontWeight: 600 }}>optional</span></h2>
+        <h1>The role you want <span className="faint" style={{ fontFamily: "var(--sans)", fontSize: 16, fontWeight: 600 }}>optional</span></h1>
         <p>Adding the job posting makes answers far more relevant. Paste a link, or the description if the site can't be read automatically. You can skip this.</p>
       </header>
 

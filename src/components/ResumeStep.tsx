@@ -47,9 +47,9 @@ export function ResumeStep({ resume, onChange, onNext, onBack }: Props) {
     <main className="fade-in">
       <header className="step-head">
         <p className="eyebrow">Step 1 of 4 · Upload resume</p>
-        <h2>
+        <h1>
           Start with your <em>resume</em>
-        </h2>
+        </h1>
         <p>It's read directly on your device. The file itself is never uploaded, and nothing is stored.</p>
       </header>
 

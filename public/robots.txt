@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://app.interviewmate-ai.workers.dev/sitemap.xml

@@ -116,6 +116,8 @@ h1 em, h2 em { font-family: var(--serif); font-style: italic; font-weight: 600; 
 .stepper .seg.active .lbl, .stepper .seg.done .lbl { color: var(--ink); }
 
 .step-head { margin-bottom: 24px; }
+/* The step title is the page's h1 (one per screen) but keeps the section-title size. */
+.step-head h1 { font-size: clamp(29px, 7vw, 36px); line-height: 1.1; }
 .step-head p { color: var(--ink-2); margin: 10px 0 0; }
 .step-actions { display: flex; gap: 12px; margin-top: 30px; align-items: center; }
 .step-actions .btn-primary { flex: 1; }

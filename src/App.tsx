@@ -24,6 +24,7 @@ import "./components/interview.css";
 import "./components/setup-check.css";
 import { completeAuthRedirect, restoreSession, type AuthSession } from "./lib/auth";
 import { useTaglish } from "./lib/lang";
+import { pathFor, routeFromLocation, safeView, type LegalDoc } from "./lib/routes";
 
 // The Academy carries the full lesson catalogue, so it loads only when opened.
 // Every screen except the home page loads on first use, so a phone downloads only what it shows.
@@ -38,6 +39,7 @@ const Results = lazy(() => import("./components/Results").then((m) => ({ default
 const MicTest = lazy(() => import("./components/MicTest").then((m) => ({ default: m.MicTest })));
 const AccountCenter = lazy(() => import("./components/AccountCenter").then((m) => ({ default: m.AccountCenter })));
 const PlansPage = lazy(() => import("./components/PlansPage").then((m) => ({ default: m.PlansPage })));
+const LegalPage = lazy(() => import("./components/LegalPage").then((m) => ({ default: m.LegalPage })));
 const SetupCheck = lazy(() => import("./components/SetupCheck").then((m) => ({ default: m.SetupCheck })));
 const viewLoading = <p className="faint view-loading" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening…</p>;
 const CareerTools = lazy(() => import("./components/CareerTools").then((module) => ({ default: module.CareerTools })));
@@ -45,7 +47,7 @@ const Academy = lazy(() => import("./components/Academy").then((m) => ({ default
 // The interview coach (practice, 12 lessons, progress) also loads only when opened.
 const InterviewCoach = lazy(() => import("./components/InterviewCoach"));
 
-type View = "coach" | "setup-check" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "resume-demo" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
+type View = "coach" | "setup-check" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "resume-demo" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy" | "legal";
 
 const idle = <T,>(): SectionState<T> => ({ status: "idle", progress: 0 });
 const errorMessage = (err: unknown) => (err instanceof AppError ? err.message : "Something unexpected went wrong. Please try again.");
@@ -54,8 +56,12 @@ const errorMessage = (err: unknown) => (err instanceof AppError ? err.message : 
 const FREE_RESUME_QUESTIONS = 3;
 
 export default function App() {
-  // Owners open /?setup-check to test their Netlify settings before launch.
-  const [view, setView] = useState<View>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("setup-check") ? "setup-check" : "landing"));
+  // Each main screen has its own address (/academy, /plans, /privacy…); owners open /?setup-check
+  // to test their settings before launch.
+  const [firstRoute] = useState(() => (typeof window !== "undefined" ? routeFromLocation(window.location.pathname, window.location.search) : { view: "landing" }));
+  const [view, setView] = useState<View>(firstRoute.view as View);
+  const [legalDoc, setLegalDoc] = useState<LegalDoc>(firstRoute.legal ?? "privacy");
+  const [legalBack, setLegalBack] = useState<View>("landing");
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [taglish, setTaglish] = useTaglish();
@@ -103,7 +109,47 @@ export default function App() {
     if (from !== "plans") setPlansBack(from);
     setView("plans");
   };
+  const openLegal = (from: View, doc: LegalDoc) => {
+    if (from !== "legal") setLegalBack(from);
+    setLegalDoc(doc);
+    setView("legal");
+  };
   const profileRef = useRef<ExtractResult | null>(null);
+  // Keep the address bar in step with the screen, so the phone's Back button goes to the
+  // previous screen instead of leaving the site.
+  const fromHistory = useRef(true);
+  const shown = useRef({ view, legalDoc });
+  shown.current = { view, legalDoc };
+  useEffect(() => {
+    const state = { v: view, legal: legalDoc };
+    if (fromHistory.current) {
+      // First screen, or one reached with Back/Forward: label this entry, change nothing else
+      // (payment and sign-in links still need their ?query and #fragment).
+      fromHistory.current = false;
+      window.history.replaceState(state, "", window.location.href);
+      return;
+    }
+    const path = pathFor(view, legalDoc);
+    const current = window.history.state as { v?: string; legal?: string } | null;
+    if (current?.v === view && current?.legal === legalDoc && window.location.pathname === path) return;
+    if (view === "extracting") window.history.replaceState(state, "", path);
+    else window.history.pushState(state, "", path);
+  }, [view, legalDoc]);
+  useEffect(() => {
+    const onPop = (event: PopStateEvent) => {
+      const saved = event.state as { v?: View; legal?: LegalDoc } | null;
+      const route = routeFromLocation(window.location.pathname, window.location.search);
+      const nextView = safeView(saved?.v ?? route.view, !!profileRef.current) as View;
+      const nextLegal = saved?.legal ?? route.legal ?? "privacy";
+      // Only a real change re-runs the address effect, which must then relabel, not push.
+      if (nextView !== shown.current.view || nextLegal !== shown.current.legalDoc) fromHistory.current = true;
+      setAccountOpen(false);
+      setLegalDoc(nextLegal);
+      setView(nextView);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   const aborts = useRef<AbortController[]>([]);
   // Practice questions are built from the resume on this device; a new seed gives a different set.
   const [questionSeed, setQuestionSeed] = useState(() => Math.floor(Math.random() * 100000));
@@ -375,7 +421,8 @@ export default function App() {
           />
         </Suspense>
       )}
-      {view === "landing" && <Landing onCoach={(tab) => openCoach("landing", tab)} onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onTools={(tool) => openTools("landing", tool)} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => openPlans("landing")} />}
+      {view === "landing" && <Landing onCoach={(tab) => openCoach("landing", tab)} onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onTools={(tool) => openTools("landing", tool)} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => openPlans("landing")} onLegal={(doc) => openLegal("landing", doc)} />}
+      {view === "legal" && <LegalPage doc={legalDoc} onDoc={(doc) => openLegal("legal", doc)} onBack={() => setView(legalBack)} />}
 
       {view === "mictest" && (
         <MicTest

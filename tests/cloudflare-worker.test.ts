@@ -168,6 +168,9 @@ describe("Cloudflare KV upload helpers", () => {
     expect(parsed["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
     // Sound plays from the site's own files and from recordings made on this device (blob:), nothing else.
     expect(parsed["Content-Security-Policy"]).toContain("media-src 'self' blob:;");
+    // Fonts are served from the site itself: no third-party font hosts are allowed.
+    expect(parsed["Content-Security-Policy"]).toContain("font-src 'self';");
+    expect(parsed["Content-Security-Policy"]).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
     expect(parsed["Content-Security-Policy"]).toContain("script-src 'self';");
   });
 

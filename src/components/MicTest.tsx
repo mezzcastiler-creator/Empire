@@ -320,9 +320,9 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
     <main className="fade-in">
       <header className="step-head">
         <p className="eyebrow">Microphone Test Center</p>
-        <h2>
+        <h1>
           Check you're <em>ready</em> before the interview
-        </h2>
+        </h1>
         <p>Check microphone hardware first, then browser speech recognition, question detection, and answer generation as separate steps. If your interview is running in Zoom or Meet on this same phone, this page cannot capture that app's internal audio; use a second device on speaker or type the question.</p>
       </header>
 

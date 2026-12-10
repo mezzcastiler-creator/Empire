@@ -12,25 +12,21 @@ import { VaExplainer } from "./landing/VaExplainer";
 import { StartHere } from "./landing/StartHere";
 import { CoachTeaser } from "./landing/CoachTeaser";
 import { useTaglish } from "../lib/lang";
+import type { LegalDoc } from "../lib/routes";
+import { FAQ } from "./landing/faq";
 import "./landing/landing.css";
 import "./landing/landing-bright.css";
 import "./landing/landing-v39.css";
 import "./landing/landing-daylight.css";
 import "./landing/landing-phone.css";
 
-// Home page (v3.9): a midnight hero with the listening pearl, a plain-language "What is a VA?"
-// section for total beginners, the live interview coach shown as a call you can watch, stacking
-// roadmap cards and a closing portal of light. Taglish help lines can be switched on or off.
+// Home page: a hero with the listening pearl, the first five steps, a plain-language "What is a
+// VA?" section for total beginners, the live interview coach shown as a call you can watch,
+// niches, tools, plans, honest answers to common questions and a closing portal of light.
+// Taglish help lines can be switched on or off.
 // Copy stays honest: sample content is labelled fictional and no client results are claimed.
 
 const pad = (n: number) => n.toString().padStart(2, "0");
-
-const MILESTONES = [
-  { n: "01", tag: "Choose", title: "Pick one job to learn", text: "Start with one skill, like Canva posts or answering emails. The Niche Finder helps you choose in about two minutes.", tl: "Pumili ng isang skill na pag-aaralan muna." },
-  { n: "02", tag: "Learn", title: "Learn it step by step", text: "Short lessons show which app to open, which buttons to press and how to check your own work.", tl: "Sundan ang maiikling lessons, isa-isang hakbang." },
-  { n: "03", tag: "Prove", title: "Make sample work", text: "Do practice projects and keep the best ones in your portfolio. Clients want to see proof, not promises.", tl: "Gumawa ng sample na trabaho para may maipakita ka." },
-  { n: "04", tag: "Apply", title: "Apply and talk to clients", text: "Send applications with our ready messages, then use the live helper to answer interview questions calmly.", tl: "Mag-apply, tapos gamitin ang live helper sa interview." },
-];
 
 const NICHES = [
   { title: "Graphic Design VA", sub: "Social posts, flyers, brand kits", tools: "Canva, Adobe Express" },
@@ -84,7 +80,7 @@ function Statement({ text }: { text: string }) {
 const FEATURED_TOOLS: ToolId[] = ["niche", "planner", "mock", "safety", "tracker", "portfolio"];
 const [FREE_PLAN, PRO_PLAN, ANNUAL_PLAN] = PLAN_CARDS;
 
-export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPlans, onCoach }: {
+export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPlans, onCoach, onLegal }: {
   onDemo: () => void;
   onCoach: (tab?: "practice" | "learn" | "progress") => void;
   onMicTest: () => void;
@@ -92,6 +88,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
   onTools: (tool?: ToolId) => void;
   onAccount: () => void;
   onPlans: () => void;
+  onLegal: (doc: LegalDoc) => void;
 }) {
   const [ready, setReady] = useState<"checking" | "ai" | "local">("checking");
   const [pref, setPref] = useState<MotionPref>(getMotionPref());
@@ -134,7 +131,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
             {ready === "checking" ? "Preparing your studio" : ready === "ai" ? "Paid AI service connected" : "Free interview coach included"}
           </p>
           <h1 id="lx-title" className="lx-h1">
-            <span className="lx-line"><Rise text="From beginner" delay={120} /></span>
+            <span className="lx-line"><Rise text="From beginner" delay={120} /></span>{" "}
             <span className="lx-line"><Rise text="to" delay={260} />{" "}<em><Rise text="client-ready." delay={330} /></em></span>
           </h1>
           <p className="lx-sub lx-in" style={{ "--d": "620ms" } as CSSProperties}>
@@ -186,30 +183,6 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
 
       {/* ---------- Interview coach: practise, get feedback, learn ---------- */}
       <CoachTeaser onCoach={onCoach} />
-
-      {/* ---------- Roadmap: stacking cards ---------- */}
-      <section className="lx-section lx-road" aria-labelledby="lx-road-title" data-section>
-        <div className="lx-head" data-rv>
-          <h2 id="lx-road-title">Four steps. <span className="hl">One direction.</span></h2>
-          <p>You never have to guess what to do next. Each step tells you the one useful thing to do, why it matters, and lets you practise before you move on.</p>
-        </div>
-        <ol className="lx-stack" data-stack>
-          {MILESTONES.map((m, i) => (
-            <li key={m.n} className={`lx-card lx-card-${i + 1}`} style={{ "--i": i } as CSSProperties}>
-              <div className="lx-card-inner">
-                <div className="lx-card-art" aria-hidden="true"><i /><b /></div>
-                <span className="lx-card-n" aria-hidden="true">{m.n}</span>
-                <div className="lx-card-copy">
-                  <span className="lx-card-tag">{m.tag}</span>
-                  <h3>{m.title}</h3>
-                  <p>{m.text}</p>
-                  {taglish && <p className="lx-card-tl" lang="tl">{m.tl}</p>}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
 
       {/* ---------- Specialisations: tilt cards ---------- */}
       <section className="lx-section lx-niches-sec" aria-labelledby="lx-niche-title" data-section>
@@ -295,7 +268,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
           <article className="lx-tile" data-rv data-tilt style={{ "--d": "240ms" } as CSSProperties}>
             <h3>A system for finding clients</h3>
             <p>A focused offer, research on suitable openings, tailored applications and a follow-up routine.</p>
-            <button className="lx-link" onClick={onMicTest}><Icon name="mic" size={15} /> Test your microphone</button>
+            <button className="lx-link" onClick={() => onTools("sprint")}>Open the First Client Sprint <Icon name="arrow" size={15} /></button>
           </article>
         </div>
       </section>
@@ -321,6 +294,27 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
             <button className="lx-btn lx-btn-pearl" onClick={onPlans} data-magnet>Compare plans <Arrow /></button>
           </article>
         </div>
+      </section>
+
+      {/* ---------- Honest answers to common questions ---------- */}
+      <section className="lx-section lx-faq-sec" aria-labelledby="lx-faq-title" data-section>
+        <div className="lx-head" data-rv>
+          <h2 id="lx-faq-title">Questions beginners <span className="hl">ask first.</span></h2>
+        </div>
+        <div className="lx-faq">
+          {FAQ.map((item) => (
+            <details key={item.q} className="lx-faq-item">
+              <summary>{item.q}<span className="lx-faq-icon" aria-hidden="true" /></summary>
+              <p>{item.a}</p>
+              {taglish && item.tl && <p className="lx-faq-tl" lang="tl">{item.tl}</p>}
+            </details>
+          ))}
+        </div>
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQ.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+        })}</script>
       </section>
 
       {/* ---------- Final call: portal of light ---------- */}
@@ -357,6 +351,14 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
         </div>
         <p className="lx-wordmark" aria-hidden="true">InterviewMate</p>
         <p className="lx-footer-note">InterviewMate AI is a practical learning and interview studio for new virtual assistants.</p>
+        <nav className="lx-legal" aria-label="Policies">
+          {(["privacy", "terms", "refunds"] as LegalDoc[]).map((doc) => (
+            <a key={doc} href={`/${doc}`} onClick={(event) => { event.preventDefault(); onLegal(doc); }}>
+              {doc === "privacy" ? "Privacy" : doc === "terms" ? "Terms" : "Refunds"}
+            </a>
+          ))}
+          <span>© {new Date().getFullYear()} InterviewMate AI</span>
+        </nav>
         <p className="lx-footer-note lx-version">Version {import.meta.env.VITE_APP_VERSION}</p>
       </footer>
     </main>

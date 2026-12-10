@@ -29,9 +29,9 @@ export function ProfileEditor({ profile, onChange, onContinue, onBack }: Props) 
     <main className="fade-in">
       <header className="step-head">
         <p className="eyebrow">Step 3 of 4 · Review profile</p>
-        <h2>
+        <h1>
           Is this <em>you?</em>
-        </h2>
+        </h1>
         <p>Here's what was organised from your materials. Correct anything that's wrong or missing; your practice answers will be built from this profile.</p>
       </header>
 

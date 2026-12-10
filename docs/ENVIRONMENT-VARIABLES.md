@@ -52,6 +52,12 @@ The secret key and the webhook secret must both be test or both be live. A misma
   - Resume and profile features stay off. They need `GEMINI_TIER=paid` **and** a Pro membership.
 - Set `paid` only when the API key belongs to a Google Cloud project with billing turned on, and after you have read Google's terms for paid use. Changing the word alone does not change how Google treats the data.
 
+## Contact (optional)
+
+| Variable | Read by | Secret? | Value |
+|---|---|---|---|
+| `VITE_SUPPORT_EMAIL` | Browser: Privacy, Terms and Refunds pages | No: it is shown on the site | The public email where learners send privacy questions and refund requests. Without it, those pages point to **My account** (where people can delete their account). PayMongo and the Data Privacy Act expect a real contact, so set it before taking live payments |
+
 ## Set automatically
 
 | Variable | Notes |
