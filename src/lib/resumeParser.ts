@@ -128,9 +128,11 @@ interface Block {
 function blocks(lines: string[]): Block[] {
   const out: Block[] = [];
   let cur: Block | null = null;
+  // A blank line usually ends an entry, but some files put one after every line: decide when the next line arrives.
+  let gap = false;
   for (const raw of lines) {
     if (raw === "") {
-      if (cur && (cur.bullets.length || cur.header.length >= 2)) cur = null;
+      gap = true;
       continue;
     }
     const text = clean(raw);
@@ -141,6 +143,8 @@ function blocks(lines: string[]): Block[] {
     // Title-case lines such as "Certified Virtual Assistant" stay headers.
     const datedOrStarted = !!cur && (cur.bullets.length > 0 || cur.header.some((h) => splitPeriod(h).period !== ""));
     const actionLine = datedOrStarted && startsWithVerb(text) && /\s[a-z0-9]/.test(text) && splitPeriod(text).period === "";
+    if (gap && cur && !bullet && !actionLine && (cur.bullets.length || cur.header.length >= 2)) cur = null;
+    gap = false;
     if (bullet || (cur && cur.header.length > 0 && (longSentence || actionLine))) {
       if (!cur) {
         cur = { header: [], bullets: [] };

@@ -56,10 +56,18 @@ async function extractDocx(data: ArrayBuffer): Promise<string> {
   const mammoth = (await import("mammoth")).default;
   try {
     const result = await mammoth.extractRawText({ arrayBuffer: data });
-    return result.value;
+    return docxLines(result.value);
   } catch {
     throw new ExtractError("This Word file couldn't be read. Make sure it is a .docx file (not the older .doc format).");
   }
+}
+
+/**
+ * mammoth ends every paragraph with a blank line, so a Word resume looks like each line is its own block.
+ * One paragraph becomes one line; an empty paragraph (a real gap in the document) stays a blank line.
+ */
+export function docxLines(raw: string): string {
+  return raw.replace(/\r\n?/g, "\n").replace(/\n\n/g, "\n");
 }
 
 /**

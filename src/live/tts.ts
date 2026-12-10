@@ -110,7 +110,9 @@ export interface SpeakOptions {
   onSource?: (source: "mine" | "clip" | "browser") => void;
 }
 
-const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+// A 44-byte silent WAV served from the site itself (the security policy allows media only from the site and from
+// recordings made on this device, so a data: URL would be blocked).
+const SILENT_PATH = "voice/silent.wav";
 let player: HTMLAudioElement | null = null;
 let unlocked = false;
 let seq = 0;
@@ -130,7 +132,7 @@ function unlock() {
   if (unlocked || !audioOk()) return;
   unlocked = true;
   const a = audioEl();
-  a.src = SILENT;
+  a.src = `${base()}${SILENT_PATH}`;
   a.play().catch(() => undefined);
 }
 

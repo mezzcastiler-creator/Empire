@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DATE_RANGE, headingOf, parseResume, roleAndOrg, splitPeriod } from "../src/lib/resumeParser";
-import { joinPdfItems } from "../src/lib/extract";
+import { docxLines, joinPdfItems } from "../src/lib/extract";
 
 // Realistic resumes after redaction (contact details already replaced by placeholders).
 const CSR_TO_VA = `[NAME]
@@ -238,5 +238,33 @@ describe("resume parser: PDFs without bullet dots", () => {
     ].join("\n"));
     expect(profile.experience.map((e) => e.role)).toEqual(["Customer Service Representative", "Sales Assistant", "Certified Virtual Assistant"]);
     expect(profile.experience[0].highlights).toEqual(["Answered 60+ chat and email tickets a day in Zendesk", "Processed refunds and order changes for a US online retailer"]);
+  });
+});
+
+describe("resume parser: Word files and spaced-out text", () => {
+  // What mammoth returns for a Word resume: every paragraph ends with a blank line, and bullet points have no dot.
+  const MAMMOTH = [
+    "Ana Reyes", "", "EXPERIENCE", "", "Admin Assistant", "", "Bright Dental Clinic | March 2021 – Present", "",
+    "Managed patient bookings for 3 dentists in Google Calendar", "", "Answered 40+ calls and emails a day", "",
+    "Kept the supply inventory in Google Sheets", "", "", "", "Receptionist", "", "Cebu Doctors Hospital | 2019 – 2021", "",
+    "Greeted patients and kept the waiting list", "", "EDUCATION", "", "BS Office Administration, PUP, 2019", "",
+  ].join("\n");
+
+  it("turns Word paragraphs into lines and keeps real gaps", () => {
+    const text = docxLines(MAMMOTH);
+    expect(text).toContain("Admin Assistant\nBright Dental Clinic | March 2021 – Present\nManaged patient bookings");
+    expect(text).toContain("Kept the supply inventory in Google Sheets\n\nReceptionist");
+  });
+
+  it("reads each role with its duties, from Word text or from text with a blank line after every line", () => {
+    for (const text of [docxLines(MAMMOTH), MAMMOTH]) {
+      const { profile } = parseResume(text);
+      expect(profile.experience.map((e) => [e.role, e.organization])).toEqual([
+        ["Admin Assistant", "Bright Dental Clinic"],
+        ["Receptionist", "Cebu Doctors Hospital"],
+      ]);
+      expect(profile.experience[0].highlights).toHaveLength(3);
+      expect(profile.experience[1].highlights).toEqual(["Greeted patients and kept the waiting list"]);
+    }
   });
 });

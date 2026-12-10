@@ -166,6 +166,15 @@ describe("Cloudflare KV upload helpers", () => {
     const parsed = parseHeadersFile(headersFileFromNetlifyToml(readFileSync(new URL("../netlify.toml", import.meta.url), "utf8")));
     expect(parsed["X-Frame-Options"]).toBe("DENY");
     expect(parsed["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
+    // Sound plays from the site's own files and from recordings made on this device (blob:), nothing else.
+    expect(parsed["Content-Security-Policy"]).toContain("media-src 'self' blob:;");
+    expect(parsed["Content-Security-Policy"]).toContain("script-src 'self';");
+  });
+
+  it("plays the phone audio unlock from a site file, which the policy allows (no data: audio)", () => {
+    const tts = readFileSync(new URL("../src/live/tts.ts", import.meta.url), "utf8");
+    expect(tts).not.toMatch(/data:audio/);
+    expect(readFileSync(new URL("../public/voice/silent.wav", import.meta.url)).subarray(0, 4).toString()).toBe("RIFF");
   });
 
   it("uploads only new or changed files", async () => {
