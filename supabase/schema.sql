@@ -533,3 +533,189 @@ end;
 $$;
 revoke all on function public.interviewmate_bump_quota(text, integer) from public, anon, authenticated;
 grant execute on function public.interviewmate_bump_quota(text, integer) to service_role;
+
+-- 5. Pay by QR (v3.13). Members pay the owner's GCash, Maya or bank QR directly, then send the
+--    reference number. A submission never unlocks anything: the owner checks the payment in their
+--    own GCash, Maya or bank app and approves it. Only that approval extends Pro.
+--    Everything here is server-only (service role), and every review call names an admin who
+--    must be listed in site_admins.
+create table if not exists public.site_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.site_admins enable row level security;
+revoke all on public.site_admins from anon, authenticated;
+
+create table if not exists public.manual_payments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  plan_id text not null check (plan_id in ('pro-monthly', 'pro-annual')),
+  amount_php integer not null check (amount_php > 0),
+  method text not null check (method in ('gcash', 'maya', 'bank')),
+  reference_code text not null check (reference_code ~ '^[A-Z0-9]{6,32}$'),
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  review_note text check (review_note is null or char_length(review_note) <= 200),
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint manual_payments_reference_once unique (method, reference_code)
+);
+create index if not exists manual_payments_user_idx on public.manual_payments(user_id, created_at desc);
+create index if not exists manual_payments_status_idx on public.manual_payments(status, created_at desc);
+alter table public.manual_payments enable row level security;
+drop policy if exists "Members can read their own QR payments" on public.manual_payments;
+create policy "Members can read their own QR payments" on public.manual_payments
+  for select to authenticated using (auth.uid() = user_id);
+revoke all on public.manual_payments from anon;
+revoke insert, update, delete, truncate on public.manual_payments from authenticated;
+
+create or replace function public.interviewmate_is_site_admin(p_user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.site_admins where user_id = p_user_id);
+$$;
+
+-- A member sends a reference number. The amount comes from the server's price list, never the browser.
+create or replace function public.interviewmate_submit_manual_payment(
+  p_user_id uuid,
+  p_plan_id text,
+  p_amount integer,
+  p_method text,
+  p_reference text
+)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_reference text := upper(regexp_replace(coalesce(p_reference, ''), '[[:space:]-]', '', 'g'));
+begin
+  if p_user_id is null or p_plan_id is null or p_plan_id not in ('pro-monthly', 'pro-annual')
+     or p_amount is null or p_amount <= 0 or p_method is null or p_method not in ('gcash', 'maya', 'bank')
+     or v_reference !~ '^[A-Z0-9]{6,32}$' then
+    return 'invalid';
+  end if;
+  if (select count(*) from public.manual_payments where user_id = p_user_id and status = 'pending') >= 3 then
+    return 'too_many';
+  end if;
+  insert into public.manual_payments(user_id, plan_id, amount_php, method, reference_code)
+  values (p_user_id, p_plan_id, p_amount, p_method, v_reference)
+  on conflict on constraint manual_payments_reference_once do nothing;
+  if not found then
+    return 'duplicate';
+  end if;
+  return 'submitted';
+end;
+$$;
+
+-- The owner approves or rejects one pending submission. Approval adds 30 or 365 days, counted
+-- from today or from the end of the member's current Pro, whichever is later.
+create or replace function public.interviewmate_review_manual_payment(
+  p_admin_id uuid,
+  p_id uuid,
+  p_action text,
+  p_note text default null
+)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.manual_payments%rowtype;
+  v_days integer;
+  v_note text := nullif(left(btrim(coalesce(p_note, '')), 200), '');
+begin
+  if not public.interviewmate_is_site_admin(p_admin_id) then
+    return 'forbidden';
+  end if;
+  if p_action is null or p_action not in ('approve', 'reject') then
+    return 'invalid';
+  end if;
+  select * into v_row from public.manual_payments where id = p_id for update;
+  if not found then
+    return 'not_found';
+  end if;
+  if v_row.status <> 'pending' then
+    return 'already_' || v_row.status;
+  end if;
+  if p_action = 'reject' then
+    update public.manual_payments
+      set status = 'rejected', review_note = v_note, reviewed_at = now(), updated_at = now()
+      where id = p_id;
+    return 'rejected';
+  end if;
+  if v_row.user_id is null then
+    return 'no_member';
+  end if;
+  v_days := case v_row.plan_id when 'pro-annual' then 365 else 30 end;
+  update public.manual_payments
+    set status = 'approved', review_note = v_note, reviewed_at = now(), updated_at = now()
+    where id = p_id;
+  insert into public.subscriptions(
+    user_id, plan_id, status, amount_php, currency, current_period_end,
+    last_checkout_session_id, last_payment_id, updated_at
+  ) values (
+    v_row.user_id, v_row.plan_id, 'active', v_row.amount_php, 'PHP',
+    now() + make_interval(days => v_days),
+    'QR-' || v_row.id::text, v_row.method || '-' || v_row.reference_code, now()
+  )
+  on conflict (user_id) do update set
+    plan_id = excluded.plan_id,
+    status = 'active',
+    amount_php = excluded.amount_php,
+    currency = 'PHP',
+    current_period_end = greatest(coalesce(subscriptions.current_period_end, now()), now()) + make_interval(days => v_days),
+    last_checkout_session_id = excluded.last_checkout_session_id,
+    last_payment_id = excluded.last_payment_id,
+    updated_at = now();
+  return 'approved';
+end;
+$$;
+
+-- The owner's review list, with each member's sign-in email so the owner knows who paid.
+create or replace function public.interviewmate_list_manual_payments(
+  p_admin_id uuid,
+  p_status text default 'pending',
+  p_limit integer default 50
+)
+returns table (
+  id uuid,
+  created_at timestamptz,
+  plan_id text,
+  amount_php integer,
+  method text,
+  reference_code text,
+  status text,
+  review_note text,
+  reviewed_at timestamptz,
+  member_email text
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select m.id, m.created_at, m.plan_id, m.amount_php, m.method, m.reference_code, m.status,
+         m.review_note, m.reviewed_at, u.email::text
+  from public.manual_payments m
+  left join auth.users u on u.id = m.user_id
+  where public.interviewmate_is_site_admin(p_admin_id)
+    and (p_status = 'all' or m.status = p_status)
+  order by m.created_at desc
+  limit least(greatest(coalesce(p_limit, 50), 1), 200);
+$$;
+
+revoke all on function public.interviewmate_is_site_admin(uuid) from public, anon, authenticated;
+revoke all on function public.interviewmate_submit_manual_payment(uuid, text, integer, text, text) from public, anon, authenticated;
+revoke all on function public.interviewmate_review_manual_payment(uuid, uuid, text, text) from public, anon, authenticated;
+revoke all on function public.interviewmate_list_manual_payments(uuid, text, integer) from public, anon, authenticated;
+grant execute on function public.interviewmate_is_site_admin(uuid) to service_role;
+grant execute on function public.interviewmate_submit_manual_payment(uuid, text, integer, text, text) to service_role;
+grant execute on function public.interviewmate_review_manual_payment(uuid, uuid, text, text) to service_role;
+grant execute on function public.interviewmate_list_manual_payments(uuid, text, integer) to service_role;

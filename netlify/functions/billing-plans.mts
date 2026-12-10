@@ -1,6 +1,7 @@
 import type { Config } from "@netlify/functions";
 import { json, throttle } from "../lib/guard";
 import { configuredPaymentMethods, planPricePhp } from "../lib/plans";
+import { enabledQrMethods } from "../../shared/manual-pay";
 
 export default async (req: Request) => {
   if (req.method !== "GET") return json({ error: "Method not allowed." }, 405);
@@ -19,9 +20,12 @@ export default async (req: Request) => {
   // Pro Academy and the local live-interview coach can work without a paid LLM.
   // Paid Gemini is an optional privacy-preserving enhancement for generative answers on real profiles.
   const checkoutReady = accounts && payments;
+  // Pay by QR: the owner's own QR codes, approved by hand at /admin. Used when PayMongo is not set up.
+  const qrMethods = enabledQrMethods().map((method) => method.id);
   return json({
     currency: "PHP",
     checkoutReady,
+    qr: { ready: accounts && qrMethods.length > 0, methods: qrMethods },
     setup: { accounts, payments, privateAI, missing },
     plans: {
       "pro-monthly": { amountPhp: planPricePhp("pro-monthly"), days: 30 },

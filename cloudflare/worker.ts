@@ -10,6 +10,7 @@
 import process from "node:process";
 import academyContent from "../netlify/functions/academy-content.mts";
 import accountDelete from "../netlify/functions/account-delete.mts";
+import adminPayments from "../netlify/functions/admin-payments.mts";
 import billingHistory from "../netlify/functions/billing-history.mts";
 import billingPlans from "../netlify/functions/billing-plans.mts";
 import billingStatus from "../netlify/functions/billing-status.mts";
@@ -19,6 +20,7 @@ import createCheckout from "../netlify/functions/create-checkout.mts";
 import fetchPage from "../netlify/functions/fetch-page.mts";
 import generate from "../netlify/functions/generate.mts";
 import learnerProgress from "../netlify/functions/learner-progress.mts";
+import manualPayment from "../netlify/functions/manual-payment.mts";
 import paymongoWebhook from "../netlify/functions/paymongo-webhook.mts";
 import setupCheck from "../netlify/functions/setup-check.mts";
 import status from "../netlify/functions/status.mts";
@@ -31,6 +33,7 @@ const asHandler = (fn: unknown) => fn as Handler;
 export const ROUTES: Record<string, Handler> = {
   "/api/academy-content": asHandler(academyContent),
   "/api/account-delete": asHandler(accountDelete),
+  "/api/admin-payments": asHandler(adminPayments),
   "/api/billing-history": asHandler(billingHistory),
   "/api/billing-plans": asHandler(billingPlans),
   "/api/billing-status": asHandler(billingStatus),
@@ -40,6 +43,7 @@ export const ROUTES: Record<string, Handler> = {
   "/api/fetch-page": asHandler(fetchPage),
   "/api/generate": asHandler(generate),
   "/api/learner-progress": asHandler(learnerProgress),
+  "/api/manual-payment": asHandler(manualPayment),
   "/api/paymongo-webhook": asHandler(paymongoWebhook),
   "/api/setup-check": asHandler(setupCheck),
   "/api/status": asHandler(status),

@@ -223,3 +223,104 @@ describe("billing SQL on a real Postgres", () => {
     expect(kept.user_id).toBeNull();
   });
 });
+
+describe("pay by QR (manual payments)", () => {
+  const MEMBER = "33333333-3333-4333-8333-333333333333";
+  const OTHER = "44444444-4444-4444-8444-444444444444";
+  const OWNER = "55555555-5555-4555-8555-555555555555";
+
+  const submit = async (ref: string, user = MEMBER, method = "gcash", plan = "pro-monthly", amount = 399) =>
+    (await db.query<{ r: string }>("select public.interviewmate_submit_manual_payment($1, $2, $3, $4, $5) as r", [user, plan, amount, method, ref])).rows[0].r;
+  const review = async (id: string, action: string, admin = OWNER, note: string | null = null) =>
+    (await db.query<{ r: string }>("select public.interviewmate_review_manual_payment($1, $2, $3, $4) as r", [admin, id, action, note])).rows[0].r;
+  const idOf = async (ref: string) =>
+    (await db.query<{ id: string }>("select id from public.manual_payments where reference_code = $1", [ref])).rows[0].id;
+
+  beforeAll(async () => {
+    await db.exec(`insert into auth.users(id, email) values ('${MEMBER}', 'member@example.test'), ('${OTHER}', 'other@example.test'), ('${OWNER}', 'owner@example.test');
+      insert into public.site_admins(user_id) values ('${OWNER}');`);
+  });
+
+  it("browsers cannot write payments, read the admin list or call the payment functions", async () => {
+    await expect(asUser(MEMBER, `insert into public.manual_payments(user_id, plan_id, amount_php, method, reference_code) values ('${MEMBER}', 'pro-monthly', 1, 'gcash', 'AAAAAAAA')`)).rejects.toThrow(/permission denied/);
+    await expect(asUser(MEMBER, "select user_id from public.site_admins")).rejects.toThrow(/permission denied/);
+    await expect(asUser(MEMBER, `select public.interviewmate_submit_manual_payment('${MEMBER}', 'pro-monthly', 399, 'gcash', '1234567890123')`)).rejects.toThrow(/permission denied/);
+    await expect(asUser(OWNER, `select public.interviewmate_review_manual_payment('${OWNER}', gen_random_uuid(), 'approve')`)).rejects.toThrow(/permission denied/);
+    await expect(asUser(OWNER, `select * from public.interviewmate_list_manual_payments('${OWNER}')`)).rejects.toThrow(/permission denied/);
+  });
+
+  it("records a reference once, cleans spaces and refuses bad input", async () => {
+    expect(await submit("1234 567 890123")).toBe("submitted");
+    expect(await idOf("1234567890123")).toBeTruthy();
+    expect(await submit("1234-567-890123")).toBe("duplicate");
+    expect(await submit("1234567890123", OTHER)).toBe("duplicate");
+    expect(await submit("1234567890123", MEMBER, "maya")).toBe("submitted");
+    expect(await submit("abc")).toBe("invalid");
+    expect(await submit("Ref No. 123456")).toBe("invalid");
+    expect(await submit("1111111111111", MEMBER, "paypal")).toBe("invalid");
+    expect(await submit("1111111111111", MEMBER, "gcash", "pro-lifetime")).toBe("invalid");
+    expect(await submit("1111111111111", MEMBER, "gcash", "pro-monthly", 0)).toBe("invalid");
+  });
+
+  it("allows at most three waiting submissions per member", async () => {
+    expect(await submit("2222222222222")).toBe("submitted");
+    expect(await submit("3333333333333")).toBe("too_many");
+  });
+
+  it("members see only their own submissions", async () => {
+    expect(await submit("9999999999999", OTHER)).toBe("submitted");
+    const mine = await asUser<{ reference_code: string }>(MEMBER, "select reference_code from public.manual_payments order by reference_code");
+    expect(mine.map((row) => row.reference_code)).toEqual(["1234567890123", "1234567890123", "2222222222222"]);
+  });
+
+  it("only a listed admin can review or list", async () => {
+    const id = await idOf("2222222222222");
+    expect(await review(id, "approve", MEMBER)).toBe("forbidden");
+    expect((await db.query("select * from public.interviewmate_list_manual_payments($1)", [MEMBER])).rows).toEqual([]);
+    const list = (await db.query<{ reference_code: string; member_email: string }>("select reference_code, member_email from public.interviewmate_list_manual_payments($1)", [OWNER])).rows;
+    expect(list).toHaveLength(4);
+    expect(list.find((row) => row.reference_code === "9999999999999")?.member_email).toBe("other@example.test");
+    expect(await periodEnd(MEMBER)).toBe(0);
+  });
+
+  it("approval turns on Pro once, and a second approval of the same payment does nothing", async () => {
+    const id = await idOf("2222222222222");
+    expect(await review(id, "approve")).toBe("approved");
+    const sub = (await db.query<{ status: string; plan_id: string }>("select status, plan_id from public.subscriptions where user_id = $1", [MEMBER])).rows[0];
+    expect(sub).toEqual({ status: "active", plan_id: "pro-monthly" });
+    const days = (await periodEnd(MEMBER) - Date.now()) / 86400000;
+    expect(days).toBeGreaterThan(29.9);
+    expect(days).toBeLessThan(30.1);
+    expect(await review(id, "approve")).toBe("already_approved");
+    expect(await review(id, "reject")).toBe("already_approved");
+    expect((await periodEnd(MEMBER) - Date.now()) / 86400000).toBeLessThan(30.1);
+  });
+
+  it("a yearly approval adds 365 days after the current Pro period", async () => {
+    await db.query("delete from public.manual_payments where user_id = $1 and status = 'pending'", [MEMBER]);
+    expect(await submit("4444444444444", MEMBER, "bank", "pro-annual", 3990)).toBe("submitted");
+    expect(await review(await idOf("4444444444444"), "approve")).toBe("approved");
+    const days = (await periodEnd(MEMBER) - Date.now()) / 86400000;
+    expect(days).toBeGreaterThan(394.9);
+    expect(days).toBeLessThan(395.1);
+  });
+
+  it("rejection keeps a short note and never touches membership", async () => {
+    const id = await idOf("9999999999999");
+    expect(await review(id, "maybe")).toBe("invalid");
+    expect(await review(id, "reject", OWNER, `  ${"x".repeat(250)}  `)).toBe("rejected");
+    const row = (await db.query<{ status: string; review_note: string }>("select status, review_note from public.manual_payments where id = $1", [id])).rows[0];
+    expect(row.status).toBe("rejected");
+    expect(row.review_note).toHaveLength(200);
+    expect(await periodEnd(OTHER)).toBe(0);
+    expect(await review(id, "approve")).toBe("already_rejected");
+  });
+
+  it("a payment whose member deleted their account can no longer be approved", async () => {
+    expect(await submit("5555555555555", OTHER)).toBe("submitted");
+    await db.exec(`delete from auth.users where id = '${OTHER}'`);
+    const id = await idOf("5555555555555");
+    expect((await db.query<{ user_id: string | null }>("select user_id from public.manual_payments where id = $1", [id])).rows[0].user_id).toBeNull();
+    expect(await review(id, "approve")).toBe("no_member");
+  });
+});

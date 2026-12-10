@@ -2,6 +2,7 @@
 // It reports only states and plain hints. It never returns a key, a secret or part of one.
 
 import { redeployHint, settingsPlace } from "./hosting";
+import { enabledQrMethods, QR_METHODS } from "../../shared/manual-pay";
 
 type Env = Record<string, string | undefined>;
 
@@ -19,7 +20,7 @@ export interface SetupCheck {
 export interface SetupReport {
   accountsReady: boolean;
   paymentsReady: boolean;
-  paymentMode: "test" | "live" | "none";
+  paymentMode: "test" | "live" | "qr" | "none";
   checks: SetupCheck[];
 }
 
@@ -64,7 +65,12 @@ async function probe(fetchImpl: typeof fetch, url: string, init: RequestInit): P
   }
 }
 
-export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typeof fetch = fetch): Promise<SetupReport> {
+export async function runSetupCheck(
+  env: Env,
+  siteOrigin: string,
+  fetchImpl: typeof fetch = fetch,
+  qrMethodIds: string[] = enabledQrMethods().map((method) => method.id),
+): Promise<SetupReport> {
   const checks: SetupCheck[] = [];
   const place = settingsPlace(env);
   const add = (area: CheckArea, id: string, state: CheckState, title: string, detail: string) => checks.push({ id, area, state, title, detail });
@@ -171,10 +177,36 @@ export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typ
     }
   }
 
+  // ---- Payments by QR (owner approves each one) ----
+  let qrReady = false;
+  const qrLabels = QR_METHODS.filter((method) => qrMethodIds.includes(method.id)).map((method) => method.label);
+  if (qrLabels.length) {
+    add("payments", "qr-methods", "ok", `QR payments are on: ${qrLabels.join(", ")}`,
+      "Members pay your QR and send the reference number. Check each one in your own app, then approve it at /admin. Pro turns on only after you approve.");
+    if (schemaOk) {
+      const headers = { apikey: service!, Authorization: `Bearer ${service}` };
+      const table = await probe(fetchImpl, `${serverUrl}/rest/v1/manual_payments?select=id&limit=1`, { method: "HEAD", headers });
+      const admins = await probe(fetchImpl, `${serverUrl}/rest/v1/site_admins?select=user_id&limit=1`, { headers });
+      if (table.status !== 200 || admins.status !== 200) {
+        add("payments", "qr-database", "fix", "The QR payment tables are not set up", "In Supabase, SQL Editor, run supabase/schema.sql again. It is safe to run more than once and keeps existing members.");
+      } else if (!Array.isArray(admins.body) || admins.body.length === 0) {
+        add("payments", "qr-admin", "missing", "No admin account yet", "Sign up on the site with your own email, then add that account to the site_admins table (docs/QR-PAYMENTS.md shows how). Only admins can approve payments.");
+      } else {
+        qrReady = true;
+        add("payments", "qr-admin", "ok", "An admin can approve payments", "Open /admin while signed in to review payments.");
+      }
+    }
+  } else {
+    add("payments", "qr-methods", "info", "QR payments are off", "Add your GCash, Maya or bank QR image (docs/QR-PAYMENTS.md) to take payments without a payment provider.");
+  }
+
   // ---- Payments (PayMongo) ----
   const mode = paymongoKeyMode(env.PAYMONGO_SECRET_KEY?.trim());
   const webhookSecret = env.PAYMONGO_WEBHOOK_SECRET?.trim();
-  if (mode === "missing") {
+  const paymongoOptional = qrLabels.length > 0 && mode === "missing" && !webhookSecret;
+  if (paymongoOptional) {
+    add("payments", "paymongo-key", "info", "PayMongo is off (optional)", "Not needed while you take QR payments. Add PAYMONGO_SECRET_KEY and PAYMONGO_WEBHOOK_SECRET only if you want automatic checkout later.");
+  } else if (mode === "missing") {
     add("payments", "paymongo-key", "missing", "PAYMONGO_SECRET_KEY is missing", `Add your PayMongo test secret key (it starts with sk_test_) as a secret in ${place}.`);
   } else if (mode === "wrong") {
     add("payments", "paymongo-key", "fix", "PAYMONGO_SECRET_KEY is not a secret key", "Use the key that starts with sk_test_ (for testing) or sk_live_. The pk_ key is the public one and will not work here.");
@@ -184,7 +216,9 @@ export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typ
     add("payments", "paymongo-key", "ok", "PayMongo test key is set", "Test payments will not charge real money.");
   }
 
-  if (!webhookSecret) {
+  if (paymongoOptional) {
+    // QR payments are in use; no PayMongo settings are expected.
+  } else if (!webhookSecret) {
     add("payments", "webhook-secret", "missing", "PAYMONGO_WEBHOOK_SECRET is missing", `Create the webhook (see below) and paste its signing secret (starts with whsk_) as a secret in ${place}.`);
   } else if (!webhookSecret.startsWith("whsk_")) {
     add("payments", "webhook-secret", "fix", "PAYMONGO_WEBHOOK_SECRET does not look right", "It is the webhook's own secret and starts with whsk_. It is not the sk_ key.");
@@ -239,6 +273,9 @@ export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typ
   }
 
   const accountsReady = missingAccountVars.length === 0 && authReachable && schemaOk && !checks.some((c) => c.area === "accounts" && c.state === "fix");
-  const paymentsReady = accountsReady && webhookOk && !checks.some((c) => (c.area === "payments" || c.area === "safety") && c.state === "fix");
-  return { accountsReady, paymentsReady, paymentMode: mode === "test" || mode === "live" ? mode : "none", checks };
+  const noFixes = !checks.some((c) => (c.area === "payments" || c.area === "safety") && c.state === "fix");
+  const paymongoReady = accountsReady && webhookOk && noFixes;
+  const paymentsReady = paymongoReady || (accountsReady && qrReady && noFixes);
+  const paymentMode = paymongoReady && (mode === "test" || mode === "live") ? mode : paymentsReady ? "qr" : "none";
+  return { accountsReady, paymentsReady, paymentMode, checks };
 }
