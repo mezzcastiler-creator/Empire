@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { AnswerStyle, CopilotSuggestion } from "../../shared/types";
 import { highlightSegments } from "../lib/highlight";
+import { speak, stopSpeaking, ttsSupported } from "../live/tts";
 import { CopyButton, Icon, Notice } from "./ui";
 
 export interface SuggestionItem {
@@ -24,6 +25,12 @@ export interface SuggestionItem {
   style?: AnswerStyle;
   /** Why a local draft was shown instead of an AI answer (timeout, offline, busy…). */
   fallbackNote?: string;
+  /** The AI is improving the quick answer in the background. */
+  enhancing?: boolean;
+  /** The quick on-device answer, kept after an AI answer replaced it. */
+  quickDraft?: CopilotSuggestion;
+  /** The earlier question when this one is a follow-up ("Tell me more"). */
+  followUpOf?: string;
 }
 
 const SUPPORT = {
@@ -85,23 +92,54 @@ interface Props {
   latest?: boolean;
   /** The main answer in the live workspace: largest type and the full action row. */
   hero?: boolean;
+  /** Hide the question inside the card (the live screen shows it just above). */
+  hideQuestion?: boolean;
   onRegenerate?: (style?: AnswerStyle) => void;
 }
 
-export function SuggestionCard({ item, latest, hero, onRegenerate }: Props) {
-  const s = item.suggestion;
+/** "Read aloud": plays the answer only when the person taps it, never by itself. */
+function ReadAloud({ text }: { text: string }) {
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => () => stopSpeaking(), []);
+  if (!ttsSupported()) return null;
+  return (
+    <button
+      className="btn btn-ghost btn-sm"
+      aria-pressed={playing}
+      onClick={() => {
+        if (playing) {
+          stopSpeaking();
+          setPlaying(false);
+          return;
+        }
+        speak(text, { role: "coach", mine: false, onStart: () => setPlaying(true), onEnd: () => setPlaying(false) });
+      }}
+    >
+      <Icon name={playing ? "stop" : "volume"} size={15} /> {playing ? "Stop" : "Read aloud"}
+    </button>
+  );
+}
+
+export function SuggestionCard({ item, latest, hero, hideQuestion, onRegenerate }: Props) {
+  const [showQuick, setShowQuick] = useState(false);
+  const s = showQuick && item.quickDraft ? item.quickDraft : item.suggestion;
+  const isLocal = Boolean(item.localDraft || (showQuick && item.quickDraft));
   const [showAlt, setShowAlt] = useState(false);
   const shown = showAlt && s?.alternative ? s.alternative : s?.answer ?? "";
   const phrases = useMemo(() => (showAlt ? [] : (s?.verified ?? []).map((v) => v.text)), [s, showAlt]);
   const busy = item.status === "loading";
+  const kind = isLocal ? "local" : item.illustrative ? "illustrative" : "ai";
 
   return (
-    <article className={`sugg fade-in ${latest ? "latest" : ""} ${hero ? "hero-answer" : ""}`} aria-live={latest ? "polite" : undefined} aria-busy={busy}>
-      <div className="sugg-q">
-        <p className="label">Interviewer's question</p>
-        <p>{s?.question || item.question}</p>
-        {!!item.duplicateHits && <p className="small faint" style={{ marginTop: 4, fontWeight: 500 }}>Heard again: reused this answer instead of asking the AI twice.</p>}
-      </div>
+    <article className={`sugg fade-in ${latest ? "latest" : ""} ${hero ? "hero-answer" : ""} is-${kind}`} aria-live={latest ? "polite" : undefined} aria-busy={busy}>
+      {!hideQuestion && (
+        <div className="sugg-q">
+          <p className="label">{item.followUpOf ? "Follow-up question" : "Interviewer's question"}</p>
+          <p>{s?.question || item.question}</p>
+          {item.followUpOf && <p className="small faint" style={{ marginTop: 4 }}>Follow-up to: “{item.followUpOf}”</p>}
+          {!!item.duplicateHits && <p className="small faint" style={{ marginTop: 4, fontWeight: 500 }}>Heard again: reused this answer instead of asking the AI twice.</p>}
+        </div>
+      )}
 
       {busy && (
         <div className="sugg-loading" role="status">
@@ -120,17 +158,45 @@ export function SuggestionCard({ item, latest, hero, onRegenerate }: Props) {
 
       {item.status === "done" && s && (
         <div className="sugg-body">
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-            {!item.localDraft && <span className={`badge ${SUPPORT[s.support].cls}`}>{SUPPORT[s.support].label}</span>}
-            {item.localDraft ? <span className="badge sample">Local practice draft · not AI</span> : item.illustrative ? <span className="badge sample">Illustrative example · not live AI</span> : <span className="badge">AI-generated</span>}
+          <div className="sugg-status">
+            {kind === "local" ? (
+              <span className="badge sample" title="Made in your browser from your profile, in milliseconds. Not generative AI.">Quick answer · made on this device, not AI</span>
+            ) : kind === "illustrative" ? (
+              <span className="badge sample">Illustrative example · not live AI</span>
+            ) : (
+              <span className="badge ai">AI-enhanced answer</span>
+            )}
+            {kind === "ai" && <span className={`badge ${SUPPORT[s.support].cls}`}>{SUPPORT[s.support].label}</span>}
             {item.style && item.style !== "default" && <span className="badge">{STYLE_LABEL[item.style]}</span>}
+            {item.enhancing && (
+              <span className="enhancing" role="status">
+                <span className="dots"><i /><i /><i /></span> {item.retrying ? "Connection dropped, trying once more…" : "Improving with AI…"}
+              </span>
+            )}
           </div>
-          {item.fallbackNote && <p className="small faint sugg-fallback" role="note">{item.fallbackNote}</p>}
-          <p className="label">{showAlt ? "Honest alternative" : "Suggested answer"}</p>
           <p className="sugg-answer" key={shown}>
             <AnswerText text={shown} phrases={phrases} animate={Boolean(latest)} />
           </p>
+          {hero && (
+            <div className="answer-actions answer-actions-top">
+              <CopyButton text={shown} label="Copy" />
+              <ReadAloud text={shown} />
+              {onRegenerate && (
+                <>
+                  <button className="btn btn-ghost btn-sm" onClick={() => onRegenerate("shorter")}>Shorter</button>
+                  <button className="btn btn-ghost btn-sm" onClick={() => onRegenerate("simpler")}>Simpler English</button>
+                  <button className="btn btn-text btn-sm" onClick={() => onRegenerate("default")}><Icon name="refresh" size={15} /> Regenerate</button>
+                </>
+              )}
+            </div>
+          )}
+          {item.fallbackNote && <p className="small faint sugg-fallback" role="note">{item.fallbackNote}</p>}
           {phrases.length > 0 && <p className="small faint" style={{ margin: "8px 0 0" }}>Underlined phrases are verified against your resume.</p>}
+          {item.quickDraft && (
+            <button className="btn btn-text btn-sm" style={{ marginLeft: -6, marginTop: 6 }} onClick={() => setShowQuick(!showQuick)}>
+              {showQuick ? "Show the AI-enhanced answer" : "Show the quick answer from your profile"}
+            </button>
+          )}
           {s.alternative && (
             <button className="btn btn-text btn-sm" style={{ marginLeft: -6, marginTop: 6 }} onClick={() => setShowAlt(!showAlt)}>
               {showAlt ? "Show the original suggestion" : "Show an honest alternative using only verified facts"}
@@ -138,20 +204,20 @@ export function SuggestionCard({ item, latest, hero, onRegenerate }: Props) {
           )}
 
           <div className="sugg-meta">
-            {s.keyPoints.length > 0 && !showAlt && (
-              <div>
-                <p className="label">Key points</p>
-                <ul>{s.keyPoints.map((k, i) => <li key={i}>{k}</li>)}</ul>
-              </div>
-            )}
             <div>
-              <p className="label">{item.localDraft ? "Profile details used locally" : "Based on (from your resume)"}</p>
+              <p className="label">{isLocal ? "From your profile (used on this device)" : "Based on (from your resume)"}</p>
               {s.evidence.length ? (
                 <ul className="evidence">{s.evidence.map((k, i) => <li key={i}>“{k}”</li>)}</ul>
               ) : (
                 <p className="small muted" style={{ margin: 0 }}>No matching detail was found in the profile for this answer.</p>
               )}
             </div>
+            {s.keyPoints.length > 0 && !showAlt && (
+              <div>
+                <p className="label">Key points</p>
+                <ul>{s.keyPoints.map((k, i) => <li key={i}>{k}</li>)}</ul>
+              </div>
+            )}
             {s.unsupported.length > 0 && !showAlt && (
               <div className="flags">
                 <p className="label" style={{ color: "#8a5a12" }}>Couldn't verify: don't say these unless they're true</p>
@@ -166,39 +232,34 @@ export function SuggestionCard({ item, latest, hero, onRegenerate }: Props) {
             )}
             {s.missingEvidence && (
               <Notice kind="warn">
-                <p><b>Missing evidence:</b> {s.missingEvidence}</p>
+                <p><b>Check before you say it:</b> {s.missingEvidence}</p>
               </Notice>
             )}
           </div>
         </div>
       )}
 
-      {(item.status === "done" || item.status === "error") && (
-        <div className={hero ? "answer-actions" : "sugg-tools"}>
-          {s ? <CopyButton text={shown} label="Copy answer" /> : hero ? null : <span />}
+      {(item.status === "done" || item.status === "error") && !hero && (
+        <div className="sugg-tools">
+          {s ? <CopyButton text={shown} label="Copy answer" /> : <span />}
           {onRegenerate && (
             <button className="btn btn-text btn-sm" onClick={() => onRegenerate("default")}>
               <Icon name="refresh" size={16} /> Regenerate
             </button>
           )}
-          {onRegenerate && hero && s && (
-            <>
-              <button className="btn btn-ghost btn-sm" onClick={() => onRegenerate("shorter")}>
-                Shorter answer
-              </button>
-              <button className="btn btn-ghost btn-sm" onClick={() => onRegenerate("simpler")}>
-                Simpler answer
-              </button>
-            </>
-          )}
-          {item.status === "done" && !item.illustrative && item.clientMs !== undefined && (
-            <span className="timing">
-              Answered in {secs(item.clientMs)}
-              {s?.timing ? ` · AI ${secs(s.timing.modelMs)}` : ""}
-              {item.attempts && item.attempts > 1 ? " · after 1 retry" : ""}
-            </span>
-          )}
         </div>
+      )}
+      {item.status === "error" && hero && onRegenerate && (
+        <div className="answer-actions">
+          <button className="btn btn-primary btn-sm" onClick={() => onRegenerate("default")}><Icon name="refresh" size={15} /> Try again</button>
+        </div>
+      )}
+      {item.status === "done" && !item.illustrative && item.clientMs !== undefined && (
+        <p className="timing sugg-timing">
+          {isLocal ? `Quick answer in ${secs(item.clientMs)}` : `AI answer in ${secs(item.clientMs)}`}
+          {!isLocal && s?.timing ? ` · model ${secs(s.timing.modelMs)}` : ""}
+          {item.attempts && item.attempts > 1 ? " · after 1 retry" : ""}
+        </p>
       )}
     </article>
   );

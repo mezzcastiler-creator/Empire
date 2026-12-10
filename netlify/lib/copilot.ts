@@ -68,6 +68,7 @@ export function buildCopilotPrompt(req: CopilotRequest): { system: string; user:
 - "keyPoints": 2–3 cues of at most 6 words each, so the candidate can glance and speak in their own words.
 - Use ONLY facts from the numbered SOURCES. Never invent employers, clients, tools, dates, numbers, results or responsibilities.
 - List every factual statement about the candidate in "claims", each with the ONE source id that supports it (e.g. "S4"). If nothing supports it, use "" as the source.
+- Practice, course, training, volunteer, sample or fictional projects (marked that way in SOURCES) are described as practice, never as paid client work, a job or an employer. Do not imply the candidate has paid experience they do not list.
 - No relevant experience? Say so honestly in the answer and bridge to real transferable experience. Explain the gap in "missingEvidence" and give an honest "alternative" built only from cited sources.
 - Provide "alternativeClaims" for every factual statement in the alternative, citing its source line exactly as for "claims".
 - Absence from a resume is NOT proof the candidate lacks a skill. Say "this isn't listed in the profile" and invite the candidate to confirm; do not claim "I have never used X" unless the candidate explicitly confirmed that.

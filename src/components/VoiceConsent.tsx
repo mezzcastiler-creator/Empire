@@ -3,7 +3,7 @@ import { speechProvider } from "../live/speech";
 import { Icon } from "./ui";
 
 /** Separate, explicit notice for voice processing. Shown before the microphone can be started. */
-export function VoiceConsent({ onAccept, onCancel }: { onAccept: () => void; onCancel?: () => void }) {
+export function VoiceConsent({ onAccept, onCancel, aiAnswers = false }: { onAccept: () => void; onCancel?: () => void; aiAnswers?: boolean }) {
   const p = speechProvider();
   const [ok, setOk] = useState(false);
   return (
@@ -26,13 +26,22 @@ export function VoiceConsent({ onAccept, onCancel }: { onAccept: () => void; onC
           {p.leavesDevice === "yes"
             ? "Yes. The browser streams it to that speech service to transcribe it."
             : "Probably. Most browsers send audio to an online service, and this browser doesn't say which."}{" "}
-          When you ask for an answer, only the <b>text</b> of the question (plus a little preceding text) and your reviewed profile are sent to Google's Gemini
-          API.
+          {aiAnswers ? (
+            <>
+              Each answer is first made on this device. To improve it, only the <b>text</b> of the question (plus a little preceding text) and your reviewed profile are
+              then sent to Google's Gemini API, on the paid Gemini plan this site's owner set up.
+            </>
+          ) : (
+            <>Answers are made on this device from your reviewed profile. Your profile and the question text are not sent to an AI service.</>
+          )}
         </dd>
         <dt>What InterviewMate stores</dt>
         <dd>Nothing. No audio, no transcripts, no answers. Everything stays in this page's memory and disappears when you close it.</dd>
         <dt>Your control</dt>
-        <dd>Tap Stop at any time. Listening also stops by itself when you leave this page, and only restarts when you tap again.</dd>
+        <dd>
+          Tap Stop at any time. While listening, the screen is kept on. If you switch to another app or tab, listening pauses at once; it resumes by itself only if you
+          come back within 2 minutes, and never after you tapped Stop or left this screen.
+        </dd>
         <dt>Other people</dt>
         <dd>The interviewer's voice will be transcribed. Follow local recording and privacy laws, and the employer's rules on interview assistance.</dd>
       </dl>

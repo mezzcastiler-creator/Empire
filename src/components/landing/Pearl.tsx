@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useMotion } from "../../lib/motion";
+import { getMotionPref, useMotion } from "../../lib/motion";
 import type { PearlHandle } from "./pearlScene";
 
 function webglAvailable(): boolean {
@@ -12,8 +12,8 @@ function webglAvailable(): boolean {
 }
 
 /**
- * The hero pearl. A CSS pearl paints instantly and stays for reduced motion, low-power phones,
- * Data Saver and browsers without WebGL; elsewhere the real-time three.js pearl fades in over it.
+ * The hero pearl. A CSS pearl paints instantly and stays for phones, reduced motion, low-power
+ * devices, Data Saver and browsers without WebGL; elsewhere the real-time three.js pearl fades in over it.
  */
 export function Pearl({ scrollRef }: { scrollRef: { current: ((p: number) => void) | null } }) {
   const motion = useMotion();
@@ -23,7 +23,10 @@ export function Pearl({ scrollRef }: { scrollRef: { current: ((p: number) => voi
   useEffect(() => {
     const el = host.current;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    if (!el || motion !== "full" || saveData || !webglAvailable()) return;
+    // Phones keep the CSS pearl: no 136 KB three.js download and no WebGL work while scrolling.
+    // Someone who turns on "full motion" in settings still gets the 3D pearl.
+    const phone = matchMedia("(max-width: 760px) and (pointer: coarse)").matches;
+    if (!el || motion !== "full" || saveData || (phone && getMotionPref() !== "full") || !webglAvailable()) return;
     let handle: PearlHandle | null = null;
     let cancelled = false;
     const small = matchMedia("(max-width: 760px)").matches;

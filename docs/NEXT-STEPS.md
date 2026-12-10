@@ -2,6 +2,13 @@
 
 Read this first when you come back. It says what is done and what is next.
 
+## Done: v3.11.1 live interview repair (branch `claude/bold-planck-36uecy`)
+- One-tap live interview: finds questions (including paused and follow-up ones) and answers them by itself; honest mic health; screen kept on; answer-first layout.
+- "Watch a live demonstration" (simulated, labelled) and "Practise with your own background".
+- Phone home page JavaScript 310 KB to 105 KB.
+- Live on Cloudflare (version `cb550f35`). Reports: `V3.11-FULL-REPAIR-REPORT.md`; owner to-do: `OWNER-ACTIONS.md`.
+- Next: owner runs the 10-minute Android microphone test (`LIVE-INTERVIEW-TEST-REPORT.md`), then adds PayMongo test keys.
+
 ## Done: v3.11.0 production repair (branch `claude/bold-planck-36uecy`)
 - Interview coach: practice (8 roles, 5 types, 3 levels), 12 lessons, progress; AI feedback that must quote the answer; quick check when AI is off.
 - Accounts: clear error messages, password meter, duplicate-email detection; one database file `supabase/schema.sql`.

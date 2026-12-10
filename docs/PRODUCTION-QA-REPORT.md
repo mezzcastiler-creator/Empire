@@ -1,5 +1,7 @@
 # Production QA report: v3.11.0
 
+> **Newer: v3.11.1 (live interview repair).** See `V3.11-FULL-REPAIR-REPORT.md`, `LIVE-INTERVIEW-TEST-REPORT.md`, `PRODUCTION-AUTH-PAYMENT-STATUS.md`, `PERFORMANCE-REPORT.md`, `OWNER-ACTIONS.md` and `CHANGELOG-v3.11.1.md`. This file is kept for history.
+
 Date: 2026-12-10 · Branch `claude/bold-planck-36uecy` · **Live site: https://app.interviewmate-ai.workers.dev** (Cloudflare Workers, free plan; runs the latest code, B12 fix included).
 Old address https://interviewmate-v310.netlify.app still runs commit `fee7ce7`: Netlify refused every later deploy because the account's free credits are used up, so the site moved to Cloudflare (`docs/CLOUDFLARE-DEPLOY.md`).
 Backup of the previous source: git tag `backup/v3.10.1-before-production-repair` (local) and commit `586f1fe` on GitHub.

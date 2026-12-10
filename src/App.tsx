@@ -8,27 +8,35 @@ import { initialDraft, type Draft } from "./state";
 import { DEMO_PERSON, DEMO_PROFILE, DEMO_QUESTIONS, practiceQuestions } from "./live/demo";
 import { Landing } from "./components/Landing";
 import { Stepper } from "./components/Stepper";
-import { ResumeStep } from "./components/ResumeStep";
-import { RoleStep } from "./components/RoleStep";
-import { ReviewStep } from "./components/ReviewStep";
 import { Working } from "./components/Working";
-import { ProfileEditor } from "./components/ProfileEditor";
-import { Hub } from "./components/Hub";
-import { DemoInterview } from "./components/DemoInterview";
-import { LiveCopilot } from "./components/LiveCopilot";
 import { ProFeatureGate } from "./components/ProFeatureGate";
-import { Results, type ResultStage, type SectionState } from "./components/Results";
-import { MicTest } from "./components/MicTest";
-import { AccountCenter, type AccountNotice, type AccountTab } from "./components/AccountCenter";
-import { PlansPage } from "./components/PlansPage";
+import type { ResultStage, SectionState } from "./components/Results";
+import type { AccountNotice, AccountTab } from "./components/AccountCenter";
 import type { ToolId } from "./components/CareerTools";
 import { Notice } from "./components/ui";
 import { ScrollRail } from "./components/ScrollRail";
-import { SetupCheck } from "./components/SetupCheck";
+// Stylesheets of the screens below stay in the first stylesheet, in their original cascade order,
+// so loading a screen's code later never changes how anything looks.
+import "./components/interview.css";
+import "./components/setup-check.css";
 import { completeAuthRedirect, restoreSession, type AuthSession } from "./lib/auth";
 import { useTaglish } from "./lib/lang";
 
 // The Academy carries the full lesson catalogue, so it loads only when opened.
+// Every screen except the home page loads on first use, so a phone downloads only what it shows.
+const ResumeStep = lazy(() => import("./components/ResumeStep").then((m) => ({ default: m.ResumeStep })));
+const RoleStep = lazy(() => import("./components/RoleStep").then((m) => ({ default: m.RoleStep })));
+const ReviewStep = lazy(() => import("./components/ReviewStep").then((m) => ({ default: m.ReviewStep })));
+const ProfileEditor = lazy(() => import("./components/ProfileEditor").then((m) => ({ default: m.ProfileEditor })));
+const Hub = lazy(() => import("./components/Hub").then((m) => ({ default: m.Hub })));
+const DemoInterview = lazy(() => import("./components/DemoInterview").then((m) => ({ default: m.DemoInterview })));
+const LiveCopilot = lazy(() => import("./components/LiveCopilot").then((m) => ({ default: m.LiveCopilot })));
+const Results = lazy(() => import("./components/Results").then((m) => ({ default: m.Results })));
+const MicTest = lazy(() => import("./components/MicTest").then((m) => ({ default: m.MicTest })));
+const AccountCenter = lazy(() => import("./components/AccountCenter").then((m) => ({ default: m.AccountCenter })));
+const PlansPage = lazy(() => import("./components/PlansPage").then((m) => ({ default: m.PlansPage })));
+const SetupCheck = lazy(() => import("./components/SetupCheck").then((m) => ({ default: m.SetupCheck })));
+const viewLoading = <p className="faint view-loading" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening…</p>;
 const CareerTools = lazy(() => import("./components/CareerTools").then((module) => ({ default: module.CareerTools })));
 const Academy = lazy(() => import("./components/Academy").then((m) => ({ default: m.Academy })));
 // The interview coach (practice, 12 lessons, progress) also loads only when opened.
@@ -94,7 +102,8 @@ export default function App() {
 
   const update = useCallback((patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch })), []);
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    // A new screen starts at its top at once (no animated scroll up from the previous screen).
+    window.scrollTo({ top: 0, behavior: "instant" });
     setMobileMenuOpen(false);
   }, [view]);
 
@@ -338,6 +347,7 @@ export default function App() {
       {stepIndex >= 0 && <Stepper current={stepIndex} />}
 
       <div className={`page${view === "academy" || view === "landing" || view === "tools" || view === "plans" || view === "coach" ? " page-wide" : ""}`} key={view}>
+      <Suspense fallback={viewLoading}>
       {(view === "landing" || view === "plans" || view === "tools") && <ScrollRail watch={view} />}
       {view === "plans" && <PlansPage onBack={() => setView(plansBack)} onChoose={(planId) => { if (planId === "free") { openAcademy("plans"); return; } setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }} />}
       {view === "tools" && (
@@ -552,8 +562,13 @@ export default function App() {
           />
         </ProFeatureGate>
       )}
+      </Suspense>
       </div>
-      {accountOpen && <AccountCenter session={authSession} onSessionChange={setAuthSession} onClose={() => { setAccountOpen(false); setAccountNotice(null); }} initialTab={accountTab} initialNotice={accountNotice} onComparePlans={() => setView("plans")} />}
+      {accountOpen && (
+        <Suspense fallback={null}>
+          <AccountCenter session={authSession} onSessionChange={setAuthSession} onClose={() => { setAccountOpen(false); setAccountNotice(null); }} initialTab={accountTab} initialNotice={accountNotice} onComparePlans={() => setView("plans")} />
+        </Suspense>
+      )}
     </div>
   );
 }

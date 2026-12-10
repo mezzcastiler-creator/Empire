@@ -134,17 +134,43 @@ describe("SpeechListener", () => {
     vi.useRealTimers();
   });
 
-  it("pauses when the page is hidden and does not resume by itself", () => {
+  it("pauses when the page is hidden and resumes by itself on a quick return", () => {
     vi.useFakeTimers();
     const { l, states } = setup();
     l.start();
     Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));
     expect(states.at(-1)?.[0]).toBe("paused");
+    expect(l.active).toBe(false);
+    vi.advanceTimersByTime(30_000);
     Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));
-    vi.advanceTimersByTime(2000);
+    expect(l.active).toBe(true);
+    expect(states.at(-1)?.[0]).toBe("listening");
+    l.stop();
+    vi.useRealTimers();
+  });
+
+  it("does not resume by itself after a long absence, or after the person stopped", () => {
+    vi.useFakeTimers();
+    const { l, states } = setup();
+    l.start();
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    vi.advanceTimersByTime(125_000);
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(l.active).toBe(false);
     expect(states.at(-1)?.[0]).toBe("paused");
+    expect(states.at(-1)?.[1]).toMatch(/more than 2 minutes/);
+
+    // Stopped by the person while away: coming back never turns the microphone on.
+    l.start();
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    l.stop();
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
     expect(l.active).toBe(false);
     vi.useRealTimers();
   });

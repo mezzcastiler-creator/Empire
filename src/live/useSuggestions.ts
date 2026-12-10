@@ -16,13 +16,15 @@ const RETRY_DELAY_MS = 600;
 const LOCAL_FALLBACK_CODES = new Set(["not_configured", "privacy_restricted", "subscription_required", "rate_limited", "provider_error", "timeout", "too_many_requests", "network"]);
 
 const FALLBACK_NOTE: Record<string, string> = {
-  timeout: "The AI took longer than 15 seconds, so this draft was made on your phone from your profile. Tap Regenerate to try the AI again.",
-  network: "The AI couldn't be reached, so this draft was made on your phone from your profile.",
-  offline: "You're offline, so this draft was made on your phone from your profile.",
-  rate_limited: "The AI is busy right now, so this draft was made on your phone from your profile.",
-  too_many_requests: "You've reached the AI limit for now, so this draft was made on your phone from your profile.",
-  provider_error: "The AI service had a problem, so this draft was made on your phone from your profile.",
-  subscription_required: "Live AI answers need an active Pro plan. This draft was made on your phone from your profile.",
+  timeout: "The AI took longer than 15 seconds, so the quick answer from your profile stays. Tap Regenerate to try the AI again.",
+  network: "The AI couldn't be reached, so the quick answer from your profile stays.",
+  offline: "You're offline, so the quick answer was made on this device from your profile.",
+  rate_limited: "The AI is busy right now, so the quick answer from your profile stays.",
+  too_many_requests: "You've reached today's AI limit, so the quick answer from your profile stays. The AI resets at 8 AM Philippine time.",
+  provider_error: "The AI service had a problem, so the quick answer from your profile stays.",
+  subscription_required: "AI-enhanced live answers need an active Pro plan. The quick answer was made on this device from your profile.",
+  not_configured: "AI enhancement isn't switched on for this site, so the quick answer was made on this device from your profile.",
+  privacy_restricted: "Your profile is never sent to the free AI tier, so the quick answer was made on this device.",
 };
 
 export type AnswerOutcome =
@@ -87,10 +89,64 @@ export async function requestAnswer(call: (signal: AbortSignal) => Promise<Copil
   return { kind: "local", reason: "network", note: FALLBACK_NOTE.network, attempts: 2 };
 }
 
+export interface QuickAnswer {
+  suggestion: CopilotSuggestion;
+  /** A hand-written example for the fictional demo, not made from the person's profile. */
+  illustrative: boolean;
+}
+
+export interface ProgressiveDeps {
+  /** Builds the immediate answer on the device (a few milliseconds). */
+  quick: () => QuickAnswer;
+  /** The AI request, or null when this person's plan and the site's AI settings don't allow one. */
+  ai: ((signal: AbortSignal) => Promise<CopilotSuggestion>) | null;
+  patch: (p: Partial<SuggestionItem>) => void;
+  signal: AbortSignal;
+  timeoutMs?: number;
+  now?: () => number;
+  isOnline?: () => boolean;
+}
+
+/**
+ * Shows an answer at once, then improves it:
+ *  1. the quick answer from the profile appears immediately, clearly labelled as made on the device;
+ *  2. if AI is allowed, the AI request runs in the background ("Improving with AI…");
+ *  3. a real AI answer replaces the quick one (which stays one tap away); if the AI fails or is slow,
+ *     the quick answer simply stays, with a note saying why. Nothing is ever labelled AI that wasn't.
+ */
+export async function answerProgressively(deps: ProgressiveDeps): Promise<void> {
+  const now = deps.now ?? (() => Date.now());
+  const t0 = now();
+  const quick = deps.quick();
+  deps.patch({
+    status: "done",
+    suggestion: quick.suggestion,
+    localDraft: !quick.illustrative,
+    illustrative: quick.illustrative,
+    enhancing: Boolean(deps.ai),
+    quickDraft: undefined,
+    clientMs: Math.round(now() - t0),
+  });
+  if (!deps.ai) return;
+  const outcome = await requestAnswer(deps.ai, { signal: deps.signal, timeoutMs: deps.timeoutMs, now: deps.now, isOnline: deps.isOnline, onRetry: () => deps.patch({ retrying: true }) });
+  if (outcome.kind === "cancelled") return; // regenerated, cleared or left the screen
+  const aiMs = Math.round(now() - t0);
+  if (outcome.kind === "ai") {
+    deps.patch({ suggestion: outcome.suggestion, localDraft: false, illustrative: false, enhancing: false, retrying: false, quickDraft: quick.suggestion, clientMs: aiMs, attempts: outcome.attempts });
+  } else if (outcome.kind === "local") {
+    deps.patch({ enhancing: false, retrying: false, fallbackNote: outcome.note ?? FALLBACK_NOTE.network });
+  } else if (outcome.kind === "illustrative") {
+    deps.patch({ enhancing: false, retrying: false });
+  } else {
+    deps.patch({ enhancing: false, retrying: false, fallbackNote: `${outcome.message} The quick answer from your profile is still shown.` });
+  }
+}
+
 /**
  * Requests live answers and keeps a newest-first list.
  * - Duplicate questions within 45 s reuse the existing card (no second AI call).
- * - Each request times out after 15 s and then shows a local draft at once (see requestAnswer).
+ * - Every question gets a quick answer from the profile at once; on the paid tier the AI then improves it
+ *   in the background (see answerProgressively). The AI request still has a 15 s limit.
  * - Leaving the screen cancels every request in flight.
  * - Falls back to a labelled illustrative example only when one is supplied and the AI isn't configured.
  */
@@ -99,7 +155,7 @@ export function useSuggestions(profile: ExtractResult, language: Language, demoM
   const itemsRef = useRef<SuggestionItem[]>([]);
   itemsRef.current = items;
   const ctrl = useRef(new Map<string, AbortController>());
-  const meta = useRef(new Map<string, { context?: string; illustrative?: IllustrativeRaw }>());
+  const meta = useRef(new Map<string, { context?: string; illustrative?: IllustrativeRaw; followUpOf?: string }>());
   const dedupe = useRef(new RequestDeduper());
 
   // Leaving the screen cancels every request in flight, so no answer arrives after exit.
@@ -117,50 +173,37 @@ export function useSuggestions(profile: ExtractResult, language: Language, demoM
     async (id: string, question: string, style: AnswerStyle = "default") => {
       ctrl.current.get(id)?.abort();
       const m = meta.current.get(id) ?? {};
-      const started = performance.now();
-      patch(id, { status: "loading", startedAt: Date.now(), error: undefined, suggestion: undefined, clientMs: undefined, illustrative: false, localDraft: false, fallbackNote: undefined, retrying: false, style });
-      if (aiTier !== "paid") {
-        if (m.illustrative && style === "default") {
-          patch(id, { status: "done", suggestion: normalizeSuggestion(m.illustrative, profile, question), illustrative: true, localDraft: false, clientMs: Math.round(performance.now() - started) });
-        } else {
-          patch(id, { status: "done", suggestion: buildLocalPracticeDraft(profile, question, language, style), localDraft: true, illustrative: false, clientMs: Math.round(performance.now() - started) });
-        }
-        return;
-      }
+      patch(id, { status: "loading", startedAt: Date.now(), error: undefined, suggestion: undefined, clientMs: undefined, illustrative: false, localDraft: false, fallbackNote: undefined, retrying: false, enhancing: false, quickDraft: undefined, style, followUpOf: m.followUpOf });
       const ac = new AbortController();
       ctrl.current.set(id, ac);
-      const outcome = await requestAnswer(
-        (signal) => suggest({ question, language, profile, context: demoMode ? undefined : m.context, demoMode, style }, signal),
-        { signal: ac.signal, hasIllustrative: Boolean(m.illustrative) && style === "default", onRetry: () => patch(id, { retrying: true }) },
-      );
+      // Personalised AI answers only on the paid tier (the free tier never receives a real profile).
+      const aiQuestion = m.followUpOf ? `${question} (follow-up to: "${m.followUpOf}")`.slice(0, 600) : question;
+      await answerProgressively({
+        signal: ac.signal,
+        patch: (p) => {
+          if (!ac.signal.aborted) patch(id, p);
+        },
+        quick: () =>
+          m.illustrative && style === "default" && !m.followUpOf
+            ? { suggestion: normalizeSuggestion(m.illustrative, profile, question), illustrative: true }
+            : { suggestion: buildLocalPracticeDraft(profile, question, language, style, { followUpOf: m.followUpOf }), illustrative: false },
+        ai: aiTier === "paid" ? (signal) => suggest({ question: aiQuestion, language, profile, context: demoMode ? undefined : m.context, demoMode, style }, signal) : null,
+      });
       if (ctrl.current.get(id) === ac) ctrl.current.delete(id);
-      const clientMs = Math.round(performance.now() - started);
-      if (outcome.kind === "cancelled") return; // regenerated, cleared or left the screen
-      if (outcome.kind === "ai") {
-        patch(id, { status: "done", suggestion: outcome.suggestion, clientMs, attempts: outcome.attempts, retrying: false });
-      } else if (outcome.kind === "illustrative" && m.illustrative) {
-        patch(id, { status: "done", suggestion: normalizeSuggestion(m.illustrative, profile, question), illustrative: true, localDraft: false, retrying: false });
-      } else if (outcome.kind === "local" || outcome.kind === "illustrative") {
-        const note = outcome.kind === "local" ? outcome.note : undefined;
-        patch(id, { status: "done", suggestion: buildLocalPracticeDraft(profile, question, language, style), localDraft: true, illustrative: false, retrying: false, clientMs, fallbackNote: note });
-      } else {
-        patch(id, { status: "error", error: outcome.message, retrying: false });
-        dedupe.current.forget(id); // let the same question be asked again
-      }
     },
     [language, profile, demoMode, aiTier],
   );
 
   /** Returns the id of the card for this question; reuses an existing card for duplicates. */
   const ask = useCallback(
-    (question: string, opts: { context?: string; illustrative?: IllustrativeRaw; force?: boolean } = {}) => {
+    (question: string, opts: { context?: string; illustrative?: IllustrativeRaw; force?: boolean; followUpOf?: string } = {}) => {
       const existing = opts.force ? null : dedupe.current.find(question);
       if (existing && itemsRef.current.some((i) => i.id === existing)) {
         patch(existing, { duplicateHits: (itemsRef.current.find((i) => i.id === existing)?.duplicateHits ?? 0) + 1 });
         return existing;
       }
       const id = crypto.randomUUID();
-      meta.current.set(id, { context: opts.context, illustrative: opts.illustrative });
+      meta.current.set(id, { context: opts.context, illustrative: opts.illustrative, followUpOf: opts.followUpOf });
       dedupe.current.add(question, id);
       setItems((list) => [{ id, question, status: "loading" as const, startedAt: Date.now() }, ...list].slice(0, 20));
       run(id, question);

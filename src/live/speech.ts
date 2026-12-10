@@ -6,7 +6,8 @@
 //    audio unless the person shares it: on a laptop they can share the call's tab or system audio,
 //    and that track is then passed to recognition.start(track) where the browser supports it
 //    (browsers without that support ignore the track and keep using the microphone).
-//  - It stops when the page is hidden, and does not resume until the user taps again.
+//  - It stops when the page is hidden (browsers stop recognition there anyway). If the person comes back
+//    within RESUME_WINDOW_MS (2 minutes) it resumes by itself and says so; after longer, it waits for a tap.
 //  - In Chrome, Web Speech recognition is processed by Google's speech service (audio leaves the device).
 
 import { dedupeFinal } from "./questionDetect";
@@ -100,6 +101,8 @@ const FAST_FAIL_MS = 3000;
 const MAX_FAST_FAILS = 6;
 /** Automatic reconnects after a network error before showing the error. */
 const MAX_NETWORK_RETRIES = 3;
+/** Coming back to the page within this time resumes listening by itself; after longer it needs a tap. */
+export const RESUME_WINDOW_MS = 120_000;
 
 export class SpeechListener {
   private rec: RecognitionLike | null = null;
@@ -113,13 +116,28 @@ export class SpeechListener {
   private fastFails = 0;
   private networkRetries = 0;
   private track: MediaStreamTrack | null = null;
+  /** When the page was hidden while listening (ms), so a quick return can resume by itself. */
+  private hiddenAt: number | null = null;
   private onVisibility = () => {
     if (document.visibilityState === "hidden" && this.wanted) {
-      this.halt("paused", "Paused because you left this page. Tap Resume listening when you're back.");
+      this.halt("paused", "Paused while this page is in the background. Listening resumes by itself if you come back within 2 minutes.");
+      this.hiddenAt = this.clock();
+      document.addEventListener("visibilitychange", this.onReturn);
     }
   };
+  private onReturn = () => {
+    if (document.visibilityState !== "visible" || this.hiddenAt === null) return;
+    const away = this.clock() - this.hiddenAt;
+    this.forgetReturn();
+    if (away <= RESUME_WINDOW_MS) this.start();
+    else this.cb.onState("paused", "Paused because you were away for more than 2 minutes. Tap Resume listening to continue.");
+  };
+  private forgetReturn() {
+    this.hiddenAt = null;
+    document.removeEventListener("visibilitychange", this.onReturn);
+  }
 
-  constructor(private cb: SpeechCallbacks, private lang = "en-PH", private ctor: RecognitionCtor | null = getRecognitionCtor()) {}
+  constructor(private cb: SpeechCallbacks, private lang = "en-PH", private ctor: RecognitionCtor | null = getRecognitionCtor(), private clock: () => number = () => Date.now()) {}
 
   get active() {
     return this.wanted;
@@ -148,6 +166,7 @@ export class SpeechListener {
       return;
     }
     if (this.wanted) return; // no second recogniser for a double tap
+    this.forgetReturn();
     this.session++;
     this.wanted = true;
     this.lastFinal = "";
@@ -159,11 +178,13 @@ export class SpeechListener {
   }
 
   stop() {
+    this.forgetReturn();
     this.halt("idle");
   }
 
   /** Stops without calling any callback. Use when the screen unmounts, so nothing runs after exit. */
   dispose() {
+    this.forgetReturn();
     this.halt("idle", undefined, true);
   }
 

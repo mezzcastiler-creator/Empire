@@ -1,0 +1,162 @@
+/* ==========================================================================
+   Live Interview Studio v3.11: answer-first layout
+   Order on screen: status bar → question → answer (no scrolling) → meaning → the rest.
+   Light pearl cards under the midnight status bar. Loaded after bright.css.
+   ========================================================================== */
+
+.live-studio { padding-bottom: 40px; }
+.live-studio > section, .live-studio > .health-note, .live-studio > .card { margin-top: 12px; }
+
+/* Status pills: health first. On phones they scroll sideways instead of hiding. */
+.live-studio .ws-pills .pill:nth-child(3) { display: inline-flex; }
+.live-studio .ws-live-meter { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; opacity: 0.9; }
+.live-studio .ws-live-meter .wave { height: 26px; max-width: 160px; }
+.workspace .ws-top .pill.health { font-weight: 800; }
+.workspace .ws-top .pill.health.is-hearing,
+.workspace .ws-top .pill.health.is-ready { color: #d6fbe9; background: rgba(127, 224, 181, 0.16); border-color: rgba(127, 224, 181, 0.42); }
+.workspace .ws-top .pill.health.is-hearing i,
+.workspace .ws-top .pill.health.is-ready i { background: #7fe0b5; }
+.workspace .ws-top .pill.health.is-hearing i { animation: pulse 1.1s infinite; }
+.workspace .ws-top .pill.health.is-starting i,
+.workspace .ws-top .pill.health.is-waiting i { background: var(--aqua); animation: pulse 1.6s infinite; }
+.workspace .ws-top .pill.health.is-check { color: #fbecc4; background: rgba(229, 199, 123, 0.16); border-color: rgba(229, 199, 123, 0.45); }
+.workspace .ws-top .pill.health.is-check i { background: var(--champ); }
+.workspace .ws-top .pill.health.is-problem,
+.workspace .ws-top .pill.health.is-blocked { color: #ffc2ca; background: rgba(255, 90, 110, 0.16); border-color: rgba(255, 120, 140, 0.42); }
+.workspace .ws-top .pill.health.is-problem i,
+.workspace .ws-top .pill.health.is-blocked i { background: #ff5a6e; }
+.workspace .ws-top .pill.health.is-paused i { background: var(--lilac); }
+html[data-motion="reduced"] .workspace .ws-top .pill.health i { animation: none; }
+
+.health-note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: start; padding: 12px 14px; border-radius: 16px; background: #fff8e6; box-shadow: inset 0 0 0 1px rgba(201, 162, 78, 0.38); color: #5b4512; }
+.health-note.is-problem { background: #fff1f3; box-shadow: inset 0 0 0 1px rgba(214, 70, 95, 0.32); color: #7a1f33; }
+.health-note > svg { margin-top: 2px; }
+.health-note p { margin: 0; font-size: 14px; line-height: 1.55; }
+.health-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+/* Before the first start: one big, calm call to action. */
+.live-start { position: relative; overflow: hidden; padding: 22px 20px 20px; border-radius: 24px; background: radial-gradient(90% 120% at 100% 0%, rgba(139, 227, 229, 0.32), transparent 58%), radial-gradient(70% 90% at 0% 100%, rgba(229, 199, 123, 0.2), transparent 60%), linear-gradient(160deg, #ffffff, #f4efff); box-shadow: inset 0 0 0 1px var(--hair-strong), 0 26px 50px -34px rgba(80, 48, 181, 0.5); }
+.live-start .eyebrow { margin: 0 0 6px; }
+.live-start-title { margin: 0; font-family: var(--display); font-size: clamp(26px, 7vw, 38px); line-height: 1.12; letter-spacing: -0.02em; color: var(--ink); }
+.live-start-title em { font-style: normal; background: var(--iri-deep); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.live-start-sub { margin: 10px 0 16px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.live-start-btn { width: 100%; min-height: 58px; font-size: 18px; justify-content: center; }
+.live-start-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 8px; }
+.live-start-note { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.72); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
+.live-start-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--accent-ink); }
+
+/* The question: compact so the answer below it stays above the fold. */
+.live-now { padding: 12px 16px; border-radius: 18px; background: linear-gradient(115deg, #f8f5ff, #effafa); box-shadow: inset 0 0 0 1px var(--hair-strong); }
+.live-now-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.live-now-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); }
+.live-now-q { margin: 4px 0 0; font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+.live-now-q.is-empty { font-weight: 600; color: var(--ink-3); }
+.live-now-ref { margin: 4px 0 0; font-size: 13px; color: var(--ink-3); }
+.live-now-hearing { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-now-hearing span { margin-right: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(139, 227, 229, 0.35); color: #155e63; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* The answer: the biggest thing on the screen. */
+.live-answer { scroll-margin-top: 112px; }
+.live-answer .sugg.hero-answer .sugg-body { padding: 16px 18px 14px; }
+.live-answer .sugg.hero-answer .sugg-answer { font-size: clamp(20px, 5.4vw, 25px); line-height: 1.5; color: var(--ink); }
+.sugg-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.badge.ai { background: linear-gradient(100deg, #efe9ff, #e3fafa); color: #3c2596; box-shadow: inset 0 0 0 1px rgba(118, 84, 232, 0.22); }
+.enhancing { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 999px; background: rgba(139, 227, 229, 0.22); color: #155e63; font-size: 12.5px; font-weight: 700; }
+.enhancing .dots i { background: #2b8f99; }
+html[data-motion="reduced"] .enhancing .dots i { animation: none; }
+.answer-actions.answer-actions-top { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px -4px 0; padding: 10px 0 0; border-top: 1px solid var(--line); background: transparent; }
+.answer-actions.answer-actions-top .btn { width: auto; min-height: 44px; padding: 0 12px; font-size: 14px; flex: 0 0 auto; }
+.answer-actions.answer-actions-top .btn:first-child { background: var(--violet-grad); color: #fff; border-color: transparent; }
+.sugg-timing { margin: 0; padding: 0 18px 12px; font-size: 12px; color: var(--ink-3); }
+
+.live-answer-empty { padding: 18px; border-radius: var(--r, 20px); background: #fff; box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+.live-answer-empty-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); }
+.live-answer-empty p { margin: 6px 0 12px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+.live-answer-skeleton { display: grid; gap: 8px; }
+.live-answer-skeleton i { display: block; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #f1ecff, #e6f8f8, #f1ecff); }
+.live-answer-skeleton i:nth-child(2) { width: 86%; }
+.live-answer-skeleton i:nth-child(3) { width: 62%; }
+
+/* What they're asking, in plain English (and Tagalog). */
+.live-meaning { padding: 12px 16px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.live-meaning p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.live-meaning p + p, .live-meaning > .btn { margin-top: 6px; }
+.live-meaning > .btn { margin-left: -6px; }
+.live-meaning-tl { padding-top: 6px; border-top: 1px dashed var(--line-strong); }
+.live-practice { margin-top: 8px; }
+.live-practice > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; font-weight: 700; font-size: 14px; color: var(--accent-ink); }
+.live-practice > summary::-webkit-details-marker { display: none; }
+.live-practice[open] > summary svg { transform: rotate(180deg); }
+
+.live-pending { display: grid; gap: 10px; }
+.live-pending-head { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+
+/* A new answer arrived while the person was scrolling: offer it, never jump. */
+.new-answer-chip { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--violet-grad); color: #fff; font: inherit; font-size: 15px; font-weight: 800; box-shadow: 0 16px 34px -14px rgba(80, 48, 181, 0.7); cursor: pointer; animation: chipIn 0.25s var(--ease, ease-out) both; }
+.new-answer-chip svg { transform: rotate(-90deg); }
+@keyframes chipIn { from { opacity: 0; transform: translate(-50%, 10px); } }
+html[data-motion="reduced"] .new-answer-chip { animation: none; }
+
+.live-studio .live-grid { display: grid; gap: 12px; margin-top: 14px; }
+.live-studio .live-grid > * { margin: 0; }
+.live-studio .transcript-body { overscroll-behavior: contain; }
+.live-settings > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; }
+.live-settings > summary::-webkit-details-marker { display: none; }
+
+@media (min-width: 900px) {
+  .live-start { padding: 30px 32px 26px; }
+  .live-start-btn { width: auto; min-width: 280px; }
+  .live-start-links { justify-content: flex-start; }
+  .live-now-q { font-size: 19px; }
+}
+@media (max-width: 380px) {
+  .live-start { padding: 18px 16px 16px; }
+  .answer-actions.answer-actions-top .btn { padding: 0 10px; font-size: 13.5px; }
+  .live-studio .ws-live-meter { display: none; }
+}
+.workspace .ws-top .wave i { background: linear-gradient(180deg, #ffffff, var(--lilac) 45%, var(--aqua)); }
+
+/* ---------- Demo choices and the hands-free demonstration ---------- */
+.demo-choose { display: grid; gap: 12px; margin: 6px 0 18px; }
+.demo-choice { display: grid; gap: 8px; align-content: start; padding: 18px; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+.demo-choice.is-main { background: radial-gradient(90% 120% at 100% 0%, rgba(139, 227, 229, 0.3), transparent 58%), linear-gradient(160deg, #ffffff, #f4efff); box-shadow: inset 0 0 0 1px var(--hair-strong), 0 26px 50px -34px rgba(80, 48, 181, 0.5); }
+.demo-choice h2 { margin: 0; font-size: clamp(21px, 5.6vw, 26px); line-height: 1.2; letter-spacing: -0.015em; }
+.demo-choice p { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
+.demo-choice .btn { justify-self: start; }
+.demo-choice-tag { justify-self: start; padding: 3px 10px; border-radius: 999px; background: var(--pearl-2); color: var(--accent-ink); font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.demo-choice-actions { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+@media (min-width: 820px) { .demo-choose { grid-template-columns: 1.15fr 1fr; } }
+
+.live-demo { padding-bottom: 8px; }
+.demo-label { margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: #fff8e6; box-shadow: inset 0 0 0 1px rgba(201, 162, 78, 0.38); color: #5b4512; font-size: 13.5px; line-height: 1.55; }
+.demo-note { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; color: var(--accent-ink); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.demo-note svg { flex: 0 0 auto; margin-top: 2px; }
+.demo-start { margin-top: 12px; }
+.demo-transcript { max-height: 260px; }
+.demo-end { margin-top: 14px; }
+.demo-end h3 { margin-top: 0; }
+.pill.pill-btn { cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 700; }
+.workspace .ws-top .pill.pill-btn[aria-pressed="true"] { color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+.workspace .ws-top .pill.warn { color: #fbecc4; }
+/* The status bar is opaque, so text scrolling under it never shows through. */
+.workspace .ws-top { background: radial-gradient(70% 140% at 100% 0%, rgba(118, 84, 232, 0.45), transparent 60%), #26254f; }
+.live-demo .ws-top { margin: 0; top: 10px; border-radius: 18px; border-bottom: 0; }
+html[data-motion="reduced"], html[data-motion="lite"] { scroll-behavior: auto; }
+
+/* Tablets (721–1099 px): the full link bar does not fit, so use the compact header and menu. */
+@media (min-width: 721px) and (max-width: 1099px) {
+  .desktop-nav { display: none !important; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; }
+  .brand { min-width: 0; flex: 1 1 auto; }
+  .brand-name { white-space: nowrap; }
+  .mobile-plans-button, .mobile-account-button { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 700; }
+  .mobile-plans-button { border: 1px solid rgba(80, 48, 181, 0.24); color: var(--ink); background: rgba(255, 255, 255, 0.72); }
+  .mobile-account-button { border: 0; color: #fff; background: var(--violet-grad); box-shadow: 0 8px 20px -12px rgba(80, 48, 181, 0.8); }
+  .mobile-menu-toggle { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 1px solid rgba(80, 48, 181, 0.24); border-radius: 50%; color: var(--ink); background: rgba(255, 255, 255, 0.72); font-size: 18px; line-height: 1; }
+  .mobile-main-menu { position: absolute; display: grid; gap: 6px; top: calc(100% + 8px); right: 16px; width: min(440px, calc(100% - 32px)); z-index: 100; padding: 11px; border: 1px solid rgba(80, 48, 181, 0.14); border-radius: 22px; background: rgba(255, 255, 255, 0.97); box-shadow: 0 30px 70px -24px rgba(36, 35, 75, 0.45); }
+  .mobile-main-menu button { display: grid; gap: 3px; width: 100%; padding: 12px 14px; border: 0; border-radius: 12px; color: var(--ink); background: #f7f8ff; text-align: left; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  .mobile-main-menu button:hover { background: var(--pearl-2); }
+  .mobile-main-menu button span { color: var(--ink-3); font-size: 12.5px; font-weight: 500; line-height: 1.4; }
+}
+/* An open menu sits above the scroll rail and every floating control. */
+body .shell .topbar:has(.mobile-main-menu) { z-index: 80; }

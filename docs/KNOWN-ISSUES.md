@@ -1,5 +1,7 @@
 # Known issues and limits (v3.11.0)
 
+> **Newer: v3.11.1 (live interview repair).** See `V3.11-FULL-REPAIR-REPORT.md`, `LIVE-INTERVIEW-TEST-REPORT.md`, `PRODUCTION-AUTH-PAYMENT-STATUS.md`, `PERFORMANCE-REPORT.md`, `OWNER-ACTIONS.md` and `CHANGELOG-v3.11.1.md`. This file is kept for history.
+
 Honest list of what does not work yet, what is limited, and why. "Owner" means it needs the site owner; "Code" means a future code change.
 
 ## Blocked until the owner finishes setup

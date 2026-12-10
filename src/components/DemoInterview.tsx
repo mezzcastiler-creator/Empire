@@ -9,6 +9,7 @@ import { useTaglish } from "../lib/lang";
 import { SuggestionCard } from "./SuggestionCard";
 import { QuestionHelper, RescueTray } from "./InterviewHelp";
 import { InterviewerArt, YouArt } from "./landing/Illustrations";
+import { LiveDemo } from "./LiveDemo";
 import { Icon, Notice } from "./ui";
 import "./interview.css";
 
@@ -67,6 +68,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
   const [now, setNow] = useState(Date.now());
   const [results, setResults] = useState<Result[]>([]);
   const [review, setReview] = useState<AnswerReview | null>(null);
+  const [watch, setWatch] = useState(false);
   const support = useMemo(detectSupport, []);
   const { items, ask, regenerate, clear } = useSuggestions(profile, language, sample);
   const reveal = useRef<number | undefined>(undefined);
@@ -223,8 +225,38 @@ export function DemoInterview({ profile, questions, sample, personName, language
   const provider = speechProvider();
   const youState = recording ? "Speaking" : phase === "answer" ? "Your turn" : "Listening";
 
+  if (watch) {
+    return (
+      <main className="sim">
+        <LiveDemo language={language} onLive={onLive} onSetup={onSetup} onPractice={() => setWatch(false)} />
+        <div className="sim-foot">
+          <button className="btn btn-text" onClick={() => setWatch(false)}>← Back to the demo choices</button>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="sim">
+      {sample && phase === "ready" && (
+        <section className="demo-choose" aria-label="Choose a demo">
+          <article className="demo-choice is-main">
+            <span className="demo-choice-tag">Hands free · 2 minutes</span>
+            <h2>Watch a live demonstration</h2>
+            <p>A simulated interviewer asks questions out loud. Watch the transcript appear, the question get picked up, and the answer show by itself, with Tagalog help and the resume lines it used.</p>
+            <button className="btn btn-primary" onClick={() => setWatch(true)}><Icon name="play" size={16} /> Watch the demonstration</button>
+          </article>
+          <article className="demo-choice">
+            <span className="demo-choice-tag">You answer</span>
+            <h2>Practise with your own background</h2>
+            <p>Answer out loud yourself and get feedback. Start now as the fictional sample candidate, or add your resume and choose your niche and position. Your resume file is read on this device.</p>
+            <div className="demo-choice-actions">
+              <button className="btn btn-ghost" onClick={() => askQuestion(0)}><Icon name="mic" size={16} /> Practise as the sample</button>
+              {onSetup && <button className="btn btn-text" onClick={onSetup}>Use my own resume</button>}
+            </div>
+          </article>
+        </section>
+      )}
       <header className="sim-head">
         <h2>{sample ? "Interview simulator" : "Practice interview"}: practise a real-feeling call.</h2>
         <p>The interviewer asks each question out loud. You answer out loud or by typing, with simple English lines on screen to help you. After each answer you get friendly feedback.</p>

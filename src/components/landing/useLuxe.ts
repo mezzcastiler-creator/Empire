@@ -10,7 +10,6 @@
 //   data-magnet           drifts a few pixels toward the pointer (hover devices only)
 
 import { useEffect, type RefObject } from "react";
-import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import type { MotionMode } from "../../lib/motion";
 
@@ -65,10 +64,19 @@ export function useLuxe(root: RefObject<HTMLElement | null>, motion: MotionMode,
     }
 
     // ---- Smooth wheel scrolling (desktop, full motion only) ----
-    let lenis: Lenis | null = null;
+    // Loaded only where it is used, so phones (native scrolling) never download it.
+    let lenis: { destroy(): void } | null = null;
+    let left = false;
     if (motion === "full" && hover) {
-      lenis = new Lenis({ autoRaf: true, lerp: 0.085, wheelMultiplier: 0.95 });
-      cleanups.push(() => lenis?.destroy());
+      void import("lenis")
+        .then(({ default: Lenis }) => {
+          if (!left) lenis = new Lenis({ autoRaf: true, lerp: 0.085, wheelMultiplier: 0.95 });
+        })
+        .catch(() => undefined);
+      cleanups.push(() => {
+        left = true;
+        lenis?.destroy();
+      });
     }
 
     // ---- Scroll scenes ----
@@ -78,38 +86,45 @@ export function useLuxe(root: RefObject<HTMLElement | null>, motion: MotionMode,
     const html = document.documentElement;
     let raf = 0;
 
+    // All layout reads first, then all writes: no forced re-layout between elements on each frame.
     const frame = () => {
       raf = 0;
       const vh = window.innerHeight;
-      html.classList.toggle("lx-scrolled", window.scrollY > 24);
+      const near = (r: DOMRect) => r.bottom > -vh && r.top < vh * 2;
+      const writes: Array<[HTMLElement, string, string]> = [];
+      let heroP: number | null = null;
       for (const s of scenes) {
         const r = s.getBoundingClientRect();
-        if (r.bottom < -vh || r.top > vh * 2) continue;
+        if (!near(r)) continue;
         let p = 0;
         const kind = s.dataset.scene;
         if (kind === "hero") p = clamp(-r.top / Math.max(1, r.height));
         else if (kind === "pin") p = clamp(-r.top / Math.max(1, r.height - vh));
         else p = clamp((vh - r.top) / (vh + r.height));
-        s.style.setProperty("--p", p.toFixed(4));
-        if (kind === "hero") onHero.current?.(p);
+        writes.push([s, "--p", p.toFixed(4)]);
+        if (kind === "hero") heroP = p;
       }
       for (const st of stacks) {
+        if (!near(st.getBoundingClientRect())) continue;
         const cards = Array.from(st.children) as HTMLElement[];
-        cards.forEach((c, i) => {
-          const next = cards[i + 1];
-          if (!next) return;
-          const a = c.getBoundingClientRect();
-          const b = next.getBoundingClientRect();
-          const q = clamp(1 - (b.top - a.top - 24) / Math.max(1, a.height));
-          c.style.setProperty("--q", q.toFixed(4));
+        const rects = cards.map((c) => c.getBoundingClientRect());
+        rects.forEach((a, i) => {
+          const b = rects[i + 1];
+          if (!b) return;
+          writes.push([cards[i], "--q", clamp(1 - (b.top - a.top - 24) / Math.max(1, a.height)).toFixed(4)]);
         });
       }
       for (const f of fills) {
         const r = f.getBoundingClientRect();
+        if (!near(r)) continue;
         const words = Number(f.dataset.fill) || 1;
         const p = clamp((vh * 0.88 - r.top) / (r.height + vh * 0.42));
-        f.style.setProperty("--fill", (p * (words + 3)).toFixed(2));
+        writes.push([f, "--fill", (p * (words + 3)).toFixed(2)]);
       }
+      const scrolled = window.scrollY > 24;
+      html.classList.toggle("lx-scrolled", scrolled);
+      for (const [node, name, value] of writes) node.style.setProperty(name, value);
+      if (heroP !== null) onHero.current?.(heroP);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(frame);
