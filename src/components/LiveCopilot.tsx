@@ -49,6 +49,7 @@ const STATE_LABEL: Record<MicState, string> = {
   idle: "Microphone off",
   requesting: "Waiting for permission…",
   listening: "Listening",
+  reconnecting: "Reconnecting…",
   paused: "Paused",
   denied: "Microphone blocked",
   unsupported: "Live listening unavailable",
@@ -123,11 +124,12 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
     return DEMO_QUESTIONS.find((item) => normaliseQuestion(item.question) === target)?.illustrative;
   }
 
-  function onDetected(q: DetectedQuestion) {
+  /** waitForTap: never auto-answer (used when the user has just stopped or paused listening). */
+  function onDetected(q: DetectedQuestion, waitForTap = false) {
     const illustrative = illustrativeFor(q.text);
     setLines((ls): Line[] => [...ls, { id: crypto.randomUUID(), text: q.text, kind: "question" as const }].slice(-200));
     // Auto mode answers only confident detections. Everything else waits for a tap.
-    if (modeRef.current === "auto" && q.level === "likely") {
+    if (!waitForTap && modeRef.current === "auto" && q.level === "likely") {
       askRef.current(q.text, { context: context(), illustrative });
       return;
     }
@@ -173,10 +175,11 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
             setSessionStart((t) => t ?? Date.now());
             setSessionEnd(null);
           }
-          if (s !== "listening" && s !== "requesting") {
+          if (s !== "listening" && s !== "requesting" && s !== "reconnecting") {
             window.clearTimeout(pauseTimer.current);
+            // A question cut off by Stop/Pause waits for a tap instead of starting an answer by itself.
             const q = detector.current.flush();
-            if (q) onDetected(q);
+            if (q) onDetected(q, s === "idle");
           }
         },
       },
@@ -184,8 +187,9 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
     );
     listener.current = l;
     return () => {
+      // Leaving the screen: stop the microphone silently, so no question is flushed and no answer is requested.
       window.clearTimeout(pauseTimer.current);
-      l.stop();
+      l.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -269,7 +273,7 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
     return () => window.clearTimeout(t);
   }, [latestStatus, latestId]);
 
-  const listening = mic === "listening" || mic === "requesting";
+  const listening = mic === "listening" || mic === "requesting" || mic === "reconnecting";
   const effectiveMic: MicState = userPaused && mic === "idle" ? "paused" : mic;
   const elapsed = sessionStart ? Math.max(0, Math.floor(((sessionEnd ?? now) - sessionStart) / 1000)) : 0;
   const clock = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
@@ -370,7 +374,7 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
           )}
         </div>
         <div className="ws-pills">
-          <span className={`micstate pill ${effectiveMic} ${mic === "listening" ? "live" : mic === "denied" || mic === "error" ? "bad" : ""}`} aria-live="polite">
+          <span className={`micstate pill ${effectiveMic} ${mic === "listening" ? "live" : mic === "denied" || mic === "error" ? "bad" : mic === "reconnecting" ? "warn" : ""}`} aria-live="polite">
             <i /> {STATE_LABEL[effectiveMic]}
           </span>
           <span className={`pill ${listeningPill.cls}`}>
@@ -421,7 +425,7 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
         />
       )}
 
-      {micMsg && mic !== "listening" && <Notice kind={mic === "unsupported" || mic === "paused" ? "info" : "error"}>{micMsg}</Notice>}
+      {micMsg && mic !== "listening" && <Notice kind={mic === "unsupported" || mic === "paused" || mic === "reconnecting" ? "info" : "error"}>{micMsg}</Notice>}
 
       <section className="ws-stage" aria-label="Listening status">
         <Orb state={orbState} size="sm" calm />
@@ -616,6 +620,7 @@ function PendingCard({ p, onAnswer, onDismiss }: { p: Pending; onAnswer: (text: 
           <span className="bars" aria-hidden="true"><b /><b /><b /></span>
           {p.level === "likely" ? "Likely question" : "Uncertain"}
         </span>
+        {p.kind === "follow-up" && <span className="badge">Follow-up to the last question</span>}
       </div>
       <textarea className="textarea q-edit" style={{ minHeight: 70, marginTop: 10 }} value={text} onChange={(e) => setText(e.target.value)} aria-label="Edit detected question" />
       {p.level === "uncertain" && p.reasons.length > 0 && <p className="why-uncertain" style={{ marginTop: 8 }}>Uncertain because it {p.reasons.join(", ")}.</p>}

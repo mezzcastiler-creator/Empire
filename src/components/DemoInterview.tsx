@@ -77,7 +77,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
   const answerRef = useRef("");
   answerRef.current = answer;
   const q = questions[index];
-  const recording = mic === "listening" || mic === "requesting";
+  const recording = mic === "listening" || mic === "requesting" || mic === "reconnecting";
 
   useEffect(() => {
     const l = new SpeechListener({
@@ -87,7 +87,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
     }, "en-PH");
     listener.current = l;
     void preloadVoices();
-    return () => { l.stop(); window.clearInterval(reveal.current); timers.current.forEach((t) => window.clearTimeout(t)); askToken.current++; stopSpeaking(); };
+    return () => { l.dispose(); window.clearInterval(reveal.current); timers.current.forEach((t) => window.clearTimeout(t)); askToken.current++; stopSpeaking(); };
   }, []);
 
   useEffect(() => {

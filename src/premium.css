@@ -1173,3 +1173,6 @@ html[data-motion="reduced"] .v35-float-card { transform:none !important; }
 }
 
 .hub-pro-label { display:inline-flex; align-items:center; margin-left:7px; padding:3px 6px; border-radius:6px; background:linear-gradient(100deg,#6758df,#b35ccf); color:#fff; font-size:11px; font-weight:950; vertical-align:middle; }
+
+/* v3.10.1: why a local draft replaced the AI answer (timeout, offline, busy). */
+.sugg-fallback { margin: -4px 0 12px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--warn, #b7791f) 9%, transparent); line-height: 1.45; }

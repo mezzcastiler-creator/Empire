@@ -260,7 +260,7 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
         setMicMsg(m);
         if (s === "listening") setPerm("granted");
         if (s === "denied") setPerm("denied");
-        if (s !== "listening" && s !== "requesting") {
+        if (s !== "listening" && s !== "requesting" && s !== "reconnecting") {
           window.clearTimeout(silenceTimer.current);
           window.clearTimeout(doneTimer.current);
           const p = phaseRef.current;
@@ -273,7 +273,7 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
     return () => {
       window.clearTimeout(silenceTimer.current);
       window.clearTimeout(doneTimer.current);
-      l.stop();
+      l.dispose();
     };
   }, []);
 
@@ -305,7 +305,7 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
     }, NO_SPEECH_MS);
   }
 
-  const listening = mic === "listening" || mic === "requesting";
+  const listening = mic === "listening" || mic === "requesting" || mic === "reconnecting";
   const sentenceMatch = heard ? overlap(heard, TEST_SENTENCE) : 0;
   const currentQ = qSource === "typed" ? qHeard : qHeard.trim();
 

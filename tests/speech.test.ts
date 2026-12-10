@@ -74,11 +74,37 @@ describe("SpeechListener", () => {
     expect(states.at(-1)).toEqual(["error", expect.stringMatching(/Zoom/)]);
   });
 
-  it("reports network failures", () => {
+  it("reconnects by itself after a network drop, then reports the error if it keeps failing", () => {
+    vi.useFakeTimers();
     const { l, states, rec } = setup();
     l.start();
+    for (let i = 0; i < 3; i++) {
+      rec().onerror?.({ error: "network" });
+      expect(states.at(-1)?.[0]).toBe("reconnecting");
+      vi.advanceTimersByTime(4100);
+      expect(states.at(-1)?.[0]).toBe("listening");
+    }
+    expect(FakeRec.instances).toHaveLength(4);
     rec().onerror?.({ error: "network" });
     expect(states.at(-1)?.[0]).toBe("error");
+    expect(states.at(-1)?.[1]).toMatch(/internet/);
+    expect(l.active).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it("resets the reconnect budget once speech is heard again", () => {
+    vi.useFakeTimers();
+    const { l, states, rec } = setup();
+    l.start();
+    for (let round = 0; round < 3; round++) {
+      rec().onerror?.({ error: "network" });
+      vi.advanceTimersByTime(1100);
+      rec().say(`sentence ${round}`);
+    }
+    rec().onerror?.({ error: "network" });
+    expect(states.at(-1)?.[0]).toBe("reconnecting");
+    l.stop();
+    vi.useRealTimers();
   });
 
   it("ignores no-speech and restarts after the browser ends a session", () => {
@@ -98,9 +124,10 @@ describe("SpeechListener", () => {
     vi.useFakeTimers();
     const { l, states, rec } = setup();
     l.start();
+    // Each failed start waits a little longer (250 ms … 2 s) so a broken microphone isn't hammered.
     for (let i = 0; i < 8; i++) {
       rec().onend?.();
-      vi.advanceTimersByTime(260);
+      vi.advanceTimersByTime(2100);
     }
     expect(states.at(-1)?.[0]).toBe("error");
     expect(states.at(-1)?.[1]).toMatch(/keeps stopping/);
@@ -118,6 +145,79 @@ describe("SpeechListener", () => {
     document.dispatchEvent(new Event("visibilitychange"));
     vi.advanceTimersByTime(2000);
     expect(states.at(-1)?.[0]).toBe("paused");
+    expect(l.active).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it("keeps restarting through normal silences without giving up", () => {
+    vi.useFakeTimers();
+    const { l, states, rec } = setup();
+    l.start();
+    // Android ends a session after a few seconds of silence. Sessions that lived a while are not failures.
+    for (let i = 0; i < 12; i++) {
+      vi.advanceTimersByTime(5000);
+      rec().onend?.();
+      vi.advanceTimersByTime(300);
+    }
+    expect(states.at(-1)?.[0]).toBe("listening");
+    expect(l.active).toBe(true);
+    l.stop();
+    vi.useRealTimers();
+  });
+
+  it("never runs two recognisers after a quick stop and start (pending restart is cancelled)", () => {
+    vi.useFakeTimers();
+    const { l, finals, rec } = setup();
+    l.start();
+    rec().onend?.(); // browser ended the session: a restart is now pending
+    l.stop();
+    l.start();
+    vi.advanceTimersByTime(3000);
+    expect(FakeRec.instances).toHaveLength(2); // the first, then one for the new session; no stray third
+    rec().say("Tell me about yourself");
+    expect(finals).toEqual(["Tell me about yourself"]);
+    l.stop();
+    vi.useRealTimers();
+  });
+
+  it("ignores a second start() while already listening", () => {
+    const { l, states } = setup();
+    l.start();
+    l.start();
+    expect(FakeRec.instances).toHaveLength(1);
+    expect(states.map((s) => s[0])).toEqual(["requesting", "listening"]);
+    l.stop();
+  });
+
+  it("ignores late events from a recogniser that was already replaced", () => {
+    vi.useFakeTimers();
+    const { l, finals, states } = setup();
+    l.start();
+    const first = FakeRec.instances[0];
+    const lateResult = first.onresult;
+    const lateError = first.onerror;
+    l.setLang("fil-PH");
+    vi.advanceTimersByTime(300);
+    expect(FakeRec.instances).toHaveLength(2);
+    expect(FakeRec.instances[1].lang).toBe("fil-PH");
+    lateResult?.({ resultIndex: 0, results: Object.assign([{ isFinal: true, 0: { transcript: "old text" }, length: 1 }], { length: 1 }) as never });
+    lateError?.({ error: "audio-capture" });
+    expect(finals).toEqual([]);
+    expect(states.at(-1)?.[0]).toBe("listening");
+    l.stop();
+    vi.useRealTimers();
+  });
+
+  it("dispose() stops silently, so nothing runs after the screen closes", () => {
+    vi.useFakeTimers();
+    const { l, states, rec } = setup();
+    l.start();
+    rec().onend?.(); // restart pending
+    const before = states.length;
+    l.dispose();
+    vi.advanceTimersByTime(5000);
+    expect(states.length).toBe(before);
+    expect(FakeRec.instances).toHaveLength(1);
     expect(l.active).toBe(false);
     vi.useRealTimers();
   });

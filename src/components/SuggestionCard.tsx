@@ -22,6 +22,8 @@ export interface SuggestionItem {
   duplicateHits?: number;
   /** Which version was requested: normal, shorter or simpler. */
   style?: AnswerStyle;
+  /** Why a local draft was shown instead of an AI answer (timeout, offline, busy…). */
+  fallbackNote?: string;
 }
 
 const SUPPORT = {
@@ -104,7 +106,7 @@ export function SuggestionCard({ item, latest, hero, onRegenerate }: Props) {
       {busy && (
         <div className="sugg-loading" role="status">
           <span className="dots"><i /><i /><i /></span>
-          <span style={{ flex: "none" }}>{item.retrying ? "Retrying once…" : item.style && item.style !== "default" ? `Writing a ${item.style} version…` : "Waiting for the AI…"}</span>
+          <span style={{ flex: "none" }}>{item.retrying ? "Connection dropped, trying once more…" : item.style && item.style !== "default" ? `Writing a ${item.style} version…` : "Waiting for the AI…"}</span>
           <span className="thinking-line" aria-hidden="true" />
           <Elapsed since={item.startedAt} />
         </div>
@@ -123,6 +125,7 @@ export function SuggestionCard({ item, latest, hero, onRegenerate }: Props) {
             {item.localDraft ? <span className="badge sample">Local practice draft · not AI</span> : item.illustrative ? <span className="badge sample">Illustrative example · not live AI</span> : <span className="badge">AI-generated</span>}
             {item.style && item.style !== "default" && <span className="badge">{STYLE_LABEL[item.style]}</span>}
           </div>
+          {item.fallbackNote && <p className="small faint sugg-fallback" role="note">{item.fallbackNote}</p>}
           <p className="label">{showAlt ? "Honest alternative" : "Suggested answer"}</p>
           <p className="sugg-answer" key={shown}>
             <AnswerText text={shown} phrases={phrases} animate={Boolean(latest)} />

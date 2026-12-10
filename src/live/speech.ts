@@ -11,7 +11,8 @@
 
 import { dedupeFinal } from "./questionDetect";
 
-export type MicState = "idle" | "requesting" | "listening" | "paused" | "denied" | "unsupported" | "error";
+/** "reconnecting": the speech service dropped (network) and the listener is retrying by itself. */
+export type MicState = "idle" | "requesting" | "listening" | "reconnecting" | "paused" | "denied" | "unsupported" | "error";
 
 /** Pluggable audio sources. Only "device-mic" exists today; others are planned. */
 export type AudioSourceKind = "device-mic" | "desktop-tab-audio" | "android-playback-capture";
@@ -93,12 +94,24 @@ const ERROR_MESSAGES: Record<string, { state: MicState; message: string }> = {
   "language-not-supported": { state: "error", message: "That recognition language isn't supported here. Choose another language." },
 };
 
+/** A recogniser that ends sooner than this without hearing anything counts as a failed start. */
+const FAST_FAIL_MS = 3000;
+/** Consecutive failed starts allowed before giving up (stops an endless restart loop). */
+const MAX_FAST_FAILS = 6;
+/** Automatic reconnects after a network error before showing the error. */
+const MAX_NETWORK_RETRIES = 3;
+
 export class SpeechListener {
   private rec: RecognitionLike | null = null;
   private wanted = false;
   private lastFinal = "";
-  private restarts: number[] = [];
-  private gotSpeechSinceStart = false;
+  /** Bumped on every start/stop so callbacks and timers from an older session do nothing. */
+  private session = 0;
+  private restartTimer: ReturnType<typeof setTimeout> | undefined;
+  private spawnedAt = 0;
+  private heardSinceSpawn = false;
+  private fastFails = 0;
+  private networkRetries = 0;
   private track: MediaStreamTrack | null = null;
   private onVisibility = () => {
     if (document.visibilityState === "hidden" && this.wanted) {
@@ -114,73 +127,107 @@ export class SpeechListener {
 
   setLang(lang: string) {
     this.lang = lang;
-    if (this.wanted) {
-      this.rec?.abort(); // onend restarts it with the new language
-    }
+    if (this.wanted) this.restartSoon(250); // restart with the new language
   }
 
   /** Recognise speech from a shared call-audio track instead of the microphone (null = microphone). */
   setTrack(track: MediaStreamTrack | null) {
     if (track === this.track) return;
     this.track = track;
-    if (this.wanted) this.rec?.abort(); // onend restarts it with the new source
+    if (this.wanted) this.restartSoon(250); // restart with the new source
   }
 
   get usingTrack() {
     return Boolean(this.track && this.track.readyState === "live");
   }
 
-  /** Must be called from a user gesture. */
+  /** Must be called from a user gesture. Calling it while already listening does nothing. */
   start() {
     if (!this.ctor) {
       this.cb.onState("unsupported", detectSupport().reason);
       return;
     }
+    if (this.wanted) return; // no second recogniser for a double tap
+    this.session++;
     this.wanted = true;
     this.lastFinal = "";
-    this.restarts = [];
-    this.gotSpeechSinceStart = false;
+    this.fastFails = 0;
+    this.networkRetries = 0;
     document.addEventListener("visibilitychange", this.onVisibility);
     this.cb.onState("requesting");
-    this.spawn();
+    this.spawn(this.session);
   }
 
   stop() {
     this.halt("idle");
   }
 
-  private halt(state: MicState, message?: string) {
+  /** Stops without calling any callback. Use when the screen unmounts, so nothing runs after exit. */
+  dispose() {
+    this.halt("idle", undefined, true);
+  }
+
+  private retire(r: RecognitionLike | null) {
+    if (!r) return;
+    r.onend = null;
+    r.onresult = null;
+    r.onerror = null;
+    r.onstart = null;
+    try {
+      r.abort();
+    } catch {
+      /* already stopped */
+    }
+  }
+
+  private halt(state: MicState, message?: string, silent = false) {
     this.wanted = false;
+    this.session++;
+    clearTimeout(this.restartTimer);
+    this.restartTimer = undefined;
     document.removeEventListener("visibilitychange", this.onVisibility);
     const r = this.rec;
     this.rec = null;
-    if (r) {
-      r.onend = null;
-      r.onresult = null;
-      r.onerror = null;
-      try {
-        r.abort();
-      } catch {
-        /* already stopped */
-      }
-    }
+    this.retire(r);
+    if (silent) return;
     this.cb.onInterim("");
     this.cb.onState(state, message);
   }
 
-  private spawn() {
-    if (!this.ctor || !this.wanted) return;
+  /** Replace the current recogniser after a delay. Only one restart can be pending at a time. */
+  private restartSoon(delay: number) {
+    const r = this.rec;
+    this.rec = null;
+    this.retire(r);
+    clearTimeout(this.restartTimer);
+    const gen = this.session;
+    this.restartTimer = setTimeout(() => {
+      this.restartTimer = undefined;
+      this.spawn(gen);
+    }, delay);
+  }
+
+  private spawn(gen: number) {
+    if (!this.ctor || !this.wanted || gen !== this.session || this.rec) return;
     const rec = new this.ctor();
     this.rec = rec;
+    this.spawnedAt = Date.now();
+    this.heardSinceSpawn = false;
     const track = this.track && this.track.readyState === "live" ? this.track : null;
+    const current = () => this.wanted && this.rec === rec && gen === this.session;
     rec.lang = this.lang;
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
-    rec.onstart = () => this.wanted && this.cb.onState("listening");
+    rec.onstart = () => {
+      if (current()) this.cb.onState("listening");
+    };
     rec.onresult = (e) => {
-      this.gotSpeechSinceStart = true;
+      if (!current()) return;
+      this.heardSinceSpawn = true;
+      this.fastFails = 0;
+      this.networkRetries = 0;
       this.cb.onActivity?.();
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -199,6 +246,7 @@ export class SpeechListener {
       this.cb.onInterim(interim.trim());
     };
     rec.onerror = (e) => {
+      if (!current()) return;
       if (e.error === "no-speech" || e.error === "aborted") return; // onend will restart
       if (track) {
         // Recognition on the shared call audio failed: go back to the microphone and keep listening.
@@ -206,21 +254,29 @@ export class SpeechListener {
         this.cb.onTrackFallback?.();
         return; // onend restarts with the microphone
       }
+      if (e.error === "network" && this.networkRetries < MAX_NETWORK_RETRIES) {
+        // A short internet drop: reconnect by itself (1 s, 2 s, 4 s) before showing an error.
+        this.networkRetries++;
+        this.cb.onInterim("");
+        this.cb.onState("reconnecting", "The connection to the speech service dropped. Reconnecting…");
+        this.restartSoon(1000 * 2 ** (this.networkRetries - 1));
+        return;
+      }
       const known = ERROR_MESSAGES[e.error];
       this.halt(known?.state ?? "error", known?.message ?? `Speech recognition stopped (${e.error}).`);
     };
     rec.onend = () => {
-      if (!this.wanted) return;
-      // Mobile browsers end sessions after silence; restart, but stop if it keeps failing instantly.
-      const now = Date.now();
-      this.restarts = this.restarts.filter((t) => now - t < 10000);
-      this.restarts.push(now);
-      if (this.restarts.length > 6 && !this.gotSpeechSinceStart) {
+      if (!current()) return;
+      // Mobile browsers end sessions after silence; restart. A recogniser that ends almost at once without
+      // hearing anything is a failed start: back off, and give up after several in a row.
+      const fast = !this.heardSinceSpawn && Date.now() - this.spawnedAt < FAST_FAIL_MS;
+      this.fastFails = fast ? this.fastFails + 1 : 0;
+      if (this.fastFails > MAX_FAST_FAILS) {
         this.halt("error", "Speech recognition keeps stopping on this device. Tap Start listening to try again, or type the question.");
         return;
       }
-      this.lastFinal = "";
-      setTimeout(() => this.spawn(), 250);
+      this.lastFinal = ""; // a new recogniser session never re-sends the old one's text
+      this.restartSoon(this.fastFails <= 2 ? 250 : Math.min(2000, 250 * 2 ** (this.fastFails - 2)));
     };
 
     try {
