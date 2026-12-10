@@ -155,15 +155,16 @@ export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typ
     const headers = { apikey: service, Authorization: `Bearer ${service}` };
     const base = await probe(fetchImpl, `${serverUrl}/rest/v1/subscriptions?select=user_id&limit=1`, { method: "HEAD", headers });
     const upgrade = await probe(fetchImpl, `${serverUrl}/rest/v1/payment_attempts?select=id&limit=1`, { method: "HEAD", headers });
+    const history = await probe(fetchImpl, `${serverUrl}/rest/v1/interview_sessions?select=id&limit=1`, { method: "HEAD", headers });
     if (base.status === 401 || base.status === 403) {
       add("accounts", "database", "fix", "Supabase rejected the server key", "Copy the service_role or sb_secret_ key again from Supabase, Project Settings, API.");
     } else if (base.status !== 200) {
-      add("accounts", "database", "fix", "The membership tables are not set up", "In Supabase, SQL Editor, run docs/SUPABASE-BILLING-SETUP.sql, then docs/SUPABASE-UPGRADE-v3.8.sql.");
-    } else if (upgrade.status !== 200) {
-      add("accounts", "database", "fix", "The v3.8 payment upgrade is missing", "In Supabase, SQL Editor, run docs/SUPABASE-UPGRADE-v3.8.sql.");
+      add("accounts", "database", "fix", "The membership tables are not set up", "In Supabase, SQL Editor, paste and run the whole supabase/schema.sql file.");
+    } else if (upgrade.status !== 200 || history.status !== 200) {
+      add("accounts", "database", "fix", "The database is from an older version", "In Supabase, SQL Editor, run supabase/schema.sql again. It is safe to run more than once and keeps existing members.");
     } else {
       schemaOk = true;
-      add("accounts", "database", "ok", "Membership tables are ready", "Both SQL files have been run.");
+      add("accounts", "database", "ok", "Membership tables are ready", "supabase/schema.sql has been run.");
     }
   }
 
@@ -231,7 +232,7 @@ export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typ
   } else if (env.GEMINI_TIER === "paid") {
     add("ai", "gemini", "ok", "Paid Gemini is on for Pro members", "Members' own profiles may use AI answers.");
   } else {
-    add("ai", "gemini", "info", "Gemini free tier: demo only", "Free-tier AI is used only for the fixed demo, never for real resumes.");
+    add("ai", "gemini", "info", "Gemini free tier: AI coach and demo", "The AI interview coach (general practice questions, contact details removed, notice shown first) and the fixed demo use the free tier. Resumes and personal profiles are never sent to the free tier; they need GEMINI_TIER=paid on a billed Gemini project.");
   }
 
   const accountsReady = missingAccountVars.length === 0 && authReachable && schemaOk && !checks.some((c) => c.area === "accounts" && c.state === "fix");

@@ -33,8 +33,7 @@ Iba pang paraan mula sa phone: `docs/PHONE-DEPLOYMENT.md`.
 
 1. Gumawa ng project sa supabase.com (libre).
 2. **SQL Editor**: patakbuhin ang dalawang file na ito, sunod-sunod:
-   1. `docs/SUPABASE-BILLING-SETUP.sql`
-   2. `docs/SUPABASE-UPGRADE-v3.8.sql`
+   1. `supabase/schema.sql`
 3. **Authentication → Sign In / Providers**: dapat naka-ON ang **Email** at ang "Allow new users to sign up".
 4. **Authentication → URL Configuration**:
    - Site URL: ang address ng Netlify site mo, halimbawa `https://your-site.netlify.app`

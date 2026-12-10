@@ -21,6 +21,7 @@ interface Fake {
   settings?: { status: number; body?: unknown };
   subscriptions?: number;
   attempts?: number;
+  history?: number;
   webhooks?: { status: number; body?: unknown };
 }
 
@@ -36,6 +37,7 @@ function fakeFetch(fake: Fake = {}) {
     }
     if (url.includes("/rest/v1/subscriptions")) return new Response(null, { status: fake.subscriptions ?? 200 });
     if (url.includes("/rest/v1/payment_attempts")) return new Response(null, { status: fake.attempts ?? 200 });
+    if (url.includes("/rest/v1/interview_sessions")) return new Response(null, { status: fake.history ?? 200 });
     if (url === "https://api.paymongo.com/v1/webhooks") {
       const w = fake.webhooks ?? {
         status: 200,
@@ -113,13 +115,21 @@ describe("runSetupCheck", () => {
     const { impl } = fakeFetch({ subscriptions: 404, attempts: 404 });
     const report = await runSetupCheck(GOOD_ENV, SITE, impl);
     expect(stateOf(report, "database")).toBe("fix");
-    expect(report.checks.find((c) => c.id === "database")?.detail).toContain("SUPABASE-BILLING-SETUP.sql");
+    expect(report.checks.find((c) => c.id === "database")?.detail).toContain("supabase/schema.sql");
   });
 
-  it("asks for the v3.8 upgrade when only the first SQL file ran", async () => {
+  it("asks to run the schema again when only the first SQL file ran", async () => {
     const { impl } = fakeFetch({ attempts: 404 });
     const report = await runSetupCheck(GOOD_ENV, SITE, impl);
-    expect(report.checks.find((c) => c.id === "database")?.title).toBe("The v3.8 payment upgrade is missing");
+    expect(report.checks.find((c) => c.id === "database")?.title).toBe("The database is from an older version");
+    expect(report.accountsReady).toBe(false);
+  });
+
+  it("asks to run the schema again when the practice-history table is missing", async () => {
+    const { impl } = fakeFetch({ history: 404 });
+    const report = await runSetupCheck(GOOD_ENV, SITE, impl);
+    expect(stateOf(report, "database")).toBe("fix");
+    expect(report.checks.find((c) => c.id === "database")?.detail).toContain("supabase/schema.sql");
   });
 
   it("reports sign-up switched off in Supabase", async () => {

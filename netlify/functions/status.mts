@@ -12,6 +12,8 @@ export default async () => {
     // It changes the data-use notice shown to users, so it must be accurate.
     tier: process.env.GEMINI_TIER === "paid" ? "paid" : "free",
     models: modelList(process.env.GEMINI_MODEL),
+    // The interview coach works on both tiers; on the free tier the page shows a data notice first.
+    coach: { ai: Boolean(process.env.GEMINI_API_KEY), noticeRequired: process.env.GEMINI_TIER !== "paid" },
   });
 };
 

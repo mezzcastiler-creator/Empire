@@ -118,7 +118,7 @@ The code includes:
 
 ### Required setup for registration and login
 - Create a Supabase project.
-- Run `docs/SUPABASE-BILLING-SETUP.sql`.
+- Run `supabase/schema.sql` (one file, safe to run again).
 - Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in the correct Netlify contexts.
 - Set the final Site URL and redirect URLs in Supabase Auth.
 - Redeploy, then test sign-up, email confirmation, sign-in, session restore, and sign-out.

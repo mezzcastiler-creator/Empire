@@ -1,12 +1,11 @@
-// Runs the real Supabase setup + v3.8 upgrade SQL on an in-process Postgres (PGlite)
-// with a small stand-in for Supabase's auth schema, then checks the billing rules.
+// Runs the real supabase/schema.sql on an in-process Postgres (PGlite) with a small stand-in
+// for Supabase's auth schema, then checks the billing, profile and practice-history rules.
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 
-const setupSql = readFileSync(new URL("../docs/SUPABASE-BILLING-SETUP.sql", import.meta.url), "utf8")
+const schemaSql = readFileSync(new URL("../supabase/schema.sql", import.meta.url), "utf8")
   .replace(/create extension if not exists pgcrypto;/i, "");
-const upgradeSql = readFileSync(new URL("../docs/SUPABASE-UPGRADE-v3.8.sql", import.meta.url), "utf8");
 
 const USER_A = "11111111-1111-4111-8111-111111111111";
 const USER_B = "22222222-2222-4222-8222-222222222222";
@@ -52,16 +51,68 @@ beforeAll(async () => {
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
     alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
   `);
-  await db.exec(setupSql);
-  await db.exec(upgradeSql);
-  await db.exec(upgradeSql); // the upgrade must be safe to run twice
-  await db.exec(`insert into auth.users(id, email) values ('${USER_A}', 'a@example.test'), ('${USER_B}', 'b@example.test');`);
+  await db.exec(schemaSql);
+  await db.exec(schemaSql); // the owner may run the file more than once
+  await db.exec(`insert into auth.users(id, email, raw_user_meta_data) values ('${USER_A}', 'a@example.test', '{"full_name":"  Ana Cruz  "}'), ('${USER_B}', 'b@example.test', '{}');`);
 }, 60_000);
 
 describe("billing SQL on a real Postgres", () => {
-  it("creates a profile and referral code through the signup trigger", async () => {
-    const rows = (await db.query<{ referral_code: string }>("select referral_code from public.profiles where id = $1", [USER_A])).rows;
-    expect(rows[0].referral_code).toBe("1111111111");
+  it("creates a profile, referral code and name through the signup trigger", async () => {
+    const rows = (await db.query<{ referral_code: string; full_name: string | null }>("select referral_code, full_name from public.profiles where id = $1", [USER_A])).rows;
+    expect(rows[0]).toEqual({ referral_code: "1111111111", full_name: "Ana Cruz" });
+    const noName = (await db.query<{ full_name: string | null }>("select full_name from public.profiles where id = $1", [USER_B])).rows;
+    expect(noName[0].full_name).toBeNull();
+  });
+
+  it("keeps the profile name in step when the member changes it", async () => {
+    await db.query(`update auth.users set raw_user_meta_data = '{"full_name":"Ana Reyes"}' where id = $1`, [USER_A]);
+    const rows = (await db.query<{ full_name: string }>("select full_name from public.profiles where id = $1", [USER_A])).rows;
+    expect(rows[0].full_name).toBe("Ana Reyes");
+  });
+
+  it("members can read their own profile only and cannot edit it from the browser", async () => {
+    const mine = await asUser<{ id: string }>(USER_B, "select id from public.profiles");
+    expect(mine.map((row) => row.id)).toEqual([USER_B]);
+    await expect(asUser(USER_B, "update public.profiles set referral_code = 'HACKED' where id = auth.uid()")).rejects.toThrow(/permission denied/);
+  });
+
+  it("practice history: a member can save, read and delete only their own rows", async () => {
+    const row = (client: string, user = "auth.uid()") => `insert into public.interview_sessions(user_id, client_id, role, question_type, difficulty, question, overall_score, scores, top_tip, source)
+      values (${user}, '${client}', 'General VA', 'behavioral', 'beginner', 'Tell me about a time you handled a busy week.', 72, '{"structure":7}', 'Add the result.', 'ai') returning user_id`;
+    const saved = await asUser<{ user_id: string }>(USER_A, row("abcdefgh01"));
+    expect(saved[0].user_id).toBe(USER_A);
+    // The same device id twice is refused (no duplicate history rows).
+    await expect(asUser(USER_A, row("abcdefgh01"))).rejects.toThrow(/duplicate|unique/);
+    // Writing a row for someone else is blocked by row-level security.
+    await expect(asUser(USER_A, row("abcdefgh02", `'${USER_B}'`))).rejects.toThrow(/row-level security/);
+    // Other members see nothing.
+    expect(await asUser(USER_B, "select id from public.interview_sessions")).toEqual([]);
+    // Scores cannot be edited after they are saved.
+    await expect(asUser(USER_A, "update public.interview_sessions set overall_score = 100")).rejects.toThrow(/permission denied/);
+    // Signed-out visitors cannot read anything.
+    await db.exec("set role anon;");
+    try {
+      await expect(db.query("select id from public.interview_sessions")).rejects.toThrow(/permission denied/);
+    } finally {
+      await db.exec("reset role;");
+    }
+    const removed = await asUser<{ id: string }>(USER_A, "delete from public.interview_sessions where client_id = 'abcdefgh01' returning id");
+    expect(removed).toHaveLength(1);
+  });
+
+  it("practice history refuses bad values and stops at 1000 rows per member", async () => {
+    await expect(asUser(USER_A, `insert into public.interview_sessions(client_id, role, question_type, difficulty, question, source)
+      values ('abcdefgh09', 'VA', 'gossip', 'beginner', 'A real question here', 'ai')`)).rejects.toThrow(/check constraint/);
+    await db.query(`insert into public.interview_sessions(user_id, client_id, role, question_type, difficulty, question, source)
+      select $1, 'bulk' || lpad(g::text, 6, '0'), 'VA', 'hr', 'beginner', 'Why do you want this job?', 'quick-check' from generate_series(1, 1000) g`, [USER_A]);
+    await expect(asUser(USER_A, `insert into public.interview_sessions(client_id, role, question_type, difficulty, question, source)
+      values ('abcdefgh10', 'VA', 'hr', 'beginner', 'One more question?', 'ai')`)).rejects.toThrow(/history is full/);
+    await db.query("delete from public.interview_sessions where user_id = $1", [USER_A]);
+  });
+
+  it("the unused first payment function is gone", async () => {
+    const rows = (await db.query<{ n: number }>("select count(*)::int as n from pg_proc where proname = 'process_interviewmate_payment'")).rows;
+    expect(rows[0].n).toBe(0);
   });
 
   it("activates Pro once for a paid checkout", async () => {

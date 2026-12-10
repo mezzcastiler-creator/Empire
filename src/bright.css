@@ -811,3 +811,15 @@ html:not(.lx-scrolled) .shell.is-landing .lang-switch-track { background: rgba(2
 @keyframes academy-pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
 @keyframes academy-rise { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .academy-quiz-options button.is-right > span, .academy-quiz-feedback { animation: none; } .academy-quiz-options button:active { transform: none; } }
+
+/* v3.11 account form: password strength and mismatch hint */
+.account-pw-meter { display:flex; align-items:center; gap:10px; margin:-4px 0 4px; }
+.account-pw-bars { display:inline-flex; gap:4px; flex:none; }
+.account-pw-bars i { width:26px; height:5px; border-radius:99px; background:#e4e1f3; transition:background .25s ease; }
+.account-pw-meter.is-1 .account-pw-bars i.on { background:#d4536f; }
+.account-pw-meter.is-2 .account-pw-bars i.on { background:#d99a2b; }
+.account-pw-meter.is-3 .account-pw-bars i.on, .account-pw-meter.is-4 .account-pw-bars i.on { background:#2f9a74; }
+.account-pw-meter small { font-size:12px; line-height:1.45; color:#5b5f7a; }
+.account-pw-meter small b { color:#2f2a55; }
+.account-field-hint { display:block; margin:-4px 0 4px; font-size:12px; line-height:1.45; }
+.account-field-hint.is-bad { color:#a63a55; }

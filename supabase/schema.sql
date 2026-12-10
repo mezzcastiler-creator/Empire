@@ -1,0 +1,489 @@
+-- InterviewMate AI: the whole database in one file (accounts, verified membership, payment
+-- history, interview practice history). v3.11.
+--
+-- HOW TO USE: Supabase dashboard, SQL Editor, New query, paste this whole file, Run.
+-- It is safe to run more than once, and safe on a project that already ran the older
+-- docs/SUPABASE-BILLING-SETUP.sql and docs/SUPABASE-UPGRADE-v3.8.sql files (they are now
+-- part of this file).
+--
+-- Security model: browsers may READ their own rows (row-level security). Membership and
+-- payments are WRITTEN only by the server with the service-role key, after PayMongo's
+-- signed webhook. The only rows a browser can add are its own practice-history rows.
+
+create extension if not exists pgcrypto;
+
+-- =====================================================================================
+-- 1. Accounts, referrals, membership and cloud progress.
+-- =====================================================================================
+
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  referral_code text not null unique,
+  referred_by text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.referrals (
+  id uuid primary key default gen_random_uuid(),
+  referrer_user_id uuid not null references auth.users(id) on delete cascade,
+  referred_user_id uuid not null unique references auth.users(id) on delete cascade,
+  referral_code text not null,
+  created_at timestamptz not null default now(),
+  constraint referrals_not_self check (referrer_user_id <> referred_user_id)
+);
+
+create table if not exists public.subscriptions (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  plan_id text not null check (plan_id in ('pro-monthly', 'pro-annual')),
+  status text not null check (status in ('active', 'inactive', 'past_due', 'cancelled')),
+  amount_php integer not null check (amount_php > 0),
+  currency text not null default 'PHP',
+  current_period_end timestamptz not null,
+  last_checkout_session_id text not null,
+  last_payment_id text not null,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.billing_events (
+  event_id text primary key,
+  processed_at timestamptz not null default now()
+);
+
+create table if not exists public.learner_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  progress jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists referrals_referrer_idx on public.referrals(referrer_user_id);
+create index if not exists subscriptions_status_end_idx on public.subscriptions(status, current_period_end);
+create index if not exists subscriptions_payment_id_idx on public.subscriptions(last_payment_id);
+
+alter table public.profiles enable row level security;
+alter table public.referrals enable row level security;
+alter table public.subscriptions enable row level security;
+alter table public.billing_events enable row level security;
+alter table public.learner_progress enable row level security;
+
+-- Signed-in users can view their own profile and membership. Referral and billing writes
+-- are handled by the signup trigger or server-side service-role functions only.
+drop policy if exists "Users can read their own profile" on public.profiles;
+create policy "Users can read their own profile" on public.profiles
+  for select to authenticated using (auth.uid() = id);
+
+drop policy if exists "Users can read their own referrals" on public.referrals;
+create policy "Users can read their own referrals" on public.referrals
+  for select to authenticated using (auth.uid() = referrer_user_id or auth.uid() = referred_user_id);
+
+drop policy if exists "Users can read their own subscription" on public.subscriptions;
+create policy "Users can read their own subscription" on public.subscriptions
+  for select to authenticated using (auth.uid() = user_id);
+
+drop policy if exists "Users can read their own learning progress" on public.learner_progress;
+create policy "Users can read their own learning progress" on public.learner_progress
+  for select to authenticated using (auth.uid() = user_id);
+
+-- Writes to learner_progress and billing_events are performed by server functions only.
+-- The service role bypasses RLS; no public insert/update policies are created.
+
+create or replace function public.interviewmate_handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_code text;
+  referral_code_input text;
+  referrer_id uuid;
+begin
+  new_code := upper(left(replace(new.id::text, '-', ''), 10));
+  referral_code_input := upper(coalesce(new.raw_user_meta_data->>'referred_by', ''));
+
+  insert into public.profiles(id, referral_code, referred_by)
+  values (new.id, new_code, nullif(referral_code_input, ''))
+  on conflict (id) do nothing;
+
+  if referral_code_input <> '' then
+    select id into referrer_id
+    from public.profiles
+    where referral_code = referral_code_input
+    limit 1;
+
+    if referrer_id is not null and referrer_id <> new.id then
+      insert into public.referrals(referrer_user_id, referred_user_id, referral_code)
+      values (referrer_id, new.id, referral_code_input)
+      on conflict (referred_user_id) do nothing;
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_interviewmate on auth.users;
+create trigger on_auth_user_created_interviewmate
+after insert on auth.users
+for each row execute procedure public.interviewmate_handle_new_user();
+
+-- Backfill referral codes for accounts created before this schema was installed.
+insert into public.profiles(id, referral_code)
+select id, upper(left(replace(id::text, '-', ''), 10))
+from auth.users
+on conflict (id) do nothing;
+
+-- =====================================================================================
+-- 2. Payment history, failed payments, one activation per payment.
+-- =====================================================================================
+
+-- 1. One row per checkout a member starts. Members can read their own rows; only the
+--    server (service role) can write them. A row never grants access by itself.
+create table if not exists public.payment_attempts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  request_id uuid not null unique,
+  reference_number text not null unique,
+  checkout_session_id text unique,
+  payment_intent_id text,
+  payment_id text unique,
+  plan_id text not null check (plan_id in ('pro-monthly', 'pro-annual')),
+  amount_php integer not null check (amount_php > 0),
+  currency text not null default 'PHP',
+  status text not null default 'pending'
+    check (status in ('pending', 'paid', 'failed', 'refunded', 'partially_refunded')),
+  payment_method text,
+  failure_message text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists payment_attempts_user_idx on public.payment_attempts(user_id, created_at desc);
+create index if not exists payment_attempts_intent_idx on public.payment_attempts(payment_intent_id);
+
+alter table public.payment_attempts enable row level security;
+drop policy if exists "Users can read their own payment attempts" on public.payment_attempts;
+create policy "Users can read their own payment attempts" on public.payment_attempts
+  for select to authenticated using (auth.uid() = user_id);
+revoke insert, update, delete on public.payment_attempts from anon, authenticated;
+
+-- Defence in depth on the original tables: browsers may read their own rows, never write.
+revoke insert, update, delete on public.subscriptions from anon, authenticated;
+revoke insert, update, delete on public.billing_events from anon, authenticated;
+revoke all on public.billing_events from anon, authenticated;
+
+-- 2. Paid checkout. Idempotent by PayMongo event ID, and a payment ID can only ever extend
+--    membership once, even if it arrives again under a different event.
+create or replace function public.interviewmate_record_payment(
+  p_event_id text,
+  p_user_id uuid,
+  p_plan_id text,
+  p_checkout_session_id text,
+  p_payment_id text,
+  p_payment_intent_id text,
+  p_payment_method text,
+  p_amount integer,
+  p_period_days integer
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  inserted_count integer;
+begin
+  if p_plan_id not in ('pro-monthly', 'pro-annual') then
+    raise exception 'Invalid membership plan';
+  end if;
+  if (p_plan_id = 'pro-monthly' and p_period_days <> 30) or (p_plan_id = 'pro-annual' and p_period_days <> 365) then
+    raise exception 'Plan and period do not match';
+  end if;
+  if p_amount <= 0 or p_event_id = '' or p_checkout_session_id = '' or p_payment_id = '' then
+    raise exception 'Invalid payment record';
+  end if;
+
+  insert into public.billing_events(event_id) values (p_event_id)
+  on conflict (event_id) do nothing;
+  get diagnostics inserted_count = row_count;
+  if inserted_count = 0 then
+    return false;
+  end if;
+
+  if exists (
+    select 1 from public.payment_attempts
+    where payment_id = p_payment_id and status in ('paid', 'refunded', 'partially_refunded')
+  ) then
+    return false;
+  end if;
+
+  insert into public.payment_attempts(
+    user_id, request_id, reference_number, checkout_session_id, payment_intent_id, payment_id,
+    plan_id, amount_php, currency, status, payment_method
+  ) values (
+    p_user_id, gen_random_uuid(), 'WH-' || p_checkout_session_id, p_checkout_session_id,
+    nullif(p_payment_intent_id, ''), p_payment_id, p_plan_id, p_amount / 100, 'PHP', 'paid', nullif(p_payment_method, '')
+  )
+  on conflict (checkout_session_id) do update set
+    status = 'paid',
+    payment_id = excluded.payment_id,
+    payment_intent_id = coalesce(payment_attempts.payment_intent_id, excluded.payment_intent_id),
+    payment_method = excluded.payment_method,
+    failure_message = null,
+    updated_at = now();
+
+  insert into public.subscriptions(
+    user_id, plan_id, status, amount_php, currency, current_period_end,
+    last_checkout_session_id, last_payment_id, updated_at
+  ) values (
+    p_user_id, p_plan_id, 'active', p_amount / 100, 'PHP',
+    now() + make_interval(days => p_period_days),
+    p_checkout_session_id, p_payment_id, now()
+  )
+  on conflict (user_id) do update set
+    plan_id = excluded.plan_id,
+    status = 'active',
+    amount_php = excluded.amount_php,
+    currency = 'PHP',
+    current_period_end = greatest(coalesce(subscriptions.current_period_end, now()), now()) + make_interval(days => p_period_days),
+    last_checkout_session_id = excluded.last_checkout_session_id,
+    last_payment_id = excluded.last_payment_id,
+    updated_at = now();
+
+  return true;
+end;
+$$;
+
+revoke all on function public.interviewmate_record_payment(text, uuid, text, text, text, text, text, integer, integer) from public, anon, authenticated;
+grant execute on function public.interviewmate_record_payment(text, uuid, text, text, text, text, text, integer, integer) to service_role;
+
+-- 3. Failed attempt. Recorded for the member's history only; membership is never touched.
+create or replace function public.interviewmate_record_failed_payment(
+  p_event_id text,
+  p_payment_intent_id text,
+  p_payment_id text,
+  p_failure_message text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  inserted_count integer;
+begin
+  if p_event_id = '' or p_payment_intent_id = '' then
+    raise exception 'Invalid failed-payment record';
+  end if;
+
+  insert into public.billing_events(event_id) values (p_event_id)
+  on conflict (event_id) do nothing;
+  get diagnostics inserted_count = row_count;
+  if inserted_count = 0 then
+    return false;
+  end if;
+
+  update public.payment_attempts
+  set status = 'failed',
+      failure_message = left(coalesce(nullif(p_failure_message, ''), 'The payment was not completed.'), 300),
+      updated_at = now()
+  where payment_intent_id = p_payment_intent_id and status = 'pending';
+
+  return found;
+end;
+$$;
+
+revoke all on function public.interviewmate_record_failed_payment(text, text, text, text) from public, anon, authenticated;
+grant execute on function public.interviewmate_record_failed_payment(text, text, text, text) to service_role;
+
+-- 4. Refund. Same signature as before, now also updates the history row.
+--    Only a full refund of the latest payment ends the current period.
+create or replace function public.process_interviewmate_refund(
+  p_event_id text,
+  p_payment_id text,
+  p_refund_amount integer
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  inserted_count integer;
+begin
+  if p_event_id = '' or p_payment_id = '' or p_refund_amount <= 0 then
+    raise exception 'Invalid refund record';
+  end if;
+
+  insert into public.billing_events(event_id) values (p_event_id)
+  on conflict (event_id) do nothing;
+  get diagnostics inserted_count = row_count;
+  if inserted_count = 0 then
+    return false;
+  end if;
+
+  update public.payment_attempts
+  set status = case when p_refund_amount >= amount_php * 100 then 'refunded' else 'partially_refunded' end,
+      updated_at = now()
+  where payment_id = p_payment_id and status in ('paid', 'partially_refunded');
+
+  update public.subscriptions
+  set status = 'cancelled',
+      current_period_end = least(current_period_end, now()),
+      updated_at = now()
+  where last_payment_id = p_payment_id
+    and p_refund_amount >= amount_php * 100;
+
+  return found;
+end;
+$$;
+
+revoke all on function public.process_interviewmate_refund(text, text, integer) from public, anon, authenticated;
+grant execute on function public.process_interviewmate_refund(text, text, integer) to service_role;
+
+-- =====================================================================================
+-- 3. v3.11 additions: the member's name on their profile, and interview practice history.
+-- =====================================================================================
+
+-- 3a. Name on the profile, copied from what the person typed at sign-up (and kept in step
+--     when they change it in "Profile & payments"). Browsers can read their own row only.
+alter table public.profiles add column if not exists full_name text;
+revoke insert, update, delete on public.profiles from anon, authenticated;
+revoke all on public.profiles from anon;
+
+create or replace function public.interviewmate_clean_name(raw jsonb)
+returns text
+language sql
+immutable
+set search_path = public
+as $$
+  select nullif(left(btrim(coalesce(raw->>'full_name', '')), 80), '')
+$$;
+
+create or replace function public.interviewmate_handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_code text;
+  referral_code_input text;
+  referrer_id uuid;
+begin
+  new_code := upper(left(replace(new.id::text, '-', ''), 10));
+  referral_code_input := upper(coalesce(new.raw_user_meta_data->>'referred_by', ''));
+
+  insert into public.profiles(id, referral_code, referred_by, full_name)
+  values (new.id, new_code, nullif(referral_code_input, ''), public.interviewmate_clean_name(new.raw_user_meta_data))
+  on conflict (id) do nothing;
+
+  if referral_code_input <> '' then
+    select id into referrer_id
+    from public.profiles
+    where referral_code = referral_code_input
+    limit 1;
+
+    if referrer_id is not null and referrer_id <> new.id then
+      insert into public.referrals(referrer_user_id, referred_user_id, referral_code)
+      values (referrer_id, new.id, referral_code_input)
+      on conflict (referred_user_id) do nothing;
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+create or replace function public.interviewmate_sync_profile_name()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.profiles
+  set full_name = public.interviewmate_clean_name(new.raw_user_meta_data)
+  where id = new.id;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_updated_interviewmate on auth.users;
+create trigger on_auth_user_updated_interviewmate
+after update of raw_user_meta_data on auth.users
+for each row execute procedure public.interviewmate_sync_profile_name();
+
+update public.profiles p
+set full_name = public.interviewmate_clean_name(u.raw_user_meta_data)
+from auth.users u
+where u.id = p.id and p.full_name is null;
+
+-- Trigger functions are never called from a browser.
+revoke all on function public.interviewmate_handle_new_user() from public, anon, authenticated;
+revoke all on function public.interviewmate_sync_profile_name() from public, anon, authenticated;
+
+-- 3b. Interview practice history: one row per answered practice question. It keeps the
+--     question, the scores and one tip; the answer text itself stays on the member's device.
+--     Members can add, read and delete their own rows only, straight from the browser,
+--     protected by row-level security. Nobody can edit a score after it is saved.
+create table if not exists public.interview_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  client_id text not null check (client_id ~ '^[A-Za-z0-9_-]{8,64}$'),
+  role text not null check (char_length(role) between 1 and 60),
+  question_type text not null check (question_type in ('intro', 'hr', 'behavioral', 'situational', 'technical')),
+  difficulty text not null check (difficulty in ('beginner', 'intermediate', 'advanced')),
+  question text not null check (char_length(question) between 5 and 400),
+  overall_score smallint check (overall_score between 0 and 100),
+  scores jsonb not null default '{}'::jsonb check (jsonb_typeof(scores) = 'object' and pg_column_size(scores) <= 2000),
+  top_tip text check (char_length(top_tip) <= 400),
+  source text not null check (source in ('ai', 'quick-check')),
+  created_at timestamptz not null default now(),
+  unique (user_id, client_id)
+);
+
+create index if not exists interview_sessions_user_idx on public.interview_sessions(user_id, created_at desc);
+
+alter table public.interview_sessions enable row level security;
+
+drop policy if exists "Users can read their own practice history" on public.interview_sessions;
+create policy "Users can read their own practice history" on public.interview_sessions
+  for select to authenticated using (auth.uid() = user_id);
+
+drop policy if exists "Users can add to their own practice history" on public.interview_sessions;
+create policy "Users can add to their own practice history" on public.interview_sessions
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete their own practice history" on public.interview_sessions;
+create policy "Users can delete their own practice history" on public.interview_sessions
+  for delete to authenticated using (auth.uid() = user_id);
+
+revoke all on public.interview_sessions from anon;
+revoke update on public.interview_sessions from authenticated;
+
+-- Keeps one account from filling the database: at most 1000 saved practice answers each.
+create or replace function public.interviewmate_limit_sessions()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if (select count(*) from public.interview_sessions where user_id = new.user_id) >= 1000 then
+    raise exception 'Practice history is full. Delete older sessions first.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists interview_sessions_limit on public.interview_sessions;
+create trigger interview_sessions_limit
+before insert on public.interview_sessions
+for each row execute procedure public.interviewmate_limit_sessions();
+
+revoke all on function public.interviewmate_limit_sessions() from public, anon, authenticated;
+
+-- The first payment function (process_interviewmate_payment) was replaced by
+-- interviewmate_record_payment in v3.8 and is no longer called by the server.
+drop function if exists public.process_interviewmate_payment(text, uuid, text, text, text, integer, integer);

@@ -19,7 +19,7 @@ This roadmap distinguishes implemented code from account-level tasks that still 
 
 ### 1. Authentication and learner data
 - Create a Supabase project, configure email confirmation and redirect URLs, and add public/client and server-only environment variables.
-- Run `docs/SUPABASE-BILLING-SETUP.sql` to create profiles, referrals, subscriptions, learner progress, billing events, RLS policies, and the atomic payment-activation function.
+- Run `supabase/schema.sql` to create profiles, referrals, subscriptions, learner progress, billing events, RLS policies, and the atomic payment-activation function.
 - Test registration, email confirmation, sign-in, refresh, sign-out, and access from more than one device.
 - Add password reset and account deletion UX before a broad public launch.
 - The current cloud sync covers Academy lesson progress. Launchpad form drafts and interview transcripts are not synced.

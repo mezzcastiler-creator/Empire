@@ -4,7 +4,6 @@
 
 import {
   ACESFilmicToneMapping,
-  AdditiveBlending,
   BackSide,
   BufferAttribute,
   BufferGeometry,
@@ -81,10 +80,11 @@ function haloTexture(): CanvasTexture {
   return t;
 }
 
-/** A dark photo studio with coloured softboxes: what the pearl reflects. */
+/** A daylight photo studio (lavender walls, coloured softboxes): what the pearl reflects. It
+ *  sits on a light page now, so the walls are pale and the pearl reads as pearl, not chrome. */
 function studioEnvironment(): Scene {
   const s = new Scene();
-  s.add(new Mesh(new SphereGeometry(30, 32, 16), new MeshBasicMaterial({ color: new Color("#050507"), side: BackSide })));
+  s.add(new Mesh(new SphereGeometry(30, 32, 16), new MeshBasicMaterial({ color: new Color("#b9addf"), side: BackSide })));
   const box = (w: number, h: number, color: string, power: number, x: number, y: number, z: number) => {
     const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: DoubleSide }));
     m.position.set(x, y, z);
@@ -96,7 +96,8 @@ function studioEnvironment(): Scene {
   box(3.2, 18, "#86e0ea", 3.6, 12, 1, -1); // aqua strip, right
   box(12, 2.5, "#f0d3a1", 1.2, 0, -11, 6); // champagne bounce from below
   box(5, 5, "#ffffff", 2.6, 6, 5, 11); // small key, front right
-  box(8, 8, "#6d55f0", 1.4, -4, 2, -12); // violet glow behind
+  box(8, 8, "#6d55f0", 1.6, -4, 2, -12); // violet glow behind
+  box(10, 10, "#5030b5", 1.0, 0, -6, -10); // deep violet below-behind, for contrast on a light page
   return s;
 }
 
@@ -177,12 +178,13 @@ export function createPearl(host: HTMLElement, opts: { small: boolean; onReady?:
   rig.add(pearl);
 
   // ---- Orbit rings and a small moon ----
-  const ringMat = new MeshBasicMaterial({ color: new Color("#cbbfff"), transparent: true, opacity: 0.55, blending: AdditiveBlending, depthWrite: false });
+  // Normal blending: added light would vanish on the pale page.
+  const ringMat = new MeshBasicMaterial({ color: new Color("#7654e8"), transparent: true, opacity: 0.42, depthWrite: false });
   const ringA = new Mesh(new TorusGeometry(1.92, 0.0055, 6, 320), ringMat);
   ringA.rotation.set(1.28, 0.18, 0.2);
   const ringB = new Mesh(new TorusGeometry(2.1, 0.0035, 6, 320), ringMat.clone());
-  (ringB.material as MeshBasicMaterial).opacity = 0.28;
-  (ringB.material as MeshBasicMaterial).color = new Color("#9fe7ef");
+  (ringB.material as MeshBasicMaterial).opacity = 0.3;
+  (ringB.material as MeshBasicMaterial).color = new Color("#2b8f99");
   ringB.rotation.set(1.05, -0.42, -0.35);
   const orbit = new Group();
   orbit.add(ringA, ringB);
@@ -195,7 +197,7 @@ export function createPearl(host: HTMLElement, opts: { small: boolean; onReady?:
   ringA.add(moon);
   const moonGlow = new Points(
     new BufferGeometry().setAttribute("position", new BufferAttribute(new Float32Array([0, 0, 0]), 3)),
-    new PointsMaterial({ size: 0.9, map: haloTexture(), transparent: true, depthWrite: false, blending: AdditiveBlending, color: new Color("#e7dcff"), opacity: 0.55 }),
+    new PointsMaterial({ size: 0.9, map: haloTexture(), transparent: true, depthWrite: false, color: new Color("#a78bfa"), opacity: 0.4 }),
   );
   moon.add(moonGlow);
 
@@ -213,7 +215,7 @@ export function createPearl(host: HTMLElement, opts: { small: boolean; onReady?:
   const dustGeo = new BufferGeometry().setAttribute("position", new BufferAttribute(pos, 3));
   const dust = new Points(
     dustGeo,
-    new PointsMaterial({ size: small ? 0.05 : 0.04, map: haloTexture(), transparent: true, depthWrite: false, blending: AdditiveBlending, color: new Color("#d8ceff"), opacity: 0.7, sizeAttenuation: true }),
+    new PointsMaterial({ size: small ? 0.05 : 0.04, map: haloTexture(), transparent: true, depthWrite: false, color: new Color("#7654e8"), opacity: 0.45, sizeAttenuation: true }),
   );
   scene.add(dust);
 

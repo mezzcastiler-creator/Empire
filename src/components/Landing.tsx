@@ -10,10 +10,12 @@ import { useLuxe } from "./landing/useLuxe";
 import { LiveCallShowcase } from "./landing/LiveCallShowcase";
 import { VaExplainer } from "./landing/VaExplainer";
 import { StartHere } from "./landing/StartHere";
+import { CoachTeaser } from "./landing/CoachTeaser";
 import { useTaglish } from "../lib/lang";
 import "./landing/landing.css";
 import "./landing/landing-bright.css";
 import "./landing/landing-v39.css";
+import "./landing/landing-daylight.css";
 
 // Home page (v3.9): a midnight hero with the listening pearl, a plain-language "What is a VA?"
 // section for total beginners, the live interview coach shown as a call you can watch, stacking
@@ -81,8 +83,9 @@ function Statement({ text }: { text: string }) {
 const FEATURED_TOOLS: ToolId[] = ["niche", "planner", "mock", "safety", "tracker", "portfolio"];
 const [FREE_PLAN, PRO_PLAN, ANNUAL_PLAN] = PLAN_CARDS;
 
-export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPlans }: {
+export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPlans, onCoach }: {
   onDemo: () => void;
+  onCoach: (tab?: "practice" | "learn" | "progress") => void;
   onMicTest: () => void;
   onAcademy: () => void;
   onTools: (tool?: ToolId) => void;
@@ -139,7 +142,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
           </p>
           <div className="lx-actions lx-in" style={{ "--d": "760ms" } as CSSProperties}>
             <button className="lx-btn lx-btn-pearl" onClick={onAcademy} data-magnet>Start learning free <Arrow /></button>
-            <button className="lx-btn lx-btn-glass" onClick={onDemo}><Icon name="play" size={15} /> Try the interview demo</button>
+            <button className="lx-btn lx-btn-glass" onClick={() => onCoach("practice")}><Icon name="play" size={15} /> Practise an interview</button>
           </div>
           <a className="lx-start-link lx-in" style={{ "--d": "840ms" } as CSSProperties} href="#start">New to all this? See the 5 first steps <span aria-hidden="true">↓</span></a>
         </div>
@@ -179,6 +182,9 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
 
       {/* ---------- The live interview coach, as a call you can watch ---------- */}
       <LiveCallShowcase onDemo={onDemo} onMicTest={onMicTest} />
+
+      {/* ---------- Interview coach: practise, get feedback, learn ---------- */}
+      <CoachTeaser onCoach={onCoach} />
 
       {/* ---------- Roadmap: stacking cards ---------- */}
       <section className="lx-section lx-road" aria-labelledby="lx-road-title" data-section>
@@ -332,6 +338,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
       <footer className="lx-footer" data-section>
         <div className="lx-footer-top">
           <nav className="lx-footer-links" aria-label="Footer">
+            <button onClick={() => onCoach("practice")}>Interview coach</button>
             <button onClick={onAcademy}>VA Academy</button>
             <button onClick={() => onTools()}>Career tools</button>
             <button onClick={onPlans}>Membership</button>

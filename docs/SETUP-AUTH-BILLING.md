@@ -6,7 +6,7 @@ This release includes the sign-in/register interface, Supabase Auth REST integra
 
 1. Create a Supabase project and note its Project URL.
 2. In **Project Settings → API**, copy the public `anon` key and the `service_role` key. Never put the service-role key in a browser variable or source file.
-3. Open **SQL Editor** and run `docs/SUPABASE-BILLING-SETUP.sql`, then run `docs/SUPABASE-UPGRADE-v3.8.sql`. Both are required: the v3.8 webhook calls functions that only the upgrade file creates. Both files are safe to run again.
+3. Open **SQL Editor** and run `supabase/schema.sql` (the whole file). It is safe to run again.
 4. In **Authentication → URL Configuration**, set the Site URL to the final HTTPS website domain and add the preview/staging domains to Redirect URLs (for example `https://YOUR-DOMAIN/**` and `https://deploy-preview-*--YOUR-SITE.netlify.app/**`). Email confirmation and password-reset links return to these addresses.
 5. For the first launch, enable email confirmation. Test registration, confirmation, sign-in, and sign-out.
 

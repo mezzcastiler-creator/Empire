@@ -31,8 +31,10 @@ import { useTaglish } from "./lib/lang";
 // The Academy carries the full lesson catalogue, so it loads only when opened.
 const CareerTools = lazy(() => import("./components/CareerTools").then((module) => ({ default: module.CareerTools })));
 const Academy = lazy(() => import("./components/Academy").then((m) => ({ default: m.Academy })));
+// The interview coach (practice, 12 lessons, progress) also loads only when opened.
+const InterviewCoach = lazy(() => import("./components/InterviewCoach"));
 
-type View = "setup-check" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
+type View = "coach" | "setup-check" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
 
 const idle = <T,>(): SectionState<T> => ({ status: "idle", progress: 0 });
 const errorMessage = (err: unknown) => (err instanceof AppError ? err.message : "Something unexpected went wrong. Please try again.");
@@ -75,6 +77,13 @@ export default function App() {
     if (from !== "tools") setToolsBack(from);
     setInitialTool(tool);
     setView("tools");
+  };
+  const [coachBack, setCoachBack] = useState<View>("landing");
+  const [coachTab, setCoachTab] = useState<"practice" | "learn" | "progress">("practice");
+  const openCoach = (from: View, tab: "practice" | "learn" | "progress" = "practice") => {
+    if (from !== "coach") setCoachBack(from);
+    setCoachTab(tab);
+    setView("coach");
   };
   const openPlans = (from: View) => {
     if (from !== "plans") setPlansBack(from);
@@ -283,6 +292,7 @@ export default function App() {
           <span className="sr-only"> home</span>
         </button>
         <nav className="topbar-actions desktop-nav" aria-label="Main navigation">
+          {view !== "coach" && <button className="top-link coach-nav-link" onClick={() => openCoach(view)}>Interview coach</button>}
           {view !== "academy" && <button className="top-link academy-nav-link" onClick={() => openAcademy(view)}>VA Academy</button>}
           {view !== "tools" && <button className="top-link" onClick={() => openTools(view)}>Career tools</button>}
           <button className="top-link pro-link" onClick={() => openPlans(view)}>Membership</button>
@@ -305,6 +315,8 @@ export default function App() {
         </button>
         {mobileMenuOpen && (
           <nav id="mobile-main-menu" className="mobile-main-menu" aria-label="Mobile navigation">
+            {view !== "coach" && <button onClick={() => openCoach(view)}>Interview coach <span>Practise questions and get AI feedback</span></button>}
+            {view !== "coach" && <button onClick={() => openCoach(view, "learn")}>Interview lessons <span>12 beginner lessons: STAR, tell me about yourself…</span></button>}
             {view !== "academy" && <button onClick={() => openAcademy(view)}>VA Academy <span>Learn skills and build your portfolio</span></button>}
             {view !== "tools" && <button onClick={() => openTools(view)}>Career tools <span>16 free tools: first-client roadmap, niche finder, scam checker…</span></button>}
             {view === "landing" && <button onClick={() => setView("resume")}>Interview setup <span>Prepare using your own background</span></button>}
@@ -325,7 +337,7 @@ export default function App() {
 
       {stepIndex >= 0 && <Stepper current={stepIndex} />}
 
-      <div className={`page${view === "academy" || view === "landing" || view === "tools" || view === "plans" ? " page-wide" : ""}`} key={view}>
+      <div className={`page${view === "academy" || view === "landing" || view === "tools" || view === "plans" || view === "coach" ? " page-wide" : ""}`} key={view}>
       {(view === "landing" || view === "plans" || view === "tools") && <ScrollRail watch={view} />}
       {view === "plans" && <PlansPage onBack={() => setView(plansBack)} onChoose={(planId) => { if (planId === "free") { openAcademy("plans"); return; } setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }} />}
       {view === "tools" && (
@@ -341,7 +353,7 @@ export default function App() {
           />
         </Suspense>
       )}
-      {view === "landing" && <Landing onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onTools={(tool) => openTools("landing", tool)} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => openPlans("landing")} />}
+      {view === "landing" && <Landing onCoach={(tab) => openCoach("landing", tab)} onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onTools={(tool) => openTools("landing", tool)} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => openPlans("landing")} />}
 
       {view === "mictest" && (
         <MicTest
@@ -477,6 +489,19 @@ export default function App() {
             onExit={() => setView("hub")}
           />
         </ProFeatureGate>
+      )}
+
+      {view === "coach" && (
+        <Suspense fallback={<p className="faint" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening the interview coach…</p>}>
+          <InterviewCoach
+            key={coachTab}
+            session={authSession}
+            initialTab={coachTab}
+            onBack={() => setView(coachBack === "coach" ? "landing" : coachBack)}
+            onAccount={() => { setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }}
+            onResumeSetup={() => setView("resume")}
+          />
+        </Suspense>
       )}
 
       {view === "setup-check" && (

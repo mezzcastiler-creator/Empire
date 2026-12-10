@@ -10,8 +10,7 @@ Detailed provider notes (business-type rules, eligibility, launch checklist): `d
 
 1. Create a Supabase project.
 2. Open **SQL Editor** and run these two files, in this order. Both can be run again safely.
-   1. `docs/SUPABASE-BILLING-SETUP.sql`
-   2. `docs/SUPABASE-UPGRADE-v3.8.sql` (required: the v3.8 payment webhook calls functions that only this file creates)
+   1. `supabase/schema.sql` (one file with everything; safe to run again)
 3. **Authentication → URL Configuration**
    - Site URL: your final `https://` domain.
    - Redirect URLs: add `https://YOUR-DOMAIN/**` and your preview address, for example `https://deploy-preview-*--YOUR-SITE.netlify.app/**`. Confirmation and password-reset emails return here.

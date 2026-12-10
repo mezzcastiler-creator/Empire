@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { SetupCheck } from "./SetupCheck";
 import {
-  DELETE_CONFIRMATION, authConfigured, deleteAccount, referralCode, registerAccount, requestPasswordReset,
-  resendVerification, setNewPassword, signInAccount, signOutAccount, updateProfileName, type AuthSession,
+  DELETE_CONFIRMATION, authConfigured, checkPassword, deleteAccount, referralCode, registerAccount, requestPasswordReset,
+  resendVerification, setNewPassword, signInAccount, signOutAccount, updateProfileName, type AuthSession, type PasswordStrength,
 } from "../lib/auth";
 import { PAYMENT_METHOD_LABELS, PLAN_CARDS, RENEWAL_NOTE, pesos } from "../lib/membership";
 import { Icon } from "./ui";
@@ -216,6 +216,7 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
       const text = error instanceof Error ? error.message : "Unable to complete that account request.";
       setNotice({ kind: "error", text });
       if (/confirm/i.test(text)) setShowResend(true);
+      if (/already exists/i.test(text)) setTab("signin");
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -358,8 +359,10 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
             {!configured ? <OwnerSetup checks={setupChecks} /> : <form className="account-form" onSubmit={submitAuth}>
               {tab === "register" && <label>Full name<input value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" placeholder="Your name" required maxLength={80} /></label>}
               {tab !== "reset" && <label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="you@example.com" required /></label>}
-              {tab !== "forgot" && <label>{tab === "reset" ? "New password" : "Password"}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={tab === "signin" ? "current-password" : "new-password"} placeholder="At least 8 characters" minLength={8} required /></label>}
-              {(tab === "register" || tab === "reset") && <label>Confirm password<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" placeholder="Enter it again" minLength={8} required /></label>}
+              {tab !== "forgot" && <label>{tab === "reset" ? "New password" : "Password"}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={tab === "signin" ? "current-password" : "new-password"} placeholder={tab === "signin" ? "Your password" : "8+ characters, letters and numbers"} minLength={tab === "signin" ? 6 : 8} required /></label>}
+              {(tab === "register" || tab === "reset") && password && <PasswordMeter strength={checkPassword(password, email || session?.user.email || "")} />}
+              {(tab === "register" || tab === "reset") && <label>Confirm password<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" placeholder="Enter it again" minLength={8} required aria-describedby={confirmPassword && confirmPassword !== password ? "pw-mismatch" : undefined} /></label>}
+              {(tab === "register" || tab === "reset") && confirmPassword && confirmPassword !== password && <small id="pw-mismatch" className="account-field-hint is-bad">The two passwords are not the same yet.</small>}
               <button className="v35-btn v35-btn-primary account-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : tab === "register" ? "Create my free account" : tab === "forgot" ? "Email me a reset link" : tab === "reset" ? "Save new password" : "Sign in securely"}<Icon name="arrow" size={16} /></button>
               {tab === "signin" && <button type="button" className="account-text-button" onClick={() => go("forgot")}>Forgot your password?</button>}
               {tab === "forgot" && <button type="button" className="account-text-button" onClick={() => go("signin")}>Back to sign in</button>}
@@ -430,6 +433,14 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
       </section>
     </div>
   );
+}
+
+/** Live password strength, so people fix a weak password before they press the button. */
+function PasswordMeter({ strength }: { strength: PasswordStrength }) {
+  return <div className={`account-pw-meter is-${strength.score}`} aria-live="polite">
+    <span className="account-pw-bars" aria-hidden="true">{[1, 2, 3, 4].map((n) => <i key={n} className={strength.score >= n ? "on" : ""} />)}</span>
+    <small><b>{strength.label}.</b> {strength.problems[0] ?? (strength.score >= 3 ? "Nice, hard to guess." : "Okay. Longer is safer.")}</small>
+  </div>;
 }
 
 /** Shown instead of a working-looking form when the owner has not connected the services yet. */
