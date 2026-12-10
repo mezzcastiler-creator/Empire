@@ -274,6 +274,7 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
   }, [latestStatus, latestId]);
 
   const listening = mic === "listening" || mic === "requesting" || mic === "reconnecting";
+  const callAudio = <CallAudioLink supported={shareSupported} sense={senseReady} error={linkError} busy={linking} usingTrack={usingTrack} onLink={linkCall} onUnlink={unlinkCall} />;
   const effectiveMic: MicState = userPaused && mic === "idle" ? "paused" : mic;
   const elapsed = sessionStart ? Math.max(0, Math.floor(((sessionEnd ?? now) - sessionStart) / 1000)) : 0;
   const clock = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
@@ -290,7 +291,9 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
   const listeningPill =
     mic === "listening"
       ? { cls: "live", text: "Auto-detecting questions" }
-      : effectiveMic === "paused"
+      : mic === "reconnecting"
+        ? { cls: "warn", text: "Resumes by itself" }
+        : effectiveMic === "paused"
         ? { cls: "warn", text: "Paused" }
         : { cls: "", text: sessionEnd ? "Session ended" : "Not listening" };
 
@@ -389,13 +392,14 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
       {aiTier !== "paid" && (
         <Notice kind="info">{sample ? "Fictional demo mode is ready. It uses InterviewMate's sample profile and scripted examples; no real resume or candidate data is needed." : "Local Pro answer-coach mode is active. It uses the profile you reviewed in the browser and does not call Gemini. These are structured answer drafts, not generative-AI responses. Paid Gemini can optionally add generative enhancement."}</Notice>
       )}
-      <section className="mic-quick-guide" aria-label="Before you start listening">
+      {/* Setup help shows before the first start; during a session the answer area moves up. */}
+      {!sessionStart && <section className="mic-quick-guide" aria-label="Before you start listening">
         <b>Automatic listening, no buttons during the call</b>
         <p>Tap Start listening once. InterviewMate finds the interviewer's questions by their wording and shows what each one means in Tagalog, with simple English you can say back. On a laptop, link the call audio below and it also shows <b>who is speaking</b>, so your own answers are never treated as questions.</p>
         <p>For Zoom or Meet on the same phone, the browser can't hear the other app. Join the call on another device with the speaker on, or type the question below.</p>
-      </section>
+      </section>}
 
-      <CallAudioLink supported={shareSupported} sense={senseReady} error={linkError} busy={linking} usingTrack={usingTrack} onLink={linkCall} onUnlink={unlinkCall} />
+      {!sessionStart && callAudio}
       <section className="live-mode-card" aria-label="Automatic answer settings">
         <label className="switch">
           <span><b>Automatically answer clear interview questions</b><span className="micsub">{mode === "auto" ? "ON · Likely questions generate automatically. Unclear or incomplete speech waits for your review." : "OFF · Review each detected question and tap Answer this."}</span></span>
@@ -539,6 +543,8 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
             {interim && <p className="interim">{interim}…</p>}
           </div>
         </section>
+
+        {sessionStart !== null && callAudio}
 
         <section className="card" style={{ padding: 18 }} aria-label="Listening settings">
           <div style={{ display: "grid", gap: 14 }}>

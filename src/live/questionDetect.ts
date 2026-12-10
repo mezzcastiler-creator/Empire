@@ -175,6 +175,7 @@ export function scoreQuestion(sentence: string): QuestionScore {
   if (followUp) {
     // Never answered by itself: it needs the previous question, so the user confirms it.
     score = Math.min(Math.max(score, 0.45), 0.55);
+    reasons.length = 0;
     reasons.push("is a follow-up to the previous question");
   }
   if (yourPrompt && !qmark && !starts) {
