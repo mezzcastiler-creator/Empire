@@ -10,7 +10,7 @@ Read this first when you come back. It says what is done and what is next.
 - Reports: `docs/PRODUCTION-QA-REPORT.md`, `docs/OWNER-SETUP-GUIDE.md`, `docs/ENVIRONMENT-VARIABLES.md`, `docs/KNOWN-ISSUES.md`.
 
 ## Next for v3.11.x, in order
-1. Supabase is fully set up (project, tables, Auth URLs, all 5 Netlify variables). The only thing missing is a Netlify deploy, blocked until the credits reset on 2026-12-28 (or the owner adds credits). Then Claude can run the live account tests.
+1. Done 2026-12-10: the site moved to Cloudflare (https://app.interviewmate-ai.workers.dev) because Netlify's credits ran out. Supabase accounts work there and were tested live with a real account. Next: the owner's free Gemini key and PayMongo test keys as Cloudflare secrets (`docs/OWNER-SETUP-GUIDE.md` steps 3 and 4).
 2. Owner: PayMongo test keys and webhook (step 3). Then Claude can run the live payment tests.
 3. Real-phone mic test of the coach and the live helper.
 
@@ -34,7 +34,7 @@ Read this first when you come back. It says what is done and what is next.
 
 ## Next (from v3.10), in order
 1. Real-device test: open the Live screen on Chrome for Android, allow the mic, and ask "Tell me about yourself", then "Tell me more"; also record a voice line on an iPhone and an Android phone. Tell Claude what happened.
-2. PayMongo sandbox payment on the deployed Netlify site (`/?setup-check` first).
+2. PayMongo sandbox payment on the Cloudflare site (`/api/setup-check` first).
 3. More premium design: an isometric "how the live coach works" figure (mic, question, simple English lines), richer hero motion. Phone first, reduced-motion safe. Must not claim voice recognition of who is speaking.
 4. Make `docs/SKILLS-GUIDE.md` English first with a short Taglish summary at the top.
 

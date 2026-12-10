@@ -1,10 +1,10 @@
 # Production QA report: v3.11.0
 
-Date: 2026-12-10 · Branch `claude/bold-planck-36uecy` · Live site: https://interviewmate-v310.netlify.app (footer shows "Version 3.11.0")
-Live build: commit `fee7ce7`. The later fix for B12 (commit `27283bd`) and these docs are on GitHub but **not on the live site**: the next Netlify deploy was refused because the Netlify account's credits are used up (see Blockers).
+Date: 2026-12-10 · Branch `claude/bold-planck-36uecy` · **Live site: https://app.interviewmate-ai.workers.dev** (Cloudflare Workers, free plan; runs the latest code, B12 fix included).
+Old address https://interviewmate-v310.netlify.app still runs commit `fee7ce7`: Netlify refused every later deploy because the account's free credits are used up, so the site moved to Cloudflare (`docs/CLOUDFLARE-DEPLOY.md`).
 Backup of the previous source: git tag `backup/v3.10.1-before-production-repair` (local) and commit `586f1fe` on GitHub.
 
-**Verdict: not production-ready yet.** Everything that can run without the owner's Supabase and PayMongo accounts is built and tested, and the AI coach was tested live. Accounts and payments are blocked only by missing owner configuration (listed at the end with the exact missing items).
+**Verdict: not production-ready yet.** Accounts now work on the live Cloudflare site and were tested there with a real account. Payments are blocked only by the owner's PayMongo test keys; the AI coach on Cloudflare needs the owner's free Gemini key (listed at the end with the exact missing items).
 
 Labels: **PASS** = ran and passed · **FAIL** = ran and failed (none open) · **BLOCKED** = could not run; the missing item is named.
 
@@ -70,7 +70,8 @@ Tested by running the whole file twice on a real Postgres engine (PGlite) with S
 | Password strength labels | PASS | |
 | Session survives refresh / network drop; redirect handling | PASS | `auth-session`, `auth-redirect` (16 tests total) |
 | RLS: own rows only; browser cannot write profiles or billing | PASS | `tests/billing-sql.test.ts` |
-| Live sign-up, confirmation email, login, logout, reset, persistence on the real site | **BLOCKED** | Missing: a Supabase project and the Netlify variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Live `/api/setup-check` confirms `accountsReady: false` |
+| Live sign-up, signed in straight away, account APIs, account delete (Cloudflare, phone-size browser, 2026-12-10) | PASS | Account created through the site's own form; `/api/billing-status`, `/api/learner-progress`, `/api/billing-history` answered 200 for the new member; `/api/account-delete` removed it; no test users or orphan profiles left in the database |
+| Live login after sign-out, password reset, persistence after closing the browser | **BLOCKED** | Not run yet on the live site (reset needs email delivery, below). Code paths covered by tests |
 | Live email delivery to real users | **BLOCKED** | Missing: custom SMTP in Supabase (or "Confirm email" off for testing) |
 
 ## 7. Payment test results
@@ -85,7 +86,7 @@ Tested by running the whole file twice on a real Postgres engine (PGlite) with S
 | Payment functions in SQL: activate once, extend on renewal, refunds end the paid period | PASS | `billing-sql` |
 | Live: unsigned webhook on the real site is refused | PASS | 503 "Webhook service is not configured" (no keys yet, nothing processed) |
 | Live: checkout without an account/setup is refused | PASS | 503 with a clear message; no fake success |
-| Live test-mode checkout, webhook delivery, Pro activation, history | **BLOCKED** | Missing: `PAYMONGO_SECRET_KEY` (sk_test_), `PAYMONGO_WEBHOOK_SECRET` (whsk_), the PayMongo webhook at `https://interviewmate-v310.netlify.app/api/paymongo-webhook`, and the Supabase setup above |
+| Live test-mode checkout, webhook delivery, Pro activation, history | **BLOCKED** | Missing: `PAYMONGO_SECRET_KEY` (sk_test_), `PAYMONGO_WEBHOOK_SECRET` (whsk_), the PayMongo webhook at `https://interviewmate-v310.netlify.app/api/paymongo-webhook`, now at `https://app.interviewmate-ai.workers.dev/api/paymongo-webhook` |
 
 Pricing unchanged: ₱399 / 30 days, ₱3,990 / 365 days.
 
@@ -117,7 +118,7 @@ Pricing unchanged: ₱399 / 30 days, ₱3,990 / 365 days.
 | Feedback shows did well / improve (why, how) / wording fixes / better answer / next step | PASS | Browser QA and live AI |
 | 12 lessons listed, each opens, "Practise this now" starts the exercise | PASS | 390 / 768 / 1440 |
 | History and progress: saved, averages, strongest/weakest skill, next steps, delete | PASS | |
-| Account sync of scores | PASS (code) / **BLOCKED** (live) | SQL and code paths tested; live needs the Supabase setup |
+| Account sync of scores | PASS (code) / PASS (live: progress API answers for a signed-in member) | Saving a real score live not yet run |
 | Microphone answers on a real phone | **BLOCKED** | Needs a physical phone; automation has no real microphone |
 
 ## 10. Build, browser and deploy results
@@ -141,23 +142,29 @@ Pricing unchanged: ₱399 / 30 days, ₱3,990 / 365 days.
 | `SUPABASE_SERVICE_ROLE_KEY` copied from Supabase to Netlify without showing it | PASS (Netlify returned 201; only the key name and type were printed; temp files shredded). Saved as a normal variable: Netlify's Free plan refuses secret variables |
 | Deploy on 2026-12-10, 05:03 UTC | **BLOCKED**: credits still used up. Netlify's account record says the next usage period starts 2026-12-28 |
 | Deploy of commit `018c5ac` on 2026-12-10 | **BLOCKED**: "Skipped due to account credit usage exceeded". Live `/api/setup-check` still says the Supabase settings are missing, because Netlify applies new values only on a new deploy |
+| Cloudflare worker: all 14 `/api` routes, same handlers (`tests/cloudflare-worker.test.ts`, 15 tests) and local `wrangler dev` smoke test | PASS |
+| Deploy to Cloudflare Workers, worker `app`, files in Workers KV | PASS. Live at https://app.interviewmate-ai.workers.dev |
+| Live home, deep link, security headers, unknown API 404, missing file 404 | PASS |
+| Live `/api/setup-check` | PASS: `accountsReady: true`; `paymentsReady: false` (no PayMongo keys) |
+| Daily AI limit function on the real Supabase (allows up to the limit, then refuses; public key refused) | PASS (test row deleted) |
+| Live `/api/fetch-page` with a public page, and same-origin protection | PASS |
+| Full suite after the move: 25 files, 367 tests | PASS |
 
 ## 11. Blockers
 
 1. Supabase: no owner steps left for testing. Before launch: custom SMTP and Confirm email back on.
-2. Netlify deploy: blocked until the credits reset on 2026-12-28, or until the owner adds credits/upgrades.
-3. **Email delivery**: custom SMTP (or confirmation off for testing).
-4. **PayMongo test keys and webhook** missing.
+2. **PayMongo test keys and webhook** missing (webhook URL is now the Cloudflare one).
+3. **Gemini key on Cloudflare** missing (optional): the coach uses the quick check until the owner adds a free key from Google AI Studio.
+4. **Email delivery**: custom SMTP (or confirmation off for testing).
 5. **Real-phone microphone test** needs a device.
-6. **Netlify account credits are used up.** New deploys are refused, so the B12 fix is not live yet. Buying credits or changing the Netlify plan costs money and is the owner's decision; it was not done from here.
+6. Netlify credits are used up, but this no longer blocks anything: the live site is on Cloudflare.
 7. Optional: paid Gemini (only for resume/profile AI).
 
 ## 12. Exact owner actions
 
 Follow `docs/OWNER-SETUP-GUIDE.md`:
-1. Supabase: done (project, tables, Auth URLs, all 5 Netlify variables). Before launch: custom SMTP, then Confirm email back on.
-2. Netlify: deploy once credits allow (2026-12-28 reset, or add credits/upgrade).
-3. PayMongo test mode: webhook `https://interviewmate-v310.netlify.app/api/paymongo-webhook` with events `checkout_session.payment.paid`, `payment.failed`, `payment.refund.updated` → add `PAYMONGO_SECRET_KEY` and `PAYMONGO_WEBHOOK_SECRET` → redeploy.
-4. Open `/api/setup-check` until both `accountsReady` and `paymentsReady` are true, then run the test lists in the guide (or ask Claude to run the live account and payment tests).
+1. Supabase: done. Before launch: custom SMTP, then Confirm email back on.
+2. Optional: Gemini key from aistudio.google.com → Cloudflare secret `GEMINI_API_KEY` (step 4).
+3. PayMongo test mode: webhook `https://app.interviewmate-ai.workers.dev/api/paymongo-webhook` with events `checkout_session.payment.paid`, `payment.failed`, `payment.refund.updated` → add `PAYMONGO_SECRET_KEY` and `PAYMONGO_WEBHOOK_SECRET` as Cloudflare secrets (step 3).
+4. Open `/api/setup-check` until `paymentsReady` is true, then run the test lists in the guide (or ask Claude to run the live payment tests).
 5. Test the microphone on your phone.
-6. Netlify: wait for the monthly credit reset or add credits/upgrade (your choice and cost), then redeploy the branch (or ask Claude to). Until then, on the live site tap "Get feedback" again after accepting the AI notice.

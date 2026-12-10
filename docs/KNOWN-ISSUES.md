@@ -6,12 +6,12 @@ Honest list of what does not work yet, what is limited, and why. "Owner" means i
 
 | # | Issue | Effect today | Fix |
 |---|---|---|---|
-| 1 | Supabase is fully set up (project, tables, Auth URLs, all 5 Netlify variables), but the live site has not been redeployed since | Sign-up, sign-in, saved progress in an account and Pro stay switched off on the live site until the next deploy | A deploy (see 4a) |
+| 1 | **Fixed 2026-12-10 on Cloudflare.** The live address is now https://app.interviewmate-ai.workers.dev (`docs/CLOUDFLARE-DEPLOY.md`). Sign-up, sign-in, account APIs and account delete were tested there with a real account. The old Netlify address still runs the older build without accounts (see 4a) | None on the Cloudflare address | Use the Cloudflare address |
 | 2 | Confirm email is off for testing; Supabase's built-in email reaches only your own Supabase team | Anyone can register with any email address while it is off | Owner, before launch: custom SMTP, then turn Confirm email back on (`docs/OWNER-SETUP-GUIDE.md` step 1) |
 | 2a | `SUPABASE_SERVICE_ROLE_KEY` is a normal Netlify variable, not a "secret" one | Netlify's Free plan does not allow secret variables. It is still server-only (no `VITE_` prefix; `tests/public-bundle.test.ts` checks the public code) | Owner, optional: after upgrading Netlify, tick "Contains secret values" |
 | 3 | PayMongo keys and webhook not set | Pro checkout is switched off ("Checkout not connected yet") | Owner: step 3, test mode first |
-| 4 | Live account and payment tests not run | Code is covered by automated tests (SQL with a real Postgres engine, endpoint tests, browser tests), but not against your real Supabase/PayMongo | Run the checklists in steps 2 and 3 once the keys are in |
-| 4a | Netlify account credits are used up | New deploys are refused ("Skipped due to account credit usage exceeded"). Tried again twice on 2026-12-10: still refused. Credits reset on 2026-12-28. The live site runs commit `fee7ce7`, without the Supabase settings and without the fix that continues automatically after the AI notice (tap "Get feedback" again) | Owner: credit reset, or add credits/upgrade (paid), then redeploy |
+| 4 | Live payment tests not run (live account tests passed on Cloudflare on 2026-12-10) | Code is covered by automated tests (SQL with a real Postgres engine, endpoint tests, browser tests), but not against your real Supabase/PayMongo | Run the checklists in steps 2 and 3 once the keys are in |
+| 4a | Netlify account credits are used up (no longer blocking: the site moved to Cloudflare) | New Netlify deploys are refused ("Skipped due to account credit usage exceeded"). Tried again twice on 2026-12-10: still refused. Credits reset on 2026-12-28. The live site runs commit `fee7ce7`, without the Supabase settings and without the fix that continues automatically after the AI notice (tap "Get feedback" again) | Nothing needed. Optional after 2026-12-28: redeploy Netlify too, or leave it as an old copy |
 
 ## Payments
 
@@ -47,7 +47,9 @@ Honest list of what does not work yet, what is limited, and why. "Owner" means i
 | 16 | Large JavaScript files (main bundle about 590 kB, 3D scene about 550 kB before compression) | The 3D scene and PDF tools load only when needed. Splitting the main bundle further would speed up the first visit on slow phones (Code) |
 | 17 | The 3D pearl on the home page needs WebGL | Without it a CSS pearl is shown. Reduced-motion settings are respected |
 | 18 | The site address contains "v310" | Cosmetic. Renaming the Netlify site changes the address; update Supabase URLs and the PayMongo webhook if you rename |
-| 19 | Best-effort request throttling | Per-minute throttles are per server instance; daily limits use Netlify Blobs. Good enough for a small site, not a hard security boundary |
+| 19 | Best-effort request throttling | Per-minute throttles are per server instance; daily limits use Netlify Blobs on Netlify and the Supabase table `ai_quota` on Cloudflare. Cloudflare has no per-function per-minute limit like Netlify's `rateLimit`. Good enough for a small site, not a hard security boundary |
+| 19a | Cloudflare free-plan limits | 100,000 requests a day; the site files are served from Workers KV (100,000 reads a day; each page or file is one read, repeat visits mostly use the browser cache). Plenty for testing and a small launch; watch Workers & Pages → app → Metrics |
+| 19b | Owner messages from the shared front end still say "Netlify" in a few places that only show when settings are missing (for example "Add the Supabase project URL … in your Netlify environment variables") | Only seen on a copy without Supabase settings, never on the live Cloudflare site, whose server-side setup check names Cloudflare | Code, low priority |
 
 ## Not production-ready yet
 

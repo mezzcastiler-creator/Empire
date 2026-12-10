@@ -1,0 +1,28 @@
+// Cloudflare Workers configuration (free plan). Live address: https://app.interviewmate-ai.workers.dev
+// Deploy: npm run deploy:cloudflare   (needs a Cloudflare API token; see docs/CLOUDFLARE-DEPLOY.md)
+// Secrets are NOT stored here. Set them with `npx wrangler secret put NAME` or in the Cloudflare dashboard:
+//   SUPABASE_SERVICE_ROLE_KEY, QUOTA_SALT, GEMINI_API_KEY (optional), PAYMONGO_SECRET_KEY, PAYMONGO_WEBHOOK_SECRET
+{
+  "name": "app",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/api"]
+  },
+  "observability": { "enabled": true },
+  // Public values only (they are in the public site code anyway). The VITE_ ones are also used at build time.
+  "vars": {
+    "VITE_SUPABASE_URL": "https://umrsutazlzadchcqmsvo.supabase.co",
+    "VITE_SUPABASE_ANON_KEY": "sb_publishable_M5JES3aaXp3xiKcXtRkhLw_xjrzAHWB",
+    "SUPABASE_URL": "https://umrsutazlzadchcqmsvo.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_M5JES3aaXp3xiKcXtRkhLw_xjrzAHWB",
+    "GEMINI_TIER": "free",
+    "HOSTING": "cloudflare"
+  }
+}

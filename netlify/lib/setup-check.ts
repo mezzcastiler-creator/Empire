@@ -1,5 +1,7 @@
-// Owner self-check for a Netlify deployment: are sign-up and payments wired correctly?
+// Owner self-check for a deployment (Netlify or Cloudflare): are sign-up and payments wired correctly?
 // It reports only states and plain hints. It never returns a key, a secret or part of one.
+
+import { redeployHint, settingsPlace } from "./hosting";
 
 type Env = Record<string, string | undefined>;
 
@@ -64,13 +66,14 @@ async function probe(fetchImpl: typeof fetch, url: string, init: RequestInit): P
 
 export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typeof fetch = fetch): Promise<SetupReport> {
   const checks: SetupCheck[] = [];
+  const place = settingsPlace(env);
   const add = (area: CheckArea, id: string, state: CheckState, title: string, detail: string) => checks.push({ id, area, state, title, detail });
 
   // Safety first: a secret in a VITE_ variable is copied into the public JavaScript at build time.
   const leaked = Object.keys(env).filter((name) => /^VITE_/.test(name) && /SERVICE|SECRET|PAYMONGO|GEMINI|WEBHOOK|PRIVATE/i.test(name));
   if (leaked.length) {
     add("safety", "no-public-secrets", "fix", "A secret is in a public VITE_ variable",
-      `Delete ${leaked.join(", ")} in Netlify now and rotate that key. Anything that starts with VITE_ is copied into the public website code. Secret keys must never start with VITE_.`);
+      `Delete ${leaked.join(", ")} in ${place} now and rotate that key. Anything that starts with VITE_ is copied into the public website code. Secret keys must never start with VITE_.`);
   } else {
     add("safety", "no-public-secrets", "ok", "No secret keys in public VITE_ variables", "Secret keys stay on the server.");
   }
@@ -89,7 +92,7 @@ export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typ
 
   if (missingAccountVars.length) {
     add("accounts", "supabase-vars", "missing", "Supabase settings are missing",
-      `Add ${missingAccountVars.join(", ")} in Netlify (Site configuration, Environment variables), then run "Clear cache and deploy site". The VITE_ values are read only when the site is built.`);
+      `Add ${missingAccountVars.join(", ")} in ${place}, ${redeployHint(env)}. The VITE_ values are read only when the site is built.`);
   } else {
     add("accounts", "supabase-vars", "ok", "All five Supabase settings are present", "URL, public key and server key are set.");
   }
@@ -172,7 +175,7 @@ export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typ
   const mode = paymongoKeyMode(env.PAYMONGO_SECRET_KEY?.trim());
   const webhookSecret = env.PAYMONGO_WEBHOOK_SECRET?.trim();
   if (mode === "missing") {
-    add("payments", "paymongo-key", "missing", "PAYMONGO_SECRET_KEY is missing", "Add your PayMongo test secret key (it starts with sk_test_) in Netlify.");
+    add("payments", "paymongo-key", "missing", "PAYMONGO_SECRET_KEY is missing", `Add your PayMongo test secret key (it starts with sk_test_) as a secret in ${place}.`);
   } else if (mode === "wrong") {
     add("payments", "paymongo-key", "fix", "PAYMONGO_SECRET_KEY is not a secret key", "Use the key that starts with sk_test_ (for testing) or sk_live_. The pk_ key is the public one and will not work here.");
   } else if (mode === "live") {
@@ -182,7 +185,7 @@ export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typ
   }
 
   if (!webhookSecret) {
-    add("payments", "webhook-secret", "missing", "PAYMONGO_WEBHOOK_SECRET is missing", "Create the webhook (see below) and paste its signing secret (starts with whsk_) in Netlify.");
+    add("payments", "webhook-secret", "missing", "PAYMONGO_WEBHOOK_SECRET is missing", `Create the webhook (see below) and paste its signing secret (starts with whsk_) as a secret in ${place}.`);
   } else if (!webhookSecret.startsWith("whsk_")) {
     add("payments", "webhook-secret", "fix", "PAYMONGO_WEBHOOK_SECRET does not look right", "It is the webhook's own secret and starts with whsk_. It is not the sk_ key.");
   }
@@ -209,14 +212,14 @@ export async function runSetupCheck(env: Env, siteOrigin: string, fetchImpl: typ
       } else if (!here) {
         const hosts = [...new Set(ours.map((hook) => { try { return new URL(hook.url!).host; } catch { return "?"; } }))].join(", ");
         add("payments", "webhook", "fix", "The webhook points to a different site address",
-          `It points to ${hosts}. Add one for ${expected}. Each Netlify address needs its own webhook.`);
+          `It points to ${hosts}. Add one for ${expected}. Each site address needs its own webhook.`);
       } else if (here.status && here.status !== "enabled") {
         add("payments", "webhook", "fix", "The webhook is turned off", "Enable it in PayMongo, Developers, Webhooks.");
       } else if (!(here.events ?? []).includes(REQUIRED_EVENT)) {
         add("payments", "webhook", "fix", `The webhook does not send ${REQUIRED_EVENT}`, "Without this event Pro is never switched on after a payment. Edit the webhook and add it.");
       } else if (webhookSecret && here.secret_key && here.secret_key !== webhookSecret) {
         add("payments", "webhook", "fix", "PAYMONGO_WEBHOOK_SECRET belongs to a different webhook",
-          `Copy the signing secret of the webhook for ${expected} into Netlify, then redeploy. Every payment is rejected until it matches.`);
+          `Copy the signing secret of the webhook for ${expected} into ${place}, then redeploy. Every payment is rejected until it matches.`);
       } else {
         webhookOk = Boolean(webhookSecret?.startsWith("whsk_"));
         const missingEvents = RECOMMENDED_EVENTS.filter((event) => !(here.events ?? []).includes(event));

@@ -4,6 +4,7 @@
 import type { ErrorCode, GenerateRequest, StreamEvent } from "../../shared/types";
 import { STAGE_SCHEMAS } from "../../shared/schemas";
 import { buildPrompt } from "./prompts";
+import { settingsPlace } from "./hosting";
 
 /** Minimal shape of the @google/genai client that we use (lets tests inject a fake). */
 export interface GenAiLike {
@@ -49,7 +50,7 @@ export function mapProviderError(err: unknown): Mapped {
   if (status === 401 || status === 403 || lower.includes("api key") || lower.includes("api_key")) {
     return {
       code: "not_configured",
-      message: "The AI service rejected the server's API key. The site owner needs to check GEMINI_API_KEY in Netlify.",
+      message: `The AI service rejected the server's API key. The site owner needs to check GEMINI_API_KEY in ${settingsPlace()}.`,
       tryNext: false,
     };
   }

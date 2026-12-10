@@ -97,6 +97,18 @@ describe("runSetupCheck", () => {
     expect(stateOf(report, "webhook-secret")).toBe("missing");
   });
 
+  it("tells the owner the right place to add settings: Netlify by default, Cloudflare on the worker", async () => {
+    const detail = (report: Awaited<ReturnType<typeof runSetupCheck>>, id: string) => report.checks.find((c) => c.id === id)?.detail ?? "";
+    const netlify = await runSetupCheck({}, SITE, fakeFetch().impl);
+    expect(detail(netlify, "paymongo-key")).toContain("Netlify");
+    expect(detail(netlify, "supabase-vars")).toContain("Clear cache and deploy site");
+    const cloudflare = await runSetupCheck({ HOSTING: "cloudflare" }, "https://app.interviewmate-ai.workers.dev", fakeFetch().impl);
+    for (const id of ["paymongo-key", "webhook-secret", "supabase-vars"]) {
+      expect(detail(cloudflare, id)).toContain("Cloudflare");
+      expect(detail(cloudflare, id)).not.toContain("Netlify");
+    }
+  });
+
   it("flags a secret placed in a public VITE_ variable", async () => {
     const { impl } = fakeFetch();
     const report = await runSetupCheck({ ...GOOD_ENV, VITE_SUPABASE_SERVICE_ROLE_KEY: SERVICE }, SITE, impl);

@@ -8,3 +8,7 @@ dist
 .DS_Store
 .voice-build/
 .voice-venv/
+
+# Cloudflare fallback deploy (generated)
+wrangler.kv.generated.jsonc
+.wrangler/

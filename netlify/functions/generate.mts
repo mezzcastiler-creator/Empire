@@ -6,6 +6,7 @@ import { isSameOrigin, json, throttle, validateGenerateRequest } from "../lib/gu
 import { modelList, streamGeneration, type GenAiLike } from "../lib/gemini";
 import { QUOTA_MESSAGES, blobsQuotaStore, consumeQuota, quotaRules } from "../lib/quota";
 import { requireActivePro } from "../lib/membership";
+import { settingsPlace } from "../lib/hosting";
 
 const MAX_BODY_BYTES = 200_000;
 
@@ -21,7 +22,7 @@ export default async (req: Request, context: Context) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return json(
-      { code: "not_configured", error: "The AI service is not configured yet. The site owner must add GEMINI_API_KEY in Netlify → Site configuration → Environment variables." },
+      { code: "not_configured", error: `The AI service is not configured yet. The site owner must add GEMINI_API_KEY in ${settingsPlace()}.` },
       503,
     );
   }

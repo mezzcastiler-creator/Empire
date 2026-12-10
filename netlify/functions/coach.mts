@@ -11,6 +11,7 @@ import { modelList } from "../lib/gemini";
 import { evaluateCoachAnswer, generateCoachQuestions, validateCoachRequest } from "../lib/coach";
 import { QUOTA_MESSAGES, blobsQuotaStore, consumeQuota, dayKey, hashIp, quotaRules, type QuotaRule } from "../lib/quota";
 import type { GenerateLike } from "../lib/copilot";
+import { settingsPlace } from "../lib/hosting";
 
 /** Coach answers count against their own per-visitor allowance and the site-wide AI allowance. */
 export function coachQuotaRules(ip: string, env: Record<string, string | undefined>, date = new Date()): QuotaRule[] {
@@ -31,7 +32,7 @@ export default async (req: Request, context: Context) => {
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return json({ code: "not_configured", error: "The AI coach isn't connected on this site yet. The quick check below still works. (Site owner: add GEMINI_API_KEY in Netlify.)" }, 503);
+    return json({ code: "not_configured", error: `The AI coach isn't connected on this site yet. The quick check below still works. (Site owner: add GEMINI_API_KEY in ${settingsPlace()}.)` }, 503);
   }
 
   const raw = await req.text();

@@ -497,3 +497,39 @@ revoke all on public.learner_progress from anon;
 revoke all on public.referrals from anon;
 revoke truncate on public.profiles, public.referrals, public.subscriptions, public.billing_events,
   public.learner_progress, public.payment_attempts, public.interview_sessions from anon, authenticated;
+
+-- 4. Daily AI quota counters, used when the site runs on Cloudflare (Netlify sites use Netlify Blobs).
+--    Keys hold the UTC day and a salted hash of the visitor's IP, never the IP itself.
+--    Server-only: browsers have no rights on the table or the function.
+create table if not exists public.ai_quota (
+  key text primary key check (char_length(key) <= 80),
+  count integer not null default 0 check (count >= 0),
+  day date not null default ((now() at time zone 'utc')::date)
+);
+alter table public.ai_quota enable row level security;
+revoke all on public.ai_quota from anon, authenticated;
+
+create or replace function public.interviewmate_bump_quota(p_key text, p_limit integer)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_count integer;
+begin
+  if p_key is null or p_limit is null or p_limit <= 0 then
+    return false;
+  end if;
+  insert into public.ai_quota as q (key, count) values (p_key, 1)
+  on conflict (key) do update set count = q.count + 1 where q.count < p_limit
+  returning q.count into v_count;
+  -- Old days are useless; tidy up now and then instead of on every call.
+  if random() < 0.02 then
+    delete from public.ai_quota where day < (now() at time zone 'utc')::date - 2;
+  end if;
+  return v_count is not null;
+end;
+$$;
+revoke all on function public.interviewmate_bump_quota(text, integer) from public, anon, authenticated;
+grant execute on function public.interviewmate_bump_quota(text, integer) to service_role;

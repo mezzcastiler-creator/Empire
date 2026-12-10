@@ -195,6 +195,27 @@ describe("billing SQL on a real Postgres", () => {
     await expect(asUser(USER_B, `select public.interviewmate_record_payment('evt_x', '${USER_B}', 'pro-monthly', 'cs_x', 'pay_x', 'pi_x', 'qrph', 39900, 30)`)).rejects.toThrow(/permission denied/);
   });
 
+  it("the AI quota counter stops at the limit, per key, and only the server can use it", async () => {
+    const bumpAs = async (role: string, key: string, limit: number) => {
+      await db.exec(`set role ${role};`);
+      try {
+        return (await db.query<{ ok: boolean }>("select public.interviewmate_bump_quota($1, $2) as ok", [key, limit])).rows[0].ok;
+      } finally {
+        await db.exec("reset role;");
+      }
+    };
+    expect(await bumpAs("service_role", "2026-12-10/v/abc", 2)).toBe(true);
+    expect(await bumpAs("service_role", "2026-12-10/v/abc", 2)).toBe(true);
+    expect(await bumpAs("service_role", "2026-12-10/v/abc", 2)).toBe(false);
+    expect(await bumpAs("service_role", "2026-12-10/v/other", 2)).toBe(true);
+    expect(await bumpAs("service_role", "2026-12-10/site", 0)).toBe(false);
+    const stored = await db.query<{ count: number }>("select count from public.ai_quota where key = '2026-12-10/v/abc'");
+    expect(stored.rows[0].count).toBe(2);
+    await expect(bumpAs("authenticated", "2026-12-10/v/hack", 1000)).rejects.toThrow(/permission denied/);
+    await expect(bumpAs("anon", "2026-12-10/v/hack", 1000)).rejects.toThrow(/permission denied/);
+    await expect(asUser(USER_A, "select key from public.ai_quota")).rejects.toThrow(/permission denied/);
+  });
+
   it("deleting an account removes membership but keeps an unlinked payment record", async () => {
     await db.query("delete from auth.users where id = $1", [USER_B]);
     expect(await periodEnd(USER_B)).toBe(0);

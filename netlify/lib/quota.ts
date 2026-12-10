@@ -13,6 +13,8 @@ export interface QuotaStore {
   read(key: string): Promise<{ count: number; etag?: string } | null>;
   /** Conditional write. Returns false if someone else wrote first (retry). */
   write(key: string, count: number, etag: string | undefined): Promise<boolean>;
+  /** Optional atomic "add one if under the limit" (used instead of read/write when present). */
+  bump?(key: string, limit: number): Promise<boolean>;
 }
 
 export interface QuotaRule {
@@ -43,6 +45,7 @@ export function quotaRules(ip: string, env: Record<string, string | undefined>, 
 }
 
 async function bump(store: QuotaStore, rule: QuotaRule): Promise<boolean> {
+  if (store.bump) return store.bump(rule.key, rule.limit);
   for (let attempt = 0; attempt < 4; attempt++) {
     const cur = await store.read(rule.key);
     const count = cur?.count ?? 0;
@@ -69,8 +72,39 @@ export async function consumeQuota(store: QuotaStore | null, rules: QuotaRule[])
   }
 }
 
+/**
+ * Quota counters in Supabase, for hosts without Netlify Blobs (Cloudflare). One atomic database call per rule:
+ * public.interviewmate_bump_quota adds one only while the count is under the limit. Server-only (service key).
+ */
+export function supabaseQuotaStore(env: Record<string, string | undefined>, fetchImpl: typeof fetch = fetch): QuotaStore | null {
+  const url = env.SUPABASE_URL?.replace(/\/+$/, "");
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  return {
+    async read() { return null; },
+    async write() { return false; },
+    async bump(quotaKey, limit) {
+      const response = await fetchImpl(`${url}/rest/v1/rpc/interviewmate_bump_quota`, {
+        method: "POST",
+        headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_key: quotaKey, p_limit: limit }),
+      });
+      if (!response.ok) throw new Error(`quota store ${response.status}`);
+      return (await response.json()) === true;
+    },
+  };
+}
+
+let platformQuotaStore: (() => QuotaStore | null) | null = null;
+
+/** Lets a host other than Netlify (the Cloudflare worker) supply its own quota store. */
+export function setPlatformQuotaStore(factory: (() => QuotaStore | null) | null): void {
+  platformQuotaStore = factory;
+}
+
 /** Netlify Blobs adapter. Returns null outside Netlify (e.g. tests) so callers degrade gracefully. */
 export async function blobsQuotaStore(): Promise<QuotaStore | null> {
+  if (platformQuotaStore) return platformQuotaStore();
   try {
     const { getStore } = await import("@netlify/blobs");
     const store = getStore({ name: "ai-quota", consistency: "strong" });
