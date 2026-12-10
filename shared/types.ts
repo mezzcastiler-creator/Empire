@@ -165,7 +165,7 @@ export interface CopilotRequest {
   context?: string;
   /** True only for the built-in fictional demo profile; server verifies the profile itself. */
   demoMode?: boolean;
-  /** "shorter" (15–30 words) or "simpler" (plain everyday words). Default: normal 30–60 words. */
+  /** "shorter" (20–35 words) or "simpler" (plain everyday words, 40–70). Default: 50–90 words, about 20–40 s spoken. */
   style?: AnswerStyle;
 }
 
@@ -207,7 +207,7 @@ export interface CopilotTiming {
 export interface CopilotSuggestion {
   /** The question as the AI understood it (cleaned up from the transcript). */
   question: string;
-  /** 30–60 word, first-person, natural spoken answer. */
+  /** 50–90 word (about 20–40 s), first-person, natural spoken answer. */
   answer: string;
   keyPoints: string[];
   /** Claims in the answer that cite a profile line and passed verification. */

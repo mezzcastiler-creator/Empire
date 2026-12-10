@@ -51,9 +51,9 @@ export function canUseFreeTierCopilot(req: CopilotRequest): boolean {
 
 const STYLE_RULES: Record<NonNullable<CopilotRequest["style"]>, string> = {
   default: "",
-  shorter: 'STYLE: The candidate asked for a SHORTER version. "answer" must be 15–30 words: one or two sentences with the single strongest point. The same source rules apply.',
+  shorter: 'STYLE: The candidate asked for a SHORTER version. "answer" must be 20–35 words (about 10–15 seconds spoken): the direct answer plus the single strongest sourced point. The same source rules apply.',
   simpler:
-    'STYLE: The candidate asked for a SIMPLER version. Use plain, everyday words a non-native speaker can say easily, short sentences, no jargon, 25–45 words. The same source rules apply.',
+    'STYLE: The candidate asked for a SIMPLER version. Plain everyday words a non-native English speaker can say easily, sentences under 12 words, no jargon or idioms, 40–70 words. The same source rules apply.',
 };
 
 /** Short system prompt + numbered sources keep input small, which keeps latency low. */
@@ -62,7 +62,10 @@ export function buildCopilotPrompt(req: CopilotRequest): { system: string; user:
   const system = [
     "You are InterviewMate Live Copilot. A candidate is in a live job interview and will glance at your suggestion for a few seconds.",
     `RULES:
-- "answer": 30–60 words, first person, natural spoken style, direct first sentence, no greeting.
+- "answer": 50–90 words, about 20–40 seconds when spoken. First person, natural spoken style, contractions, no greeting, no lists.
+- Shape: 1) answer the question directly in the first sentence; 2) one concrete example from SOURCES (what the candidate did, and the result only if a source states it); 3) one closing sentence that links it to the TARGET JOB.
+- Question types: behavioural ("a time when…") = situation, action, result in 3 sentences. Salary or rate = never invent a figure; use [your expected rate] and mention flexibility. "Any questions for us?" = two thoughtful questions about the role, no claims. Weakness = a real but non-critical one plus what the candidate does about it, from sources or as a [placeholder]. A short follow-up ("Tell me more") continues the EARLIER question.
+- "keyPoints": 2–3 cues of at most 6 words each, so the candidate can glance and speak in their own words.
 - Use ONLY facts from the numbered SOURCES. Never invent employers, clients, tools, dates, numbers, results or responsibilities.
 - List every factual statement about the candidate in "claims", each with the ONE source id that supports it (e.g. "S4"). If nothing supports it, use "" as the source.
 - No relevant experience? Say so honestly in the answer and bridge to real transferable experience. Explain the gap in "missingEvidence" and give an honest "alternative" built only from cited sources.
@@ -118,7 +121,8 @@ export async function suggestAnswer(req: CopilotRequest, opts: SuggestOptions): 
       systemInstruction: system,
       responseMimeType: "application/json",
       responseJsonSchema: COPILOT_SCHEMA,
-      maxOutputTokens: 700,
+      // Room for a 90-word answer, claims and an alternative in JSON; a cut-off reply can't be parsed.
+      maxOutputTokens: 1200,
       abortSignal: abort.signal,
     };
     if (withThinking && thinking) config.thinkingConfig = { thinkingLevel: thinking };

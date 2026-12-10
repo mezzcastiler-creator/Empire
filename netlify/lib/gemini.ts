@@ -17,7 +17,9 @@ export interface GenAiLike {
 }
 
 /** Free-tier text models, best first. Override with the GEMINI_MODEL environment variable. */
-export const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"];
+// Checked against Google's model list on 2026-12-10: 3.8 Flash (newest Flash), 3.6 Flash (GA, replaces 3.5 Flash),
+// 3.5 Flash-Lite (GA, fastest) and the "flash-latest" alias as a last resort if a fixed name is retired.
+export const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"];
 
 export function modelList(envModel?: string): string[] {
   const list = [...(envModel ? envModel.split(",").map((m) => m.trim()) : []), ...DEFAULT_MODELS];

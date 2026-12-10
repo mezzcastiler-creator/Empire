@@ -55,7 +55,7 @@ describe("shorter / simpler answers", () => {
     expect(system).toMatch(/Use ONLY facts from the numbered SOURCES/);
     const s = validateCopilotRequest({ ...base, style: "shorter" });
     if (!s.ok) throw new Error(s.error);
-    expect(buildCopilotPrompt(s.value).system).toMatch(/15–30 words/);
+    expect(buildCopilotPrompt(s.value).system).toMatch(/20–35 words/);
   });
   it("shorter/simpler on a scripted demo question still passes the free-tier gate", () => {
     const r = validateCopilotRequest({ ...base, style: "shorter" });

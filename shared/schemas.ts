@@ -179,8 +179,8 @@ export const COPILOT_SCHEMA = {
   type: "object",
   properties: {
     question: str("The interviewer's question, cleaned up from the transcript."),
-    answer: str("First-person spoken answer, 30–60 words."),
-    keyPoints: strList("2–3 very short glanceable cues (max 8 words each).", 3),
+    answer: str("First-person spoken answer, 50–90 words (about 20–40 seconds spoken)."),
+    keyPoints: strList("2–3 very short glanceable cues (max 6 words each).", 3),
     claims: {
       type: "array",
       maxItems: 6,
@@ -192,7 +192,7 @@ export const COPILOT_SCHEMA = {
       },
     },
     missingEvidence: str("What the profile does not show that the question asks about, or empty string."),
-    alternative: str("If the candidate lacks direct experience, an honest 30–50 word answer using ONLY cited facts. Otherwise empty string."),
+    alternative: str("If the candidate lacks direct experience, an honest 40–70 word answer using ONLY cited facts. Otherwise empty string."),
     alternativeClaims: {
       type: "array",
       maxItems: 6,
