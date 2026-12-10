@@ -115,10 +115,12 @@ export default function App() {
 
   useEffect(() => {
     if (!authSession) return;
-    const refreshIn = Math.max(1000, authSession.expires_at * 1000 - Date.now() - 60_000);
+    // Refresh a minute before the sign-in expires. If a refresh could not reach the service
+    // (offline), restoreSession keeps the session and this tries again in 30 seconds.
+    const refreshIn = Math.max(30_000, authSession.expires_at * 1000 - Date.now() - 60_000);
     const timer = window.setTimeout(() => { restoreSession().then(setAuthSession); }, refreshIn);
     return () => window.clearTimeout(timer);
-  }, [authSession?.expires_at]);
+  }, [authSession]);
 
   // Nothing is saved, so warn before leaving with work in progress.
   useEffect(() => {

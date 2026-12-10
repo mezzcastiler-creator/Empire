@@ -56,18 +56,38 @@ export function readSession(): AuthSession | null {
   }
 }
 
+/** An answer from the account service with an HTTP error status (as opposed to no answer at all). */
+export class AuthHttpError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}
+
+const AUTH_TIMEOUT_MS = 20000;
+
+/** fetch with a time limit and one plain-language message for "no connection". */
+async function authFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const signal = typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(AUTH_TIMEOUT_MS) : undefined;
+  try {
+    return await fetch(url, { ...init, signal });
+  } catch (err) {
+    const timedOut = (err as Error)?.name === "TimeoutError" || (err as Error)?.name === "AbortError";
+    throw new Error(timedOut ? "The account service took too long to answer. Check your connection and try again." : "We couldn't reach the account service. Check your internet connection and try again.");
+  }
+}
+
 async function parseResponse(response: Response): Promise<Record<string, unknown>> {
   const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   if (!response.ok) {
     const message = typeof data.msg === "string" ? data.msg : typeof data.message === "string" ? data.message : typeof data.error_description === "string" ? data.error_description : "The account service could not complete that request.";
-    throw new Error(message);
+    throw new AuthHttpError(response.status === 429 ? "Too many attempts. Please wait a minute and try again." : message, response.status);
   }
   return data;
 }
 
 export async function registerAccount(email: string, password: string, fullName: string, referredBy?: string): Promise<{ session: AuthSession | null; needsEmailConfirmation: boolean }> {
   if (!authConfigured()) throw new Error("Account registration is not connected yet. Add the Supabase project URL and public anon key in your Netlify environment variables first.");
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(authRedirectUrl())}`, {
+  const response = await authFetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(authRedirectUrl())}`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ email: email.trim(), password, data: { full_name: fullName.trim(), referred_by: referredBy || null } }),
@@ -80,7 +100,7 @@ export async function registerAccount(email: string, password: string, fullName:
 
 export async function signInAccount(email: string, password: string): Promise<AuthSession> {
   if (!authConfigured()) throw new Error("Sign-in is not connected yet. Add the Supabase project URL and public anon key in your Netlify environment variables first.");
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+  const response = await authFetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ email: email.trim(), password }),
@@ -93,7 +113,7 @@ export async function signInAccount(email: string, password: string): Promise<Au
 }
 
 async function fetchUser(accessToken: string): Promise<AuthUser> {
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: headers(accessToken) });
+  const response = await authFetch(`${SUPABASE_URL}/auth/v1/user`, { headers: headers(accessToken) });
   const user = await parseResponse(response) as unknown as AuthUser;
   if (!user.id) throw new Error("Session is no longer valid.");
   return user;
@@ -110,7 +130,7 @@ export async function restoreSession(): Promise<AuthSession | null> {
       saveSession(valid);
       return valid;
     }
-    const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+    const response = await authFetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
       method: "POST",
       headers: headers(),
       body: JSON.stringify({ refresh_token: stored.refresh_token }),
@@ -120,9 +140,15 @@ export async function restoreSession(): Promise<AuthSession | null> {
     if (!session) throw new Error("Could not refresh the sign-in session.");
     saveSession(session);
     return session;
-  } catch {
-    saveSession(null);
-    return null;
+  } catch (err) {
+    // Sign out only when the service rejected the session (revoked, expired refresh token, deleted
+    // account). A dropped connection or a temporary server error keeps the person signed in; the
+    // refresh is tried again later.
+    if (err instanceof AuthHttpError && err.status >= 400 && err.status < 500 && err.status !== 429) {
+      saveSession(null);
+      return null;
+    }
+    return { ...stored };
   }
 }
 
@@ -131,7 +157,7 @@ export async function restoreSession(): Promise<AuthSession | null> {
 export async function signOutAccount(session: AuthSession | null): Promise<void> {
   if (session && authConfigured()) {
     try {
-      await fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: headers(session.access_token) });
+      await authFetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: headers(session.access_token) });
     } catch {
       // Always clear the local session even if the remote sign-out request fails.
     }
@@ -162,7 +188,7 @@ export function authRedirectUrl(): string {
 
 export async function requestPasswordReset(email: string): Promise<void> {
   if (!authConfigured()) throw new Error("Password reset is not connected yet. The site owner must connect Supabase first.");
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(authRedirectUrl())}`, {
+  const response = await authFetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(authRedirectUrl())}`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ email: email.trim() }),
@@ -174,7 +200,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
 
 export async function resendVerification(email: string): Promise<void> {
   if (!authConfigured()) throw new Error("Email verification is not connected yet.");
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/resend?redirect_to=${encodeURIComponent(authRedirectUrl())}`, {
+  const response = await authFetch(`${SUPABASE_URL}/auth/v1/resend?redirect_to=${encodeURIComponent(authRedirectUrl())}`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ type: "signup", email: email.trim() }),
@@ -233,7 +259,7 @@ export async function completeAuthRedirect(): Promise<AuthRedirect> {
 }
 
 async function updateUser(session: AuthSession, body: Record<string, unknown>): Promise<AuthSession> {
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, { method: "PUT", headers: headers(session.access_token), body: JSON.stringify(body) });
+  const response = await authFetch(`${SUPABASE_URL}/auth/v1/user`, { method: "PUT", headers: headers(session.access_token), body: JSON.stringify(body) });
   const user = await parseResponse(response) as unknown as AuthUser;
   const next = { ...session, user: { ...session.user, ...user } };
   saveSession(next);

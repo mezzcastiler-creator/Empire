@@ -171,12 +171,17 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
     setShowResend(false);
   }
 
+  // A second tap before the button re-renders as disabled must not send a second request.
+  const inFlight = useRef(false);
+
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlight.current) return;
     if ((tab === "register" || tab === "reset") && password !== confirmPassword) {
       setNotice({ kind: "error", text: "Your passwords do not match. Please check them and try again." });
       return;
     }
+    inFlight.current = true;
     setBusy(true);
     setNotice(null);
     try {
@@ -212,6 +217,7 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
       setNotice({ kind: "error", text });
       if (/confirm/i.test(text)) setShowResend(true);
     } finally {
+      inFlight.current = false;
       setBusy(false);
       setPassword("");
       setConfirmPassword("");
@@ -237,6 +243,8 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
       setNotice({ kind: "info", text: "Create your free account or sign in first, so your Pro access is linked to you." });
       return;
     }
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setNotice(null);
     try {
@@ -255,8 +263,10 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
       }
       window.location.assign(data.checkoutUrl);
     } catch (error) {
-      setNotice({ kind: "error", text: error instanceof Error ? error.message : "Could not open secure checkout." });
+      const offline = error instanceof TypeError;
+      setNotice({ kind: "error", text: offline ? "We couldn't reach the server. Check your internet connection and try again." : error instanceof Error ? error.message : "Could not open secure checkout." });
       setBusy(false);
+      inFlight.current = false;
     }
   }
 
