@@ -59,6 +59,8 @@ export default function InterviewCoach({ session, onBack, onAccount, onResumeSet
   const [banner, setBanner] = useState<{ kind: "info" | "warn" | "error"; text: string } | null>(null);
   const [noticeOk, setNoticeOk] = useState(readNotice);
   const [showNotice, setShowNotice] = useState(false);
+  // What the person asked for when the notice stopped them, so accepting it carries straight on.
+  const [pendingAi, setPendingAi] = useState<"questions" | "feedback" | null>(null);
   const [aiReady, setAiReady] = useState<boolean | null>(null);
   const [aiNoticeRequired, setAiNoticeRequired] = useState(true);
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory);
@@ -150,8 +152,8 @@ export default function InterviewCoach({ session, onBack, onAccount, onResumeSet
     begin(list);
   }
 
-  async function startAi() {
-    if (aiNoticeRequired && !noticeOk) { setShowNotice(true); return; }
+  async function startAi(noticeAccepted = false) {
+    if (aiNoticeRequired && !noticeOk && !noticeAccepted) { setPendingAi("questions"); setShowNotice(true); return; }
     setBanner(null);
     setBusy("questions");
     abort.current = new AbortController();
@@ -211,12 +213,12 @@ export default function InterviewCoach({ session, onBack, onAccount, onResumeSet
     setBanner(reason ? { kind: "warn", text: `${reason} Showing a quick check instead (simple rules, not AI).` } : { kind: "info", text: "Quick check: simple rules in your browser, not AI." });
   }
 
-  async function getFeedback(forceQuick = false) {
+  async function getFeedback(forceQuick = false, noticeAccepted = false) {
     if (!question) return;
     stopMic();
     if (wordsIn(answer) < 5) { setBanner({ kind: "error", text: "Write or say at least one full sentence first." }); answerRef.current?.focus(); return; }
     if (forceQuick || aiReady === false) { showQuick(aiReady === false && !forceQuick ? "The AI coach isn't connected on this site." : undefined); return; }
-    if (aiNoticeRequired && !noticeOk) { setShowNotice(true); return; }
+    if (aiNoticeRequired && !noticeOk && !noticeAccepted) { setPendingAi("feedback"); setShowNotice(true); return; }
     setBanner(null);
     setBusy("feedback");
     abort.current = new AbortController();
@@ -239,6 +241,10 @@ export default function InterviewCoach({ session, onBack, onAccount, onResumeSet
     try { localStorage.setItem(NOTICE_KEY, "yes"); } catch { /* remembered for this visit only */ }
     setNoticeOk(true);
     setShowNotice(false);
+    const pending = pendingAi;
+    setPendingAi(null);
+    if (pending === "feedback") void getFeedback(false, true);
+    else if (pending === "questions") void startAi(true);
   }
 
   function next() {
@@ -310,7 +316,7 @@ export default function InterviewCoach({ session, onBack, onAccount, onResumeSet
           </ul>
           <div className="cx-row">
             <button className="cx-btn cx-btn-primary" type="button" onClick={acceptNotice}>I understand, use the AI coach</button>
-            <button className="cx-btn" type="button" onClick={() => { setShowNotice(false); if (phase === "answer") void getFeedback(true); }}>Use quick check instead</button>
+            <button className="cx-btn" type="button" onClick={() => { setShowNotice(false); setPendingAi(null); if (phase === "answer") void getFeedback(true); }}>Use quick check instead</button>
           </div>
         </section>
       )}
@@ -343,7 +349,7 @@ export default function InterviewCoach({ session, onBack, onAccount, onResumeSet
           </fieldset>
           <div className="cx-start">
             <button className="cx-btn cx-btn-primary cx-btn-lg" type="button" onClick={startBank}><Icon name="play" size={16} /> Start practice</button>
-            <button className="cx-btn cx-btn-lg" type="button" onClick={startAi} disabled={busy === "questions" || aiReady === false} aria-describedby="cx-ai-q-help">
+            <button className="cx-btn cx-btn-lg" type="button" onClick={() => void startAi()} disabled={busy === "questions" || aiReady === false} aria-describedby="cx-ai-q-help">
               {busy === "questions" ? <><span className="cx-spin" aria-hidden="true" /> Writing questions…</> : <><Icon name="spark" size={16} /> Fresh AI questions</>}
             </button>
             {busy === "questions" && <button className="cx-link" type="button" onClick={() => { abort.current?.abort(); setBusy(""); }}>Cancel</button>}
