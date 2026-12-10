@@ -137,12 +137,15 @@ Pricing unchanged: ₱399 / 30 days, ₱3,990 / 365 days.
 | Supabase project `umrsutazlzadchcqmsvo` created (free, Singapore); `supabase/schema.sql` applied | PASS (7 tables, RLS on all; security advisor: only the expected "RLS on, no policy" note for the server-only billing_events) |
 | Hardening on the real database: browsers lose write rights on learner_progress and referrals, and TRUNCATE everywhere | PASS (grants read back from the database; `tests/billing-sql.test.ts` fails without it, passes with it; 345 tests pass) |
 | 4 public Supabase values set in Netlify | PASS (read back from Netlify) |
+| Supabase Auth: Site URL, Redirect URL, 8+ character password with letters and numbers, Confirm email off for testing | PASS (set through the Supabase Management API with the owner's token; read back) |
+| `SUPABASE_SERVICE_ROLE_KEY` copied from Supabase to Netlify without showing it | PASS (Netlify returned 201; only the key name and type were printed; temp files shredded). Saved as a normal variable: Netlify's Free plan refuses secret variables |
+| Deploy on 2026-12-10, 05:03 UTC | **BLOCKED**: credits still used up. Netlify's account record says the next usage period starts 2026-12-28 |
 | Deploy of commit `018c5ac` on 2026-12-10 | **BLOCKED**: "Skipped due to account credit usage exceeded". Live `/api/setup-check` still says the Supabase settings are missing, because Netlify applies new values only on a new deploy |
 
 ## 11. Blockers
 
-1. **Supabase secret key**: the project now exists with the schema applied, but the `service_role` / secret key can only be copied by the owner into Netlify (the tools here cannot read it).
-2. **Supabase Auth settings** (Site URL, Redirect URL) can only be set by the owner in the dashboard.
+1. Supabase: no owner steps left for testing. Before launch: custom SMTP and Confirm email back on.
+2. Netlify deploy: blocked until the credits reset on 2026-12-28, or until the owner adds credits/upgrades.
 3. **Email delivery**: custom SMTP (or confirmation off for testing).
 4. **PayMongo test keys and webhook** missing.
 5. **Real-phone microphone test** needs a device.
@@ -152,8 +155,8 @@ Pricing unchanged: ₱399 / 30 days, ₱3,990 / 365 days.
 ## 12. Exact owner actions
 
 Follow `docs/OWNER-SETUP-GUIDE.md`:
-1. Supabase project `interviewmate` (already created, schema already applied): set Site URL `https://interviewmate-v310.netlify.app` and Redirect URL `https://interviewmate-v310.netlify.app/**` → custom SMTP (or turn off Confirm email for testing).
-2. Add `SUPABASE_SERVICE_ROLE_KEY` in Netlify, marked secret (the other 4 Supabase values are already there) → Clear cache and deploy.
+1. Supabase: done (project, tables, Auth URLs, all 5 Netlify variables). Before launch: custom SMTP, then Confirm email back on.
+2. Netlify: deploy once credits allow (2026-12-28 reset, or add credits/upgrade).
 3. PayMongo test mode: webhook `https://interviewmate-v310.netlify.app/api/paymongo-webhook` with events `checkout_session.payment.paid`, `payment.failed`, `payment.refund.updated` → add `PAYMONGO_SECRET_KEY` and `PAYMONGO_WEBHOOK_SECRET` → redeploy.
 4. Open `/api/setup-check` until both `accountsReady` and `paymentsReady` are true, then run the test lists in the guide (or ask Claude to run the live account and payment tests).
 5. Test the microphone on your phone.

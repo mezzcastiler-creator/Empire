@@ -10,42 +10,28 @@ After every step that changes Netlify variables, open **https://interviewmate-v3
 
 ---
 
-## Step 1. Supabase: accounts and the database
+## Step 1. Supabase: accounts and the database — done for you
 
-**Already done for you (2026-12-10):**
-- A free Supabase project was created: **interviewmate**, Singapore region, project ref `umrsutazlzadchcqmsvo`, address `https://umrsutazlzadchcqmsvo.supabase.co`.
+Set up on 2026-12-10 through the owner's own Supabase and Netlify access tokens (saved in the Claude environment's secure settings, never in chat or in the code):
+- A free Supabase project: **interviewmate**, Singapore region, project ref `umrsutazlzadchcqmsvo`, address `https://umrsutazlzadchcqmsvo.supabase.co`.
 - `supabase/schema.sql` was run on it. All 7 tables have Row Level Security on, browsers cannot write payments, progress or referrals, and no browser can empty a table.
-- These four public values were added in Netlify: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (the publishable key; it is safe to be public).
+- **Authentication:** Site URL `https://interviewmate-v310.netlify.app`, Redirect URL `https://interviewmate-v310.netlify.app/**`, passwords need 8+ characters with letters and numbers (the same rule the site shows).
+- **Confirm email is OFF for testing**, because Supabase's built-in email only reaches your own Supabase team, a few emails per hour. Anyone can register with any address while it is off. **Before launch:** turn on custom SMTP (**Authentication → Emails → SMTP Settings**, for example Resend or Brevo) and then turn **Confirm email** back on (**Authentication → Sign In / Providers → Email**).
 
-**Only you can do these (the tools cannot read secret keys or change Auth settings):**
+## Step 2. Netlify: the Supabase values — done for you
 
-1. supabase.com → open the project **interviewmate** → **Authentication → URL Configuration**
-   - **Site URL:** `https://interviewmate-v310.netlify.app`
-   - **Redirect URLs:** add `https://interviewmate-v310.netlify.app/**`
-   - Confirmation and password-reset emails send people back here. If this is wrong, the email link opens the wrong page.
-2. **Email sending (important).** Supabase's built-in email only sends to members of your Supabase team and only a few emails per hour. Real users will not get the confirmation email. Choose one:
-   - **Recommended:** **Authentication → Emails → SMTP Settings** → turn on custom SMTP (for example Resend, Brevo, or your domain's mail). Use a sender like `no-reply@yourdomain`.
-   - **For testing only:** **Authentication → Sign In / Providers → Email** → turn off **Confirm email**. People can sign in right after registering. Turn it back on before you launch.
-3. **Project Settings → API Keys** → copy the **secret** key (`sb_secret_…`, or `service_role` under "Legacy API Keys"). It is secret: put it only in Netlify, never anywhere else.
+All five are in **Netlify → interviewmate-v310 → Site configuration → Environment variables**: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (the publishable key, safe to be public) and `SUPABASE_SERVICE_ROLE_KEY` (server functions only; it has no `VITE_` prefix, so it never reaches the public site code).
 
-## Step 2. Netlify: add the one secret Supabase value
+> Netlify's Free plan does not allow "secret" variables (they need specific scopes, a paid feature), so `SUPABASE_SERVICE_ROLE_KEY` is saved as a normal variable. Only people on your Netlify team (just you) can see it. If you upgrade Netlify later, tick **Contains secret values** on it.
 
-**Netlify → interviewmate-v310 → Site configuration → Environment variables → Add a variable**:
-
-| Name | Value |
-|---|---|
-| `SUPABASE_SERVICE_ROLE_KEY` | the secret key from Step 1.3 (tick **Contains secret values**) |
-
-Then **Deploys → Trigger deploy → Clear cache and deploy site**. The new values only reach the live site after a new deploy.
-
-> If the deploy says "Skipped due to account credit usage exceeded", the Netlify account has used this month's free credits. Wait for the monthly reset, or add credits or upgrade in Netlify (your choice, it costs money). Nothing new goes live until then.
+**What is still missing: a deploy.** New values only reach the live site after a new deploy, and Netlify refuses deploys with "Skipped due to account credit usage exceeded" until the free credits reset on **2026-12-28** (the Free plan gives 300 credits a month). To go live sooner, add credits or upgrade in Netlify (your choice, it costs money). After that, **Deploys → Trigger deploy → Clear cache and deploy site**, or ask Claude to deploy.
 
 **Check:** `/api/setup-check` should now show "accountsReady": true.
 
 **Test accounts (phone is fine):**
 1. Open the site → **Sign in / Register → Register**. Use your real email.
 2. Try a weak password first: the meter should say "Too weak" and creating the account is refused with a reason.
-3. Register with a strong password → open the confirmation email → it returns to the site, signed in.
+3. Register with a strong password → you are signed in straight away (while Confirm email is off; with it on, open the confirmation email and it returns to the site, signed in).
 4. Sign out → sign in again → close the browser, reopen → you should still be signed in.
 5. **Forgot password** → the email link lets you set a new password.
 6. Register again with the same email → it should say the email already has an account.

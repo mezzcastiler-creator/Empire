@@ -15,7 +15,7 @@ Set these in **Netlify → Site configuration → Environment variables**, then 
 | `VITE_SUPABASE_ANON_KEY` | Browser | No: public by design, protected by Row Level Security | The `anon` / publishable key |
 | `SUPABASE_URL` | Server functions | No | Same Project URL |
 | `SUPABASE_ANON_KEY` | Server functions (checks a user's token) | No | Same `anon` key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server functions only: payment webhook, membership check, account delete | **Yes** | The `service_role` / secret key. **Never `VITE_`.** |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server functions only: payment webhook, membership check, account delete | **Yes** | The `service_role` / secret key. **Never `VITE_`.** On Netlify's Free plan it cannot be marked secret (a paid feature); it is still server-only |
 
 All five are needed before sign-up appears. `VITE_SUPABASE_URL` and `SUPABASE_URL` must be the same project; the setup check warns if they differ.
 

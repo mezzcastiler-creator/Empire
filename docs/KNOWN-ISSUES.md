@@ -6,11 +6,12 @@ Honest list of what does not work yet, what is limited, and why. "Owner" means i
 
 | # | Issue | Effect today | Fix |
 |---|---|---|---|
-| 1 | Supabase project created (`interviewmate`, ref `umrsutazlzadchcqmsvo`) with the schema applied and 4 public variables in Netlify, but `SUPABASE_SERVICE_ROLE_KEY` is not in Netlify yet and the site has not been redeployed | Sign-up, sign-in, saved progress in an account and Pro stay switched off. The site says so clearly; nothing fake is shown | Owner: `docs/OWNER-SETUP-GUIDE.md` steps 1–2, then a deploy (see 4a) |
-| 2 | Supabase's built-in email sends only to your Supabase team members, a few per hour | Real users would not receive confirmation or reset emails | Owner: custom SMTP (step 1.2), or turn off "Confirm email" for testing only |
+| 1 | Supabase is fully set up (project, tables, Auth URLs, all 5 Netlify variables), but the live site has not been redeployed since | Sign-up, sign-in, saved progress in an account and Pro stay switched off on the live site until the next deploy | A deploy (see 4a) |
+| 2 | Confirm email is off for testing; Supabase's built-in email reaches only your own Supabase team | Anyone can register with any email address while it is off | Owner, before launch: custom SMTP, then turn Confirm email back on (`docs/OWNER-SETUP-GUIDE.md` step 1) |
+| 2a | `SUPABASE_SERVICE_ROLE_KEY` is a normal Netlify variable, not a "secret" one | Netlify's Free plan does not allow secret variables. It is still server-only (no `VITE_` prefix; `tests/public-bundle.test.ts` checks the public code) | Owner, optional: after upgrading Netlify, tick "Contains secret values" |
 | 3 | PayMongo keys and webhook not set | Pro checkout is switched off ("Checkout not connected yet") | Owner: step 3, test mode first |
 | 4 | Live account and payment tests not run | Code is covered by automated tests (SQL with a real Postgres engine, endpoint tests, browser tests), but not against your real Supabase/PayMongo | Run the checklists in steps 2 and 3 once the keys are in |
-| 4a | Netlify account credits are used up | New deploys are refused ("Skipped due to account credit usage exceeded"). Tried again on 2026-12-10: still refused. The live site runs commit `fee7ce7`, without the Supabase settings and without the fix that continues automatically after the AI notice (tap "Get feedback" again) | Owner: credit reset, or add credits/upgrade (paid), then redeploy |
+| 4a | Netlify account credits are used up | New deploys are refused ("Skipped due to account credit usage exceeded"). Tried again twice on 2026-12-10: still refused. Credits reset on 2026-12-28. The live site runs commit `fee7ce7`, without the Supabase settings and without the fix that continues automatically after the AI notice (tap "Get feedback" again) | Owner: credit reset, or add credits/upgrade (paid), then redeploy |
 
 ## Payments
 
