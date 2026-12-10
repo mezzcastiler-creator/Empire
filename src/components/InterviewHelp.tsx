@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ExtractResult } from "../../shared/types";
-import { decodeQuestion, needsFilling } from "../live/intents";
+import { decodeQuestion, needsFilling, type Decoded } from "../live/intents";
+import { buildLocalPracticeDraft } from "../live/localCoach";
+import type { FocusKind } from "../lib/resumeQuestions";
 import { RESCUES } from "../live/rescue";
 import { speak, stopSpeaking, ttsSupported } from "../live/tts";
 import { useTaglish } from "../lib/lang";
@@ -13,8 +15,42 @@ import { LineVoice } from "./LineVoice";
 //  - Teleprompter: the lines in very large text, one at a time, to read from during the call.
 //  - RescueTray: polite phrases for when you are stuck, with their Tagalog meaning.
 
-export function QuestionHelper({ question, profile, personName, compact = false }: { question: string; profile: ExtractResult; personName?: string; compact?: boolean }) {
-  const decoded = useMemo(() => decodeQuestion(question, profile, personName), [question, profile, personName]);
+/** What a question built from a resume line is asking, in English and Tagalog. */
+const RESUME_KIND: Partial<Record<FocusKind, { type: string; typeTl: string; en: string; tl: string }>> = {
+  intro: { type: "Introduce yourself", typeTl: "Ipakilala ang sarili", en: "They want a short story of your work so far, from your resume, ending with why you want this job.", tl: "Gusto nila ng maikling kuwento ng trabaho mo mula sa resume mo, at kung bakit gusto mo ang trabahong ito." },
+  duties: { type: "Your past work", typeTl: "Dati mong trabaho", en: "They want to hear what you really did in this job, day to day, in your own words.", tl: "Gusto nilang marinig kung ano talaga ang ginagawa mo sa trabahong ito araw-araw, sa sarili mong salita." },
+  highlight: { type: "A story from your resume", typeTl: "Kuwento mula sa resume mo", en: "They picked a line from your resume. Tell the story: the situation, what you did, and the result.", tl: "Pumili sila ng linya sa resume mo. Ikuwento: ano ang sitwasyon, ano ang ginawa mo, at ano ang resulta." },
+  challenge: { type: "A hard moment at work", typeTl: "Mahirap na sandali sa trabaho", en: "They want one real problem from this job and how you handled it calmly.", tl: "Gusto nilang marinig ang isang totoong problema sa trabahong ito at kung paano mo ito hinarap nang mahinahon." },
+  achievement: { type: "Something you achieved", typeTl: "Isang nagawa mo", en: "They want to know what you did to earn this result.", tl: "Gusto nilang malaman kung ano ang ginawa mo para makuha ang resultang ito." },
+  career: { type: "Why you changed jobs", typeTl: "Bakit ka lumipat ng trabaho", en: "They want a short, positive reason for your move, and what you brought with you.", tl: "Gusto nila ng maikli at positibong dahilan ng paglipat mo, at kung ano ang dala mong karanasan." },
+  project: { type: "A project on your resume", typeTl: "Proyekto sa resume mo", en: "Explain the project simply: what it was, your part, and what you learned.", tl: "Ipaliwanag nang simple ang proyekto: ano ito, ano ang bahagi mo, at ano ang natutunan mo." },
+  certification: { type: "Your training", typeTl: "Ang training mo", en: "They want to know if you can use what the training taught you.", tl: "Gusto nilang malaman kung nagagamit mo ang natutunan mo sa training." },
+  education: { type: "Your studies", typeTl: "Ang pag-aaral mo", en: "Connect what you studied to the work in this job.", tl: "Iugnay ang pinag-aralan mo sa trabaho sa posisyong ito." },
+  skill: { type: "A skill on your resume", typeTl: "Skill sa resume mo", en: "Give one real example of a task where you used this skill.", tl: "Magbigay ng isang totoong halimbawa ng gawain kung saan ginamit mo ang skill na ito." },
+  gap: { type: "A skill you are still learning", typeTl: "Skill na inaaral mo pa", en: "Be honest that it's new to you, then say how you would learn it quickly.", tl: "Maging tapat na bago ito sa iyo, at sabihin kung paano mo ito mabilis na matututunan." },
+};
+
+/** Splits a drafted answer into short lines to say one at a time. */
+function sayLines(answer: string): string[] {
+  const parts = answer.replace(/\s+/g, " ").match(/[^.!?]+(?:[.!?]+|$)/g) ?? [];
+  return parts.map((p) => p.trim()).filter((p) => p.length > 2).slice(0, 5);
+}
+
+/**
+ * For a question built from a resume line, the lines to say come from that line (the same draft as the full answer),
+ * so the helper never suggests a made-up or generic story. Other questions use the question-type lines.
+ */
+export function resumeAwareDecode(question: string, profile: ExtractResult, personName?: string, focus?: string[], kind?: FocusKind): Decoded {
+  const decoded = decodeQuestion(question, profile, personName);
+  const copy = kind && focus?.length ? RESUME_KIND[kind] : undefined;
+  if (!copy || !focus) return decoded;
+  const lines = sayLines(buildLocalPracticeDraft(profile, question, "english", "default", { focus, focusKind: kind }).answer);
+  if (!lines.length) return decoded;
+  return { ...decoded, type: copy.type, typeTl: copy.typeTl, meaningEn: copy.en, meaningTl: copy.tl, simple: lines };
+}
+
+export function QuestionHelper({ question, profile, personName, compact = false, focus, kind }: { question: string; profile: ExtractResult; personName?: string; compact?: boolean; focus?: string[]; kind?: FocusKind }) {
+  const decoded = useMemo(() => resumeAwareDecode(question, profile, personName, focus, kind), [question, profile, personName, focus, kind]);
   const [taglish] = useTaglish();
   const [prompter, setPrompter] = useState(false);
   const hasBlanks = decoded.simple.some(needsFilling);

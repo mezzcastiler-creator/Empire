@@ -5,7 +5,10 @@ import { AppError, PREVIEW, generate, getStatus } from "./lib/api";
 import { buildLocalAnalysis, buildLocalExtract, buildLocalQuestions } from "./lib/localCareerCoach";
 import { mergeCounts, redact, type RedactionCounts } from "./lib/redact";
 import { initialDraft, type Draft } from "./state";
-import { DEMO_PERSON, DEMO_PROFILE, DEMO_QUESTIONS, practiceQuestions } from "./live/demo";
+import { DEMO_PERSON, DEMO_PROFILE } from "./live/demo";
+import { resumeQuestions } from "./lib/resumeQuestions";
+import { useProAccess } from "./lib/useProAccess";
+import type { ScriptedQuestion } from "./components/DemoInterview";
 import { Landing } from "./components/Landing";
 import { Stepper } from "./components/Stepper";
 import { Working } from "./components/Working";
@@ -42,10 +45,13 @@ const Academy = lazy(() => import("./components/Academy").then((m) => ({ default
 // The interview coach (practice, 12 lessons, progress) also loads only when opened.
 const InterviewCoach = lazy(() => import("./components/InterviewCoach"));
 
-type View = "coach" | "setup-check" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
+type View = "coach" | "setup-check" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "resume-demo" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy";
 
 const idle = <T,>(): SectionState<T> => ({ status: "idle", progress: 0 });
 const errorMessage = (err: unknown) => (err instanceof AppError ? err.message : "Something unexpected went wrong. Please try again.");
+
+/** Questions from their own resume that free members can practise before Pro (matches the Free plan's 3 Interview Gym questions). */
+const FREE_RESUME_QUESTIONS = 3;
 
 export default function App() {
   // Owners open /?setup-check to test their Netlify settings before launch.
@@ -99,6 +105,12 @@ export default function App() {
   };
   const profileRef = useRef<ExtractResult | null>(null);
   const aborts = useRef<AbortController[]>([]);
+  // Practice questions are built from the resume on this device; a new seed gives a different set.
+  const [questionSeed, setQuestionSeed] = useState(() => Math.floor(Math.random() * 100000));
+  const toScripted = (q: ReturnType<typeof resumeQuestions>[number]): ScriptedQuestion => ({ question: q.question, focus: q.focus, kind: q.kind, why: q.why });
+  const ownQuestions = useMemo(() => (profile ? resumeQuestions(profile, { seed: questionSeed }).map(toScripted) : []), [profile, questionSeed]);
+  const sampleQuestions = useMemo(() => resumeQuestions(DEMO_PROFILE, { seed: questionSeed, count: 6 }).map(toScripted), [questionSeed]);
+  const proAccess = useProAccess(authSession);
 
   const update = useCallback((patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch })), []);
   useEffect(() => {
@@ -382,13 +394,45 @@ export default function App() {
       {view === "demo" && (
         <DemoInterview
           profile={DEMO_PROFILE}
-          questions={DEMO_QUESTIONS}
+          questions={sampleQuestions}
           sample
           personName={DEMO_PERSON}
           language={draft.language}
           onSetup={() => setView("resume")}
           onLive={() => setView("demo-live")}
           onExit={() => setView("landing")}
+          freeQuestions={FREE_RESUME_QUESTIONS}
+          onResumeStart={(p, resume, name) => {
+            // The quick start reads the resume on this device; the same profile then powers practice and the live copilot.
+            abortAll();
+            setDraft((d) => ({ ...d, resume, name: name || d.name }));
+            setProfile(p);
+            profileRef.current = p;
+            setAnalysis(idle());
+            setBehavioral(idle());
+            setRole(idle());
+            setLocalPrep(true);
+            setQuestionSeed((n) => n + 1);
+            setView("resume-demo");
+          }}
+        />
+      )}
+
+      {view === "resume-demo" && profile && (
+        <DemoInterview
+          key={questionSeed}
+          profile={profile}
+          questions={ownQuestions}
+          sample={false}
+          personName="You"
+          language={draft.language}
+          limit={proAccess === "active" ? undefined : FREE_RESUME_QUESTIONS}
+          onUpgrade={() => { setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }}
+          onNewQuestions={() => setQuestionSeed((n) => n + 1)}
+          onEditProfile={() => setView("profile")}
+          onSetup={() => setView("resume")}
+          onLive={() => setView("live")}
+          onExit={() => setView("demo")}
         />
       )}
 
@@ -490,8 +534,11 @@ export default function App() {
           onTryDemo={() => setView("demo")}
         >
           <DemoInterview
+            key={questionSeed}
             profile={profile}
-            questions={practiceQuestions(profile).map((question) => ({ question }))}
+            questions={ownQuestions}
+            onNewQuestions={() => setQuestionSeed((n) => n + 1)}
+            onEditProfile={() => setView("profile")}
             sample={false}
             personName="You"
             language={draft.language}

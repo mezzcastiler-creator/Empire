@@ -4,6 +4,7 @@ import { QuestionDetector, isEchoOfAnswer, type EmittedQuestion } from "../live/
 import { sameQuestion } from "../live/dedupe";
 import { RECOGNITION_LANGS, SpeechListener, detectSupport, type MicState } from "../live/speech";
 import { useSuggestions } from "../live/useSuggestions";
+import { PIPELINE_STEPS, pipelineView } from "../live/pipeline";
 import { micHealth } from "../live/micHealth";
 import { ScreenKeeper } from "../live/wakeLock";
 import { decodeQuestion } from "../live/intents";
@@ -96,6 +97,7 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
   const lastUserScroll = useRef(0);
   const autoReveal = useRef(false);
   const answerRef = useRef<HTMLElement>(null);
+  const nowRef = useRef<HTMLElement>(null);
   const stickToBottom = useRef(true);
 
   const heardSpeech = () => {
@@ -325,6 +327,22 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
 
   const latest = items[0];
   const latestId = latest?.id;
+  // Speech that is only being heard changes many times a second; the status only needs to know whether there is any.
+  const hearing = interim.trim() ? "1" : "";
+  const pipe = useMemo(
+    () => pipelineView(mic, hearing, latest && { status: latest.status, hasAnswer: Boolean(latest.suggestion), enhancing: latest.enhancing, retrying: latest.retrying, localDraft: latest.localDraft, illustrative: latest.illustrative }, aiTier === "paid"),
+    [mic, hearing, latest, aiTier],
+  );
+  // Starting removes the big start card, which would leave the screen on the transcript further down.
+  // Bring the question and answer area back into view once, when the session starts.
+  useEffect(() => {
+    if (!sessionStart) return;
+    const el = nowRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.5) el.scrollIntoView({ block: "start", behavior: "auto" });
+  }, [sessionStart]);
+
   // A new automatic answer comes into view, unless the person is scrolling: then a chip offers it.
   useEffect(() => {
     if (!latestId || !autoReveal.current) return;
@@ -532,8 +550,18 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
       )}
       {!sessionStart && !listening && shareSupported && callAudio}
 
+      {/* 1b. Where the voice pipeline is: listening, speech heard, question found, answering, answer ready. */}
+      {pipe && (
+        <div className={`pipe step-${pipe.step}`}>
+          <ol className="pipe-bar" aria-hidden="true">
+            {PIPELINE_STEPS.map((name, i) => <li key={name} className={i < pipe.step ? "is-done" : i === pipe.step ? "is-now" : ""} title={name} />)}
+          </ol>
+          <p className="pipe-label"><span className="pipe-step">{PIPELINE_STEPS[pipe.step]}</span> {pipe.label}{pipe.detail && <small>{pipe.detail}</small>}</p>
+        </div>
+      )}
+
       {/* 2. The question that was detected. */}
-      <section className="live-now" aria-label="Interviewer's question" aria-live="polite">
+      <section className="live-now" ref={nowRef} aria-label="Interviewer's question" aria-live="polite">
         <div className="live-now-head">
           <span className="live-now-label">{latest?.followUpOf ? "Follow-up question" : latest ? "Question detected" : "Interviewer's question"}</span>
           {latest?.followUpOf && <span className="badge">Follow-up</span>}

@@ -1,38 +1,21 @@
 import type { AnalysisResult, ExtractResult, InterviewQuestion, Language, Materials, QuestionSet, Stage } from "../../shared/types";
+import { parseResume } from "./resumeParser";
+import { questionPool, resumeQuestions, type FocusKind } from "./resumeQuestions";
+import { buildLocalPracticeDraft } from "../live/localCoach";
 
 const clean = (value: string) => value.replace(/^[\s•*\-–—]+/, "").trim();
 const nonEmpty = (lines: string[]) => lines.map(clean).filter((line) => line && !/^\d+[.)]?$/.test(line));
-const headingFor = (line: string): string | null => {
-  const value = line.toLowerCase().replace(/[:\s]+$/, "").trim();
-  if (/^(professional )?summary|profile|objective|about me$/.test(value)) return "summary";
-  if (/^(work |professional |employment )?(experience|history)$/.test(value)) return "experience";
-  if (/^(key )?skills|technical skills|core competencies$/.test(value)) return "skills";
-  if (/^education|academic background$/.test(value)) return "education";
-  if (/^certifications?|training|courses$/.test(value)) return "certifications";
-  if (/^projects?|portfolio$/.test(value)) return "projects";
-  if (/^achievements?|awards$/.test(value)) return "achievements";
-  return null;
-};
 
 /**
  * Local-only profile organiser for the free experience. It does not send resume text to a model.
- * It deliberately avoids guessing job titles, dates, employers, or skill levels.
+ * It copies roles, employers, dates and bullet points as written (see resumeParser.ts) and never
+ * guesses job titles, dates, employers or skill levels.
  */
 export function buildLocalExtract(materials: Materials): ExtractResult {
-  const resumeLines = nonEmpty(materials.resumeText.split(/\r?\n/)).slice(0, 500);
-  const sections: Record<string, string[]> = { summary: [], experience: [], skills: [], education: [], certifications: [], projects: [], achievements: [], other: [] };
-  let current = "other";
-  for (const line of resumeLines) {
-    const heading = headingFor(line.replace(/[|•]+$/, ""));
-    if (heading) { current = heading; continue; }
-    sections[current].push(line);
-  }
-  const firstLines = resumeLines.slice(0, 4).filter((line) => !headingFor(line));
-  const skills = sections.skills.flatMap((line) => line.split(/[;,|•]+/).map(clean)).filter((line) => line.length > 1).slice(0, 40);
-  const summary = sections.summary.join(" ").slice(0, 1200) || "Please write a short summary using your real background, strengths, and the service you want to offer.";
-  const experienceNotes = sections.experience.length
-    ? "Work-history text was found, but it was not automatically split into roles. Add each position manually in the Experience section and verify its dates and responsibilities."
-    : "No clearly labelled work-experience section was found. Add real employment, volunteer, school, or practice-project experience if relevant.";
+  const { profile: candidate } = parseResume(materials.resumeText);
+  const experienceNote = candidate.experience.length
+    ? `${candidate.experience.length} ${candidate.experience.length === 1 ? "role was" : "roles were"} read from your resume. Check each title, employer and date, and mark practice or volunteer work as practice.`
+    : "No work history was found under a clear heading (such as Work Experience). Add real employment, volunteer, school or practice-project experience if you have it.";
   const jobLines = nonEmpty(materials.jobText.split(/\r?\n/)).slice(0, 24);
   const roleTitle = jobLines.find((line) => /\b(assistant|specialist|coordinator|manager|support|designer|editor|associate|administrator|virtual assistant)\b/i.test(line)) ?? "Not stated";
   const knownJobSkills = ["Google Drive", "Google Docs", "Google Sheets", "Google Calendar", "Gmail", "Microsoft Excel", "Microsoft Word", "Canva", "CapCut", "Trello", "Asana", "Notion", "Shopify", "WordPress", "HubSpot", "Zendesk", "Freshdesk", "Meta Business Suite", "Slack", "Discord", "Zoom", "Customer Support", "Email Support", "Data Entry", "Lead Generation", "Graphic Design", "Video Editing", "Social Media Management", "Podcast Operations", "CRM", "Web Research"];
@@ -40,14 +23,9 @@ export function buildLocalExtract(materials: Materials): ExtractResult {
 
   return {
     candidate: {
-      headline: firstLines[0]?.slice(0, 180) ?? "Please add your professional headline",
-      summary,
-      experience: [],
-      skills,
-      education: sections.education.slice(0, 20),
-      certifications: sections.certifications.slice(0, 20),
-      projects: sections.projects.slice(0, 20),
-      achievements: sections.achievements.slice(0, 20),
+      ...candidate,
+      headline: candidate.headline || "Please add your professional headline",
+      summary: candidate.summary || "Please write a short summary using your real background, strengths, and the service you want to offer.",
     },
     job: {
       company: "Not stated",
@@ -60,8 +38,8 @@ export function buildLocalExtract(materials: Materials): ExtractResult {
     },
     sourceNotes: [
       "LOCAL PROFILE DRAFT: Your resume text was organised in this browser. It was not sent to Gemini or another AI service.",
-      experienceNotes,
-      "Please review every field, add your real work or practice examples, and correct anything that is missing before using this profile in an interview. This local organiser does not understand every resume layout perfectly."
+      experienceNote,
+      "Please review every field and correct anything that is missing before using this profile in an interview. This local reader handles most resume layouts, but not every one.",
     ],
   };
 }
@@ -118,7 +96,7 @@ const q = (category: string, question: string, answer: string, keyPoints: string
   needsPersonalDetail,
 });
 
-export function buildLocalQuestions(profile: ExtractResult, stage: Stage, language: Language): QuestionSet {
+function templateQuestions(profile: ExtractResult, stage: Stage, language: Language): QuestionSet {
   const role = profile.job.title !== "Not stated" ? profile.job.title : "this VA role";
   const skill = profile.job.requiredSkills[0] ?? profile.candidate.skills[0] ?? "the main skill for this task";
   const task = profile.job.responsibilities[0] ?? "the main task in this role";
@@ -145,4 +123,50 @@ export function buildLocalQuestions(profile: ExtractResult, stage: Stage, langua
     q("Quality", "How do you make sure your work is accurate?", "I use a checklist based on the task requirements. I compare the finished work with the approved source, check names, dates, links, and formatting, and review the final file before handoff. If something cannot be verified, I flag it rather than guessing. [Describe a real check you have used.]", ["Use a checklist", "Compare with approved source data", "Flag anything uncertain"], localLabel),
     q("First week", "What would you focus on during your first week with us?", "I would learn your tools, priorities, communication rules, and definition of a completed task. I would review the SOP or examples, ask questions about anything unclear, and complete a small task for feedback before taking on more. [Add the skill you most want to develop.]", ["Learn the client's workflow", "Confirm priorities and boundaries", "Ask for feedback early"], localLabel),
   ] };
+}
+
+const CATEGORY: Record<FocusKind, string> = {
+  intro: "Introduction",
+  duties: "Your experience",
+  highlight: "A result on your resume",
+  challenge: "Problem solving",
+  career: "Career story",
+  project: "Your project",
+  certification: "Your training",
+  education: "Your studies",
+  achievement: "Your achievement",
+  skill: "Skills",
+  motivation: "Motivation",
+  gap: "Honest gap",
+  general: "Working style",
+};
+
+const BEHAVIOURAL_KINDS = new Set<FocusKind>(["highlight", "challenge", "career", "achievement"]);
+
+/**
+ * The local prep brief: questions built from the person's own resume (see resumeQuestions.ts), each with a
+ * draft answer that uses the exact resume line, then the general practice questions to fill any gaps.
+ */
+export function buildLocalQuestions(profile: ExtractResult, stage: Stage, language: Language): QuestionSet {
+  const behavioural = stage === "behavioral";
+  const pool = questionPool(profile).filter((x) => (behavioural ? BEHAVIOURAL_KINDS.has(x.kind) : !BEHAVIOURAL_KINDS.has(x.kind)));
+  const ordered = resumeQuestions(profile, { count: 10, seed: behavioural ? 2 : 1 }).filter((x) => pool.includes(x));
+  const extra = pool.filter((x) => !ordered.includes(x));
+  const picked = [...ordered, ...extra].slice(0, 6);
+  const fromResume: InterviewQuestion[] = picked.map((x) => {
+    const draft = buildLocalPracticeDraft(profile, x.question, language, "default", { focus: x.focus, focusKind: x.kind });
+    const action = x.kind === "highlight" && x.focus[0] ? x.focus[0].replace(/^[^:]*: /, "") : "[The steps you personally took]";
+    return {
+      category: CATEGORY[x.kind],
+      question: x.question,
+      whyAsked: `${x.why} This question comes from your own resume; the draft below is made on this device, not by AI.`,
+      answer: draft.answer,
+      star: BEHAVIOURAL_KINDS.has(x.kind) ? { situation: "[What was happening, in one sentence]", task: "[What you needed to do]", action, result: "[The real outcome; only numbers you can back up]" } : null,
+      keyPoints: draft.keyPoints,
+      followUps: ["Can you give me a specific example?", "What would you do differently next time?"],
+      needsPersonalDetail: "Replace every [bracket] with the truth, and check each detail against your resume.",
+    };
+  });
+  const fill = templateQuestions(profile, stage, language).questions.filter((t) => !fromResume.some((r) => r.question === t.question));
+  return { questions: [...fromResume, ...fill].slice(0, 8) };
 }

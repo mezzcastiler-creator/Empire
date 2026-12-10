@@ -45,25 +45,7 @@ async function extractPdf(data: ArrayBuffer, onProgress?: ExtractProgressFn): Pr
     onProgress?.({ stage: "extract", page: p, pages: count });
     const page = await doc.getPage(p);
     const content = await page.getTextContent();
-    let line = "";
-    let lastY: number | null = null;
-    const lines: string[] = [];
-    for (const item of content.items as { str?: string; hasEOL?: boolean; transform?: number[] }[]) {
-      if (typeof item.str !== "string") continue;
-      const y = item.transform?.[5] ?? null;
-      if (lastY !== null && y !== null && Math.abs(y - lastY) > 2 && line.trim()) {
-        lines.push(line);
-        line = "";
-      }
-      line += (line && !line.endsWith(" ") && item.str && !item.str.startsWith(" ") ? " " : "") + item.str;
-      if (item.hasEOL && line.trim()) {
-        lines.push(line);
-        line = "";
-      }
-      if (y !== null) lastY = y;
-    }
-    if (line.trim()) lines.push(line);
-    pages.push(lines.join("\n"));
+    pages.push(joinPdfItems(content.items as PdfTextItem[]));
     page.cleanup();
   }
   await task.destroy();
@@ -77,6 +59,71 @@ async function extractDocx(data: ArrayBuffer): Promise<string> {
     return result.value;
   } catch {
     throw new ExtractError("This Word file couldn't be read. Make sure it is a .docx file (not the older .doc format).");
+  }
+}
+
+/**
+ * Checks the file's first bytes, not just its name: a PDF starts with "%PDF" (within its first 1 KB) and a
+ * DOCX is a ZIP file ("PK"). A renamed photo or document gets a clear message instead of a vague failure.
+ */
+export interface PdfTextItem {
+  str?: string;
+  hasEOL?: boolean;
+  transform?: number[];
+}
+
+const CONNECTOR_END = /(,|\b(and|or|with|to|of|the|for|in|on|at|a|an|by|from))$/i;
+
+/**
+ * Joins PDF.js text items into lines. Many PDF makers draw bullet dots as shapes, so the dot is lost; a line that starts a
+ * little to the right of the page's left edge and begins a new phrase is marked "• " so the resume parser still sees a bullet.
+ */
+export function joinPdfItems(items: PdfTextItem[]): string {
+  const lines: { text: string; x: number | null }[] = [];
+  let line = "";
+  let lineX: number | null = null;
+  let lastY: number | null = null;
+  const push = () => {
+    if (line.trim()) lines.push({ text: line, x: lineX });
+    line = "";
+    lineX = null;
+  };
+  for (const item of items) {
+    if (typeof item.str !== "string") continue;
+    const y = item.transform?.[5] ?? null;
+    const x = item.transform?.[4] ?? null;
+    if (lastY !== null && y !== null && Math.abs(y - lastY) > 2 && line.trim()) push();
+    if (!line.trim() && item.str.trim() && x !== null) lineX = x;
+    line += (line && !line.endsWith(" ") && item.str && !item.str.startsWith(" ") ? " " : "") + item.str;
+    if (item.hasEOL && line.trim()) push();
+    if (y !== null) lastY = y;
+  }
+  push();
+  const xs = lines.map((l) => l.x).filter((x): x is number => x !== null);
+  const left = xs.length ? Math.min(...xs) : 0;
+  let prevIndented = "";
+  return lines
+    .map(({ text, x }) => {
+      const trimmed = text.trim();
+      const indented = x !== null && x - left >= 8 && x - left <= 72;
+      if (!indented) {
+        prevIndented = "";
+        return text;
+      }
+      const continues = /^[a-z(]/.test(trimmed) || CONNECTOR_END.test(prevIndented);
+      prevIndented = trimmed;
+      return continues || /^[•●▪◦‣∙·*➢➤►▶✓✔-]/.test(trimmed) ? text : `• ${trimmed}`;
+    })
+    .join("\n");
+}
+
+export function checkSignature(buffer: ArrayBuffer, kind: "pdf" | "docx"): void {
+  const head = new Uint8Array(buffer.slice(0, 1024));
+  if (kind === "pdf") {
+    const text = String.fromCharCode(...head);
+    if (!text.includes("%PDF")) throw new ExtractError("This file is named .pdf, but it isn't a PDF inside. It may be a renamed photo or document. Export your resume as a PDF again, or paste the text.");
+  } else if (!(head[0] === 0x50 && head[1] === 0x4b)) {
+    throw new ExtractError("This file is named .docx, but it isn't a Word document inside. Save it again from Word or Google Docs as .docx, or paste the text.");
   }
 }
 
@@ -105,6 +152,7 @@ export async function extractResume(file: File, onProgress?: ExtractProgressFn):
 
   onProgress?.({ stage: "read" });
   const buffer = kind === "txt" ? null : await file.arrayBuffer();
+  if (buffer && kind !== "txt") checkSignature(buffer, kind);
   if (kind !== "pdf") onProgress?.({ stage: "extract" });
   const raw = kind === "txt" ? await file.text() : kind === "pdf" ? await extractPdf(buffer!, onProgress) : await extractDocx(buffer!);
   onProgress?.({ stage: "clean" });

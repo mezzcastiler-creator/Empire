@@ -10,6 +10,10 @@ import { SuggestionCard } from "./SuggestionCard";
 import { QuestionHelper, RescueTray } from "./InterviewHelp";
 import { InterviewerArt, YouArt } from "./landing/Illustrations";
 import { LiveDemo } from "./LiveDemo";
+import { ResumeQuickStart } from "./ResumeQuickStart";
+import type { FocusKind } from "../lib/resumeQuestions";
+import { resumeCoverage } from "../lib/resumeQuestions";
+import type { ResumeDraft } from "../state";
 import { Icon, Notice } from "./ui";
 import "./interview.css";
 
@@ -23,6 +27,10 @@ import "./interview.css";
 export interface ScriptedQuestion {
   question: string;
   illustrative?: IllustrativeRaw;
+  /** For questions built from the resume: the resume lines it's about and what kind of question it is. */
+  focus?: string[];
+  kind?: FocusKind;
+  why?: string;
 }
 
 interface Props {
@@ -35,6 +43,15 @@ interface Props {
   onSetup?: () => void;
   onLive: () => void;
   onExit: () => void;
+  /** Free members get this many questions from their own resume; Pro has no limit. */
+  limit?: number;
+  onUpgrade?: () => void;
+  /** Builds a different set of questions from the same resume. */
+  onNewQuestions?: () => void;
+  /** Quick start from the demo choices: a resume read on this device. */
+  onResumeStart?: (profile: ExtractResult, resume: ResumeDraft, name: string) => void;
+  freeQuestions?: number;
+  onEditProfile?: () => void;
 }
 
 type Phase = "ready" | "asking" | "answer" | "review" | "finished";
@@ -47,7 +64,7 @@ interface Result {
 
 const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-export function DemoInterview({ profile, questions, sample, personName, language, onSetup, onLive, onExit }: Props) {
+export function DemoInterview({ profile, questions, sample, personName, language, onSetup, onLive, onExit, limit, onUpgrade, onNewQuestions, onResumeStart, freeQuestions = 3, onEditProfile }: Props) {
   const [taglish] = useTaglish();
   const [phase, setPhase] = useState<Phase>("ready");
   const [index, setIndex] = useState(0);
@@ -129,7 +146,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
     setStarted(Date.now());
     setNow(Date.now());
     const item = questions[qi];
-    if (item) ask(item.question, { illustrative: item.illustrative });
+    if (item) ask(item.question, { illustrative: item.illustrative, focus: item.focus, focusKind: item.kind });
   }
 
   function askQuestion(qi: number) {
@@ -221,6 +238,9 @@ export function DemoInterview({ profile, questions, sample, personName, language
   }
 
   const last = index >= questions.length - 1;
+  // Free members stop after `limit` questions from their own resume, with an honest upgrade card.
+  const atLimit = limit !== undefined && index + 1 >= limit && index + 1 < questions.length;
+  const coverage = useMemo(() => (sample ? null : resumeCoverage(profile)), [profile, sample]);
   const latest = items[0];
   const provider = speechProvider();
   const youState = recording ? "Speaking" : phase === "answer" ? "Your turn" : "Listening";
@@ -241,27 +261,47 @@ export function DemoInterview({ profile, questions, sample, personName, language
       {sample && phase === "ready" && (
         <section className="demo-choose" aria-label="Choose a demo">
           <article className="demo-choice is-main">
+            <span className="demo-choice-tag">Your resume · {freeQuestions} questions free</span>
+            <h2>Practise with your own resume</h2>
+            <p>Upload your resume and the interviewer asks about your real roles, results, projects, training and skills. Every answer is drafted from your own resume lines.</p>
+            {onResumeStart ? <ResumeQuickStart freeQuestions={freeQuestions} onStart={onResumeStart} onFullSetup={onSetup} /> : onSetup && <button className="btn btn-primary" onClick={onSetup}>Use my own resume</button>}
+          </article>
+          <article className="demo-choice">
             <span className="demo-choice-tag">Hands free · 2 minutes</span>
             <h2>Watch a live demonstration</h2>
             <p>A simulated interviewer asks questions out loud. Watch the transcript appear, the question get picked up, and the answer show by itself, with Tagalog help and the resume lines it used.</p>
-            <button className="btn btn-primary" onClick={() => setWatch(true)}><Icon name="play" size={16} /> Watch the demonstration</button>
-          </article>
-          <article className="demo-choice">
-            <span className="demo-choice-tag">You answer</span>
-            <h2>Practise with your own background</h2>
-            <p>Answer out loud yourself and get feedback. Start now as the fictional sample candidate, or add your resume and choose your niche and position. Your resume file is read on this device.</p>
             <div className="demo-choice-actions">
-              <button className="btn btn-ghost" onClick={() => askQuestion(0)}><Icon name="mic" size={16} /> Practise as the sample</button>
-              {onSetup && <button className="btn btn-text" onClick={onSetup}>Use my own resume</button>}
+              <button className="btn btn-ghost" onClick={() => setWatch(true)}><Icon name="play" size={16} /> Watch the demonstration</button>
+              <button className="btn btn-text" onClick={() => askQuestion(0)}>Or practise as the sample candidate</button>
             </div>
           </article>
         </section>
       )}
       <header className="sim-head">
-        <h2>{sample ? "Interview simulator" : "Practice interview"}: practise a real-feeling call.</h2>
+        <h2>{sample ? "Interview simulator" : "Your resume interview"}: practise a real-feeling call.</h2>
         <p>The interviewer asks each question out loud. You answer out loud or by typing, with simple English lines on screen to help you. After each answer you get friendly feedback.</p>
         {taglish && <p className="sim-tl" lang="tl">Parang totoong interview: magsasalita ang interviewer, at sasagot ka. May tulong sa Tagalog at simpleng English.</p>}
       </header>
+
+      {!sample && coverage && phase === "ready" && (
+        <section className="rq-profile" aria-label="Your interview profile">
+          <div>
+            <b>{questions.length} questions from your resume</b>
+            <small>
+              Built from {[coverage.roles && `${coverage.roles} ${coverage.roles === 1 ? "role" : "roles"}`, coverage.results && `${coverage.results} ${coverage.results === 1 ? "result" : "results"}`, coverage.projects && `${coverage.projects} ${coverage.projects === 1 ? "project" : "projects"}`, coverage.training && `${coverage.training} training`, coverage.education && "your studies", coverage.skills && `${coverage.skills} skills`].filter(Boolean).join(", ") || "your resume"}
+              {limit !== undefined ? `. The first ${limit} are free.` : "."}
+            </small>
+          </div>
+          <div className="rq-profile-actions">
+            {onNewQuestions && <button className="btn btn-ghost btn-sm" onClick={onNewQuestions}><Icon name="refresh" size={14} /> New questions</button>}
+            {onEditProfile && <button className="btn btn-text btn-sm" onClick={onEditProfile}>Edit profile</button>}
+          </div>
+          <details className="rq-list">
+            <summary>See the questions <Icon name="chev" size={14} /></summary>
+            <ol>{questions.map((x, i) => <li key={x.question} className={limit !== undefined && i >= limit ? "is-locked" : ""}>{x.question}{limit !== undefined && i >= limit && <small> · Pro</small>}</li>)}</ol>
+          </details>
+        </section>
+      )}
 
       <section className={`sim-call phase-${phase}`} aria-label="Simulated video call">
         <div className="sim-bar">
@@ -355,16 +395,27 @@ export function DemoInterview({ profile, questions, sample, personName, language
                     </li>
                   ))}
                 </ul>
+                {atLimit && (
+                  <div className="rq-upsell" role="status">
+                    <b>That's your {limit} free questions from your resume.</b>
+                    <span>Pro unlocks the other {questions.length - (limit ?? 0)}, new sets any time, the full practice gym and the live interview copilot with your profile.</span>
+                  </div>
+                )}
                 <div className="sim-row">
-                  {!last
-                    ? <button className="btn btn-primary btn-sm" onClick={() => askQuestion(index + 1)}>Next question <Icon name="arrow" size={15} /></button>
-                    : <button className="btn btn-primary btn-sm" onClick={() => setPhase("finished")}>See my summary <Icon name="arrow" size={15} /></button>}
+                  {atLimit
+                    ? <>
+                        {onUpgrade && <button className="btn btn-primary btn-sm" onClick={onUpgrade}>See Pro <Icon name="arrow" size={15} /></button>}
+                        <button className="btn btn-ghost btn-sm" onClick={() => setPhase("finished")}>See my summary</button>
+                      </>
+                    : !last
+                      ? <button className="btn btn-primary btn-sm" onClick={() => askQuestion(index + 1)}>Next question <Icon name="arrow" size={15} /></button>
+                      : <button className="btn btn-primary btn-sm" onClick={() => setPhase("finished")}>See my summary <Icon name="arrow" size={15} /></button>}
                   <button className="btn btn-ghost btn-sm" onClick={() => askQuestion(index)}><Icon name="refresh" size={15} /> Try this one again</button>
                 </div>
               </section>
             )}
 
-            <QuestionHelper key={q.question} question={q.question} profile={profile} personName={sample ? personName : undefined} />
+            <QuestionHelper key={q.question} question={q.question} profile={profile} personName={sample ? personName : undefined} focus={q.focus} kind={q.kind} />
           </div>
 
           <div className="sim-side">
@@ -382,7 +433,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
       {phase === "finished" && (
         <section className="card sim-summary fade-in" aria-label="Practice summary">
           <h3>{sample ? "That's the simulator." : "Practice complete."} Well done.</h3>
-          <p className="muted">You answered {results.filter((r) => r.review.words > 0).length} of {questions.length} questions. Practise the ones marked below once more, out loud.</p>
+          <p className="muted">You answered {results.filter((r) => r.review.words > 0).length} of {limit !== undefined ? Math.min(limit, questions.length) : questions.length} questions. Practise the ones marked below once more, out loud.</p>
           <ol className="sim-summary-list">
             {results.map((r) => {
               const fixes = r.review.tips.filter((t) => t.kind === "fix").length;
@@ -392,6 +443,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
           <div className="cta-stack" style={{ marginTop: 16 }}>
             <button className="btn btn-primary" onClick={onLive}><Icon name="mic" size={16} /> Try the live copilot{sample ? " with this sample" : ""}</button>
             {onSetup && <button className="btn btn-ghost" onClick={onSetup}>Set up my own interview</button>}
+            {onNewQuestions && <button className="btn btn-ghost" onClick={() => { restart(); onNewQuestions(); }}><Icon name="refresh" size={15} /> New questions from my resume</button>}
             <button className="btn btn-text" onClick={restart}>Practise again</button>
           </div>
         </section>
@@ -406,7 +458,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
       )}
 
       <Notice>
-        <p><b>This is practice.</b> The questions are scripted. The interviewer's voice is a recording made with an open-source voice model, not a real person{sample ? "" : " (questions built from your job post use your browser's voice)"}. {sample ? "The sample candidate is fictional." : "Answers are built from the profile you reviewed."} For a real call, use the live copilot.</p>
+        <p><b>This is practice.</b> {sample ? "The questions are built from the fictional sample resume." : "The questions are built on this device from your resume, and nothing is uploaded."} Answers are drafts made on this device from the resume lines, not AI: replace every [bracket] with the truth. The interviewer's voice is your browser's voice or a recording, not a real person. For a real call, use the live copilot.</p>
       </Notice>
 
       <div className="sim-foot">

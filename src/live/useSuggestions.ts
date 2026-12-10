@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { normalizeSuggestion } from "../../shared/copilot";
-import type { AnswerStyle, CopilotSuggestion, ExtractResult, Language } from "../../shared/types";
+import type { AnswerStyle, CopilotHistoryItem, CopilotSuggestion, ExtractResult, Language } from "../../shared/types";
+import type { FocusKind } from "../lib/resumeQuestions";
 import { AppError, suggest } from "../lib/api";
 import type { SuggestionItem } from "../components/SuggestionCard";
 import type { IllustrativeRaw } from "./demo";
@@ -26,6 +27,59 @@ const FALLBACK_NOTE: Record<string, string> = {
   not_configured: "AI enhancement isn't switched on for this site, so the quick answer was made on this device from your profile.",
   privacy_restricted: "Your profile is never sent to the free AI tier, so the quick answer was made on this device.",
 };
+
+/** Shown on an older card when a newer question takes over the single AI request. */
+export const SUPERSEDED_NOTE = "A newer question came in, so the AI stopped improving this one. The quick answer from your profile stays; tap Regenerate to ask the AI again.";
+
+interface Meta {
+  context?: string;
+  illustrative?: IllustrativeRaw;
+  followUpOf?: string;
+  focus?: string[];
+  focusKind?: FocusKind;
+}
+
+/**
+ * Keeps at most one AI request running: starting a new one aborts the others and returns their ids, so their cards
+ * can say why the AI stopped. A run only removes itself if it is still the current one (a regenerate of the same
+ * card replaces its controller, and the older run finishing must not forget the newer one).
+ */
+export class LatestAiRequest {
+  private running = new Map<string, AbortController>();
+
+  start(id: string, ac: AbortController): string[] {
+    const superseded: string[] = [];
+    for (const [other, c] of this.running) {
+      if (other !== id) superseded.push(other);
+      if (c !== ac) c.abort();
+    }
+    this.running.clear();
+    this.running.set(id, ac);
+    return superseded;
+  }
+
+  finish(id: string, ac: AbortController): void {
+    if (this.running.get(id) === ac) this.running.delete(id);
+  }
+
+  isRunning(id: string): boolean {
+    return this.running.has(id);
+  }
+
+  clear(): void {
+    for (const c of this.running.values()) c.abort();
+    this.running.clear();
+  }
+}
+
+/** The last few questions and the example each answer used, newest last, so answers don't repeat themselves. */
+export function recentHistory(items: SuggestionItem[], excludeId: string, max = 3): CopilotHistoryItem[] {
+  return items
+    .filter((it) => it.id !== excludeId && it.suggestion)
+    .slice(0, max)
+    .reverse()
+    .map((it) => ({ question: it.question.slice(0, 300), example: it.suggestion?.evidence[0]?.slice(0, 240) }));
+}
 
 export type AnswerOutcome =
   | { kind: "ai"; suggestion: CopilotSuggestion; attempts: number }
@@ -155,8 +209,10 @@ export function useSuggestions(profile: ExtractResult, language: Language, demoM
   const itemsRef = useRef<SuggestionItem[]>([]);
   itemsRef.current = items;
   const ctrl = useRef(new Map<string, AbortController>());
-  const meta = useRef(new Map<string, { context?: string; illustrative?: IllustrativeRaw; followUpOf?: string }>());
+  const meta = useRef(new Map<string, Meta>());
   const dedupe = useRef(new RequestDeduper());
+  // Cards whose AI improvement is still running. Only one runs at a time: a newer question takes over.
+  const aiRequest = useRef(new LatestAiRequest());
 
   // Leaving the screen cancels every request in flight, so no answer arrives after exit.
   useEffect(() => {
@@ -178,6 +234,17 @@ export function useSuggestions(profile: ExtractResult, language: Language, demoM
       ctrl.current.set(id, ac);
       // Personalised AI answers only on the paid tier (the free tier never receives a real profile).
       const aiQuestion = m.followUpOf ? `${question} (follow-up to: "${m.followUpOf}")`.slice(0, 600) : question;
+      const useAi = aiTier === "paid";
+      if (useAi) {
+        // One AI request at a time: the newest question wins, older cards keep their quick answer.
+        for (const other of aiRequest.current.start(id, ac)) {
+          ctrl.current.delete(other);
+          patch(other, { enhancing: false, retrying: false, fallbackNote: SUPERSEDED_NOTE });
+        }
+      }
+      const earlier = itemsRef.current.filter((it) => it.id !== id).slice(0, 2);
+      const avoid = earlier.map((it) => it.suggestion?.evidence[0]).filter((x): x is string => Boolean(x));
+      const history = demoMode ? undefined : recentHistory(itemsRef.current, id);
       await answerProgressively({
         signal: ac.signal,
         patch: (p) => {
@@ -186,9 +253,10 @@ export function useSuggestions(profile: ExtractResult, language: Language, demoM
         quick: () =>
           m.illustrative && style === "default" && !m.followUpOf
             ? { suggestion: normalizeSuggestion(m.illustrative, profile, question), illustrative: true }
-            : { suggestion: buildLocalPracticeDraft(profile, question, language, style, { followUpOf: m.followUpOf }), illustrative: false },
-        ai: aiTier === "paid" ? (signal) => suggest({ question: aiQuestion, language, profile, context: demoMode ? undefined : m.context, demoMode, style }, signal) : null,
+            : { suggestion: buildLocalPracticeDraft(profile, question, language, style, { followUpOf: m.followUpOf, focus: m.focus, focusKind: m.focusKind, avoid }), illustrative: false },
+        ai: useAi ? (signal) => suggest({ question: aiQuestion, language, profile, context: demoMode ? undefined : m.context, demoMode, style, history: history?.length ? history : undefined }, signal) : null,
       });
+      aiRequest.current.finish(id, ac);
       if (ctrl.current.get(id) === ac) ctrl.current.delete(id);
     },
     [language, profile, demoMode, aiTier],
@@ -196,14 +264,14 @@ export function useSuggestions(profile: ExtractResult, language: Language, demoM
 
   /** Returns the id of the card for this question; reuses an existing card for duplicates. */
   const ask = useCallback(
-    (question: string, opts: { context?: string; illustrative?: IllustrativeRaw; force?: boolean; followUpOf?: string } = {}) => {
+    (question: string, opts: { context?: string; illustrative?: IllustrativeRaw; force?: boolean; followUpOf?: string; focus?: string[]; focusKind?: FocusKind } = {}) => {
       const existing = opts.force ? null : dedupe.current.find(question);
       if (existing && itemsRef.current.some((i) => i.id === existing)) {
         patch(existing, { duplicateHits: (itemsRef.current.find((i) => i.id === existing)?.duplicateHits ?? 0) + 1 });
         return existing;
       }
       const id = crypto.randomUUID();
-      meta.current.set(id, { context: opts.context, illustrative: opts.illustrative, followUpOf: opts.followUpOf });
+      meta.current.set(id, { context: opts.context, illustrative: opts.illustrative, followUpOf: opts.followUpOf, focus: opts.focus, focusKind: opts.focusKind });
       dedupe.current.add(question, id);
       setItems((list) => [{ id, question, status: "loading" as const, startedAt: Date.now() }, ...list].slice(0, 20));
       run(id, question);
@@ -224,6 +292,7 @@ export function useSuggestions(profile: ExtractResult, language: Language, demoM
   const clear = useCallback(() => {
     ctrl.current.forEach((c) => c.abort());
     ctrl.current.clear();
+    aiRequest.current.clear();
     meta.current.clear();
     dedupe.current.clear();
     setItems([]);

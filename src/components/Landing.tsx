@@ -16,6 +16,7 @@ import "./landing/landing.css";
 import "./landing/landing-bright.css";
 import "./landing/landing-v39.css";
 import "./landing/landing-daylight.css";
+import "./landing/landing-phone.css";
 
 // Home page (v3.9): a midnight hero with the listening pearl, a plain-language "What is a VA?"
 // section for total beginners, the live interview coach shown as a call you can watch, stacking

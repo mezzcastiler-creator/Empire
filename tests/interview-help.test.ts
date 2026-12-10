@@ -112,7 +112,8 @@ describe("answer feedback", () => {
     const text = "Hi, I'm Alex. For example, in my practice project I organised a product catalogue in Google Sheets and checked every listing before I sent it. I reply quickly and I ask questions when something is unclear, so the client always knows what is happening with the work.";
     const r = reviewAnswer(text, 25, DEMO_PROFILE);
     expect(r.hasExample).toBe(true);
-    expect(r.usesProfile).toContain("google sheets");
+    // Shown as written on the resume.
+    expect(r.usesProfile).toContain("Google Sheets");
     expect(r.tips.filter((t) => t.kind === "fix")).toHaveLength(0);
   });
 
@@ -127,6 +128,17 @@ describe("answer feedback", () => {
     const fast = reviewAnswer(Array(60).fill("work").join(" "), 15);
     expect(fast.wpm).toBe(240);
     expect(fast.tips.some((t) => /spoke fast/.test(t.text))).toBe(true);
+  });
+
+  it("suggests an example from the person's real job, and counts the employer as an example", () => {
+    const own = { ...DEMO_PROFILE, candidate: { ...DEMO_PROFILE.candidate, experience: [{ role: "Customer Service Representative", organization: "Teleperformance Philippines", period: "2022 – Present", highlights: ["Answered 60+ tickets a day"] }] } };
+    const vague = reviewAnswer("I am a hard worker and I always do my best for the team every single day without fail.", 12, own);
+    expect(vague.hasExample).toBe(false);
+    expect(vague.tips.some((t) => t.text.includes("at Teleperformance Philippines, I"))).toBe(true);
+    expect(vague.tips.some((t) => /practice project/.test(t.text))).toBe(false);
+    const concrete = reviewAnswer("At Teleperformance Philippines I answer about sixty chat tickets a day and keep customers updated until each one is solved.", 12, own);
+    expect(concrete.hasExample).toBe(true);
+    expect(concrete.usesProfile).toContain("Teleperformance Philippines");
   });
 
   it("says so when nothing was captured", () => {

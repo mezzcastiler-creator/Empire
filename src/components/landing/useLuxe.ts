@@ -85,6 +85,18 @@ export function useLuxe(root: RefObject<HTMLElement | null>, motion: MotionMode,
     const fills = Array.from(el.querySelectorAll<HTMLElement>("[data-fill]"));
     const html = document.documentElement;
     let raf = 0;
+    // Custom properties inherit, so each write restyles the whole section under it. Write only values that changed,
+    // and on touch screens in slightly coarser steps (the difference isn't visible, the saved work is).
+    const coarse = !hover;
+    const written = new Map<HTMLElement, Map<string, string>>();
+    const write = (node: HTMLElement, name: string, value: string) => {
+      let props = written.get(node);
+      if (!props) written.set(node, (props = new Map()));
+      if (props.get(name) === value) return;
+      props.set(name, value);
+      node.style.setProperty(name, value);
+    };
+    const step = (v: number, fine: number, rough: number) => (coarse ? (Math.round(v / rough) * rough).toFixed(3) : v.toFixed(fine));
 
     // All layout reads first, then all writes: no forced re-layout between elements on each frame.
     const frame = () => {
@@ -101,7 +113,7 @@ export function useLuxe(root: RefObject<HTMLElement | null>, motion: MotionMode,
         if (kind === "hero") p = clamp(-r.top / Math.max(1, r.height));
         else if (kind === "pin") p = clamp(-r.top / Math.max(1, r.height - vh));
         else p = clamp((vh - r.top) / (vh + r.height));
-        writes.push([s, "--p", p.toFixed(4)]);
+        writes.push([s, "--p", step(p, 4, 0.004)]);
         if (kind === "hero") heroP = p;
       }
       for (const st of stacks) {
@@ -111,7 +123,7 @@ export function useLuxe(root: RefObject<HTMLElement | null>, motion: MotionMode,
         rects.forEach((a, i) => {
           const b = rects[i + 1];
           if (!b) return;
-          writes.push([cards[i], "--q", clamp(1 - (b.top - a.top - 24) / Math.max(1, a.height)).toFixed(4)]);
+          writes.push([cards[i], "--q", step(clamp(1 - (b.top - a.top - 24) / Math.max(1, a.height)), 4, 0.01)]);
         });
       }
       for (const f of fills) {
@@ -119,11 +131,11 @@ export function useLuxe(root: RefObject<HTMLElement | null>, motion: MotionMode,
         if (!near(r)) continue;
         const words = Number(f.dataset.fill) || 1;
         const p = clamp((vh * 0.88 - r.top) / (r.height + vh * 0.42));
-        writes.push([f, "--fill", (p * (words + 3)).toFixed(2)]);
+        writes.push([f, "--fill", step(p * (words + 3), 2, 0.25)]);
       }
       const scrolled = window.scrollY > 24;
       html.classList.toggle("lx-scrolled", scrolled);
-      for (const [node, name, value] of writes) node.style.setProperty(name, value);
+      for (const [node, name, value] of writes) write(node, name, value);
       if (heroP !== null) onHero.current?.(heroP);
     };
     const onScroll = () => {

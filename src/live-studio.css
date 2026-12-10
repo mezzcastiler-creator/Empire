@@ -57,6 +57,8 @@ html[data-motion="reduced"] .workspace .ws-top .pill.health i { animation: none;
 
 /* The answer: the biggest thing on the screen. */
 .live-answer { scroll-margin-top: 112px; }
+/* Leaves room for the sticky session bar and the pipeline status above the question. */
+.live-now { scroll-margin-top: 184px; }
 .live-answer .sugg.hero-answer .sugg-body { padding: 16px 18px 14px; }
 .live-answer .sugg.hero-answer .sugg-answer { font-size: clamp(20px, 5.4vw, 25px); line-height: 1.5; color: var(--ink); }
 .sugg-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
@@ -160,3 +162,76 @@ html[data-motion="reduced"], html[data-motion="lite"] { scroll-behavior: auto; }
 }
 /* An open menu sits above the scroll rail and every floating control. */
 body .shell .topbar:has(.mobile-main-menu) { z-index: 80; }
+
+/* v3.12 resume quick start: upload → profile card → interview built from the resume */
+.rq { display: grid; gap: 10px; margin-top: 4px; }
+.rq-drop { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 14px 16px; border: 1.5px dashed var(--hair-strong, rgba(80, 48, 181, 0.32)); border-radius: 18px; background: rgba(255, 255, 255, 0.82); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease; }
+.rq-drop:hover { border-color: var(--accent-ink); background: #fff; }
+.rq-drop:active { transform: scale(0.985); }
+.rq-drop:focus-visible { outline: 3px solid rgba(80, 48, 181, 0.35); outline-offset: 2px; }
+.rq-drop svg { flex: none; color: var(--accent-ink); }
+.rq-drop span { display: grid; gap: 2px; }
+.rq-drop b { font-size: 15.5px; }
+.rq-drop small { color: var(--ink-3); font-size: 13px; }
+.rq-paste { min-height: 160px; }
+.rq-actions { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.rq-small { margin: 0; color: var(--ink-3); font-size: 12.5px; line-height: 1.5; }
+.rq-small svg { display: inline-block; margin-right: 5px; vertical-align: -2px; color: var(--accent-ink); }
+.rq-reading { display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.82); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); font-weight: 600; }
+.rq-spinner { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(80, 48, 181, 0.18); border-top-color: var(--accent-ink); animation: rqSpin 0.8s linear infinite; }
+@keyframes rqSpin { to { transform: rotate(360deg); } }
+.rq-ready { padding: 14px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--hair-strong, var(--line)); animation: rqIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes rqIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.rq-kicker { display: flex; align-items: center; gap: 6px; margin: 0; color: #13795b; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.rq-found { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rq-found li { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.rq-found svg { flex: none; margin-top: 2px; color: var(--accent-ink); }
+.rq-note { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.rq-role { display: grid; gap: 4px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.rq-role small { font-weight: 500; color: var(--ink-3); }
+.link-btn { padding: 0; border: 0; background: none; color: var(--accent-ink); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.link-btn:focus-visible { outline: 2px solid rgba(80, 48, 181, 0.4); outline-offset: 2px; border-radius: 4px; }
+
+.rq-profile { display: grid; gap: 10px; margin: 0 0 14px; padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+.rq-profile > div:first-child { display: grid; gap: 2px; }
+.rq-profile b { font-size: 15.5px; color: var(--ink); }
+.rq-profile small { color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.rq-profile-actions { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.rq-list > summary { display: flex; align-items: center; gap: 6px; min-height: 40px; color: var(--accent-ink); font-size: 14px; font-weight: 700; cursor: pointer; list-style: none; }
+.rq-list > summary::-webkit-details-marker { display: none; }
+.rq-list[open] > summary svg { transform: rotate(180deg); }
+.rq-list > summary svg { transition: transform 0.18s ease; }
+.rq-list ol { display: grid; gap: 8px; margin: 4px 0 0; padding-left: 22px; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.rq-list li.is-locked { color: var(--ink-3); }
+.rq-list li small { color: var(--accent-ink); font-weight: 700; }
+.rq-upsell { display: grid; gap: 4px; margin: 4px 0 10px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(160deg, #fbf8ff, #f1ecff); box-shadow: inset 0 0 0 1px var(--hair-strong, var(--line)); }
+.rq-upsell b { font-size: 15px; color: var(--ink); }
+.rq-upsell span { color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) {
+  .rq-ready { animation: none; }
+  .rq-spinner { animation-duration: 2.4s; }
+  .rq-drop, .rq-list > summary svg { transition: none; }
+}
+
+/* v3.12 voice pipeline status: Listening → Speech heard → Question found → Answering → Answer ready */
+.pipe { display: grid; gap: 6px; margin: 0 0 10px; padding: 10px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.86); box-shadow: inset 0 0 0 1px var(--line); }
+.pipe-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pipe-bar li { height: 4px; border-radius: 999px; background: rgba(80, 48, 181, 0.12); transition: background-color 0.25s ease; }
+.pipe-bar li.is-done { background: var(--accent-ink); }
+.pipe-bar li.is-now { background: linear-gradient(90deg, var(--accent-ink), rgba(80, 48, 181, 0.35)); animation: pipeNow 1.2s ease-in-out infinite; }
+.step-4 .pipe-bar li.is-now { background: #13795b; animation: none; }
+@keyframes pipeNow { 50% { opacity: 0.45; } }
+.pipe-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; color: var(--ink); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.pipe-step { color: var(--accent-ink); font-size: 11px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.step-4 .pipe-step { color: #13795b; }
+.pipe-label small { flex-basis: 100%; color: var(--ink-3); font-size: 12px; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .pipe-bar li { transition: none; }
+  .pipe-bar li.is-now { animation: none; }
+}
+
+/* v3.12 phones: the answer still fades in word by word, without a blur filter on every word (cheaper at the moment it appears). */
+@media (max-width: 760px), (pointer: coarse) {
+  .sugg-answer .word { animation-name: wordInPhone; }
+}
+@keyframes wordInPhone { from { opacity: 0; } }

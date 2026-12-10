@@ -21,11 +21,16 @@ export function reviewAnswer(text: string, seconds: number, profile?: ExtractRes
   const words = clean ? clean.split(" ").length : 0;
   const wpm = seconds >= 5 && words ? Math.round((words / seconds) * 60) : null;
   const fillers = FILLERS.map((word) => ({ word, count: (` ${clean} `.match(new RegExp(` ${word} `, "g")) ?? []).length })).filter((f) => f.count > 0);
-  const hasExample = /\b(for example|for instance|in my (practice )?project|when i|i (made|created|built|organised|organized|handled|did|finished|completed|helped|managed)|one time|sample)\b/.test(clean);
-  const terms = profile
-    ? [...profile.candidate.skills, ...profile.candidate.projects].flatMap((s) => s.toLowerCase().split(/[,;/()]| and /)).map((s) => s.trim()).filter((s) => s.length >= 4 && s.length <= 30)
+  const jobs = profile ? profile.candidate.experience.filter((e) => e.organization && !/practice|self[- ]initiated|sample|mock/i.test(`${e.role} ${e.organization}`)) : [];
+  const employers = jobs.map((e) => e.organization.replace(/\s*\([^)]*\)/g, "").trim()).filter((o) => o.length >= 3);
+  const hasExample =
+    /\b(for example|for instance|in my (practice )?project|in my (current |last |previous )?(job|role|work)|when i|i (made|created|built|organised|organized|handled|did|finished|completed|helped|managed|kept|ran|led|taught|sold|won)|i [a-z]{3,}ed|one time|sample)\b/.test(clean) ||
+    employers.some((o) => clean.includes(o.toLowerCase()));
+  // Skills, projects and employers from the resume, kept in their written form for the tip.
+  const named = profile
+    ? [...profile.candidate.skills, ...profile.candidate.projects].flatMap((s) => s.split(/[,;/()]| and /)).concat(employers).map((s) => s.trim()).filter((s) => s.length >= 4 && s.length <= 40)
     : [];
-  const usesProfile = [...new Set(terms.filter((t) => clean.includes(t)))].slice(0, 4);
+  const usesProfile = [...new Map(named.filter((t) => clean.includes(t.toLowerCase())).map((t) => [t.toLowerCase(), t])).values()].slice(0, 4);
 
   const tips: AnswerReview["tips"] = [];
   if (words === 0) {
@@ -43,7 +48,8 @@ export function reviewAnswer(text: string, seconds: number, profile?: ExtractRes
   const fillerTotal = fillers.reduce((sum, f) => sum + f.count, 0);
   if (fillerTotal >= 3) tips.push({ kind: "fix", text: `Filler words: ${fillers.map((f) => `"${f.word}" ×${f.count}`).join(", ")}. A short pause is better.`, tl: "Maraming 'um' o 'parang'. Mas mabuti ang sandaling tahimik." });
   if (hasExample) tips.push({ kind: "good", text: "You gave an example. Clients love that.", tl: "May halimbawa ka. Gusto iyan ng mga client." });
+  else if (employers[0]) tips.push({ kind: "fix", text: `Add a real example from your resume: "For example, at ${employers[0]}, I…"`, tl: `Magbigay ng totoong halimbawa mula sa trabaho mo sa ${employers[0]}.` });
   else tips.push({ kind: "fix", text: "Add a real example: \"For example, in my practice project, I…\"", tl: "Magbigay ng totoong halimbawa mula sa practice project mo." });
-  if (usesProfile.length) tips.push({ kind: "good", text: `You mentioned your real skills: ${usesProfile.join(", ")}.`, tl: "Nabanggit mo ang totoong skills mo." });
+  if (usesProfile.length) tips.push({ kind: "good", text: `You used your own background: ${usesProfile.join(", ")}.`, tl: "Ginamit mo ang sarili mong background." });
   return { words, seconds, wpm, fillers, hasExample, usesProfile, tips };
 }

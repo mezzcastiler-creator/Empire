@@ -167,6 +167,14 @@ export interface CopilotRequest {
   demoMode?: boolean;
   /** "shorter" (20–35 words) or "simpler" (plain everyday words, 40–70). Default: 50–90 words, about 20–40 s spoken. */
   style?: AnswerStyle;
+  /** The last few questions in this interview and the profile line each answer used (max 3), so answers don't repeat. */
+  history?: CopilotHistoryItem[];
+}
+
+export interface CopilotHistoryItem {
+  question: string;
+  /** The profile line the earlier answer used as its example, if any. */
+  example?: string;
 }
 
 export type AnswerStyle = "default" | "shorter" | "simpler";

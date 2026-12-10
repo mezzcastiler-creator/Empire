@@ -1,0 +1,34 @@
+/* ==========================================================================
+   v3.12 phone rendering budget
+   Same look on phones and tablets, with less painting while scrolling:
+   - no live background blur on glass pieces (their fills are already nearly solid);
+   - reveals fade and rise without a blur filter;
+   - decorative loops that repaint every frame (moving film grain, headline sheen, rotating
+     border gradient, drifting and spinning blurred blobs, bobbing chips) hold still;
+   Content, layout and the small "live" cues (status ping, marquee, scroll cue) stay.
+   ========================================================================== */
+@media (max-width: 760px), (pointer: coarse) {
+  .lx .lx-btn-glass,
+  .lx .lx-status,
+  .lx .lx-chip,
+  .lx .lx-niche,
+  .lx .lx-tool { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+  /* A fixed, page-sized noise layer composited over every scrolling frame. Banding is rarely visible on small screens. */
+  .lx-grain { display: none; }
+
+  .lx [data-rv] { filter: none; transition-property: opacity, transform; transition-duration: 0.7s; }
+  .lx-in { animation-name: lxInPhone; animation-duration: 0.8s; }
+  .lx-chip { animation: lxInPhone 0.8s var(--ease-out) var(--d) both; }
+
+  .lx-hero-glow i { animation: none; filter: none; }
+  .lx-h1 em .lx-w > span { animation: lxRise 1.25s var(--ease-out) var(--d, 0ms) forwards; }
+  .lx-pearl-css { animation: none; }
+  .lx-tile-feature::after { animation: none; }
+  .lx-tile-art span { animation: none; }
+  .lx-card-art i::before { animation: none; }
+  .lx-portal i, .lx-portal b { animation: none; }
+  .lx-portal b { filter: blur(24px); }
+  .lc-aura i { animation: none; }
+}
+@keyframes lxInPhone { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
