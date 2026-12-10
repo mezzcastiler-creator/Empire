@@ -329,7 +329,7 @@ html[data-motion="lite"] .lc-aura i { animation: none; }
 .lc-tl { margin: 6px 0 0; color: #8a3f7a; font-size: 14.5px; line-height: 1.5; }
 
 /* ---------- v3.10 Start here: five first steps ---------- */
-.lx-start-link { display: inline-block; margin-top: 18px; color: var(--w-2); font-size: 14.5px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--champ) 70%, transparent); }
+.lx-start-link { display: inline-block; min-height: 32px; padding: 6px 0; margin-top: 12px; color: var(--w-2); font-size: 14.5px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--champ) 70%, transparent); }
 .lx-start-link:hover { color: var(--w); }
 .lx-start { scroll-margin-top: 80px; }
 .lx-start .lx-kicker::before { content: ""; width: 26px; height: 1px; background: linear-gradient(90deg, var(--lilac), transparent); }

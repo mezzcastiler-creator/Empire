@@ -4,6 +4,16 @@
 
 InterviewMate AI is an original VA training and interview-preparation platform. It is designed for people starting with no VA knowledge and guides them from understanding the role, choosing a niche, setting up tools, practising real workflows, building an honest portfolio, applying for work, and preparing for client interviews.
 
+## What's new in v3.10.1 (repair round)
+
+- Live listening no longer doubles up after Stop/Start, reconnects by itself after a network drop, and stops silently when you leave the screen.
+- Question detection: a 39-case regression set, including "Why should we hire you", indirect prompts and follow-ups ("Tell me more" waits for a tap).
+- AI answers are 20–40 seconds spoken, with rules for salary (never an invented figure), weakness and "any questions for us". A timeout shows a local draft at once, with no second AI charge.
+- You stay signed in through a dropped connection; double taps can't send two sign-ins or checkouts.
+- During a session the answer sits right under the status bar on phones.
+
+Full report with statuses: `docs/MISSION-REPORT-v3.10.1.md`.
+
 ## What's new in v3.10
 
 Full list with the reason for each change: `docs/WHAT-CHANGED-AND-WHY-v3.10.md`.

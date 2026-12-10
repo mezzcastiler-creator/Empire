@@ -412,7 +412,7 @@ export function LiveCopilot({ profile, sample, personName, language, onLanguage,
         <p className="muted" style={{ margin: 0, fontSize: 15 }}>
           Answering as {sample ? <><b>{personName}</b> <span className="badge sample">Sample profile</span></> : <b>you</b>}
           {profile.job.title !== "Not stated" ? <> for <b>{profile.job.title}</b></> : null}.{" "}
-          <button className="btn btn-text btn-sm" style={{ padding: 0, minHeight: 0 }} onClick={() => { stop(); onMicTest(); }}>
+          <button className="btn btn-text btn-sm" style={{ padding: "4px 0", minHeight: 32 }} onClick={() => { stop(); onMicTest(); }}>
             Test your microphone first
           </button>
         </p>

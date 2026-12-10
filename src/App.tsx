@@ -273,13 +273,14 @@ export default function App() {
   return (
     <div className={`shell${view === "landing" ? " is-landing" : ""}`}>
       <header className="topbar">
-        <button className="brand" onClick={home} aria-label="InterviewMate AI home">
+        <button className="brand" onClick={home}>
           <span className="brand-mark" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 13.5c3.2 0 4.1-3.6 6.2-6.2C9.9 5.2 11.6 4 14 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /><circle cx="13.6" cy="4" r="1.9" fill="#e9793a" /></svg>
           </span>
           <span className="brand-name">
-            InterviewMate<sup>AI</sup>
+            InterviewMate<span className="sr-only"> </span><sup>AI</sup>
           </span>
+          <span className="sr-only"> home</span>
         </button>
         <nav className="topbar-actions desktop-nav" aria-label="Main navigation">
           {view !== "academy" && <button className="top-link academy-nav-link" onClick={() => openAcademy(view)}>VA Academy</button>}
