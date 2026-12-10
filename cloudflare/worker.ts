@@ -25,6 +25,7 @@ import paymongoWebhook from "../netlify/functions/paymongo-webhook.mts";
 import setupCheck from "../netlify/functions/setup-check.mts";
 import status from "../netlify/functions/status.mts";
 import { setPlatformQuotaStore, supabaseQuotaStore } from "../netlify/lib/quota";
+import { pageMetaForPath, siteOriginFrom, withPageMeta } from "../shared/page-meta";
 
 type Handler = (req: Request, context: { ip: string }) => Response | Promise<Response>;
 const asHandler = (fn: unknown) => fn as Handler;
@@ -109,12 +110,14 @@ const CONTENT_TYPES: Record<string, string> = {
 
 let siteHeaders: Record<string, string> | null = null;
 
-/** Serves the built site from Workers KV: exact file, else index.html for app routes (single-page app). */
+/** Serves the built site from Workers KV: exact file, else index.html for app routes (single-page app), with
+ *  each page's own head tags; addresses that are not pages get the app with "Page not found" and status 404. */
 export async function serveFromKv(request: Request, kv: SiteKv): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   if (!siteHeaders) siteHeaders = ((await kv.get("__headers", { type: "json", cacheTtl: 300 })) as Record<string, string> | null) ?? {};
-  let path: string;
-  try { path = decodeURIComponent(new URL(request.url).pathname).replace(/^\/+/, ""); } catch { return new Response("Bad request", { status: 400 }); }
+  let pathname: string;
+  try { pathname = decodeURIComponent(new URL(request.url).pathname); } catch { return new Response("Bad request", { status: 400 }); }
+  let path = pathname.replace(/^\/+/, "");
   if (path === "" || path.endsWith("/")) path += "index.html";
   if (path.split("/").some((part) => part === ".." || part.startsWith("__"))) return new Response("Not found", { status: 404 });
   const immutable = path.startsWith("assets/");
@@ -131,12 +134,23 @@ export async function serveFromKv(request: Request, kv: SiteKv): Promise<Respons
   const headers = new Headers(siteHeaders);
   headers.set("Content-Type", CONTENT_TYPES[ext] ?? "application/octet-stream");
   headers.set("Cache-Control", servedPath.startsWith("assets/") ? "public, max-age=31536000, immutable" : "public, max-age=0, must-revalidate");
-  const etag = file.metadata?.sha ? `"${file.metadata.sha.slice(0, 32)}"` : null;
+  let body: ArrayBuffer | string = file.value;
+  let status = 200;
+  let etag = file.metadata?.sha ? `"${file.metadata.sha.slice(0, 32)}"` : null;
+  if (servedPath === "index.html") {
+    // The app's page: this address's title, description and canonical link, and 404 for unknown addresses.
+    const { meta, found } = pageMetaForPath(pathname);
+    const html = new TextDecoder().decode(file.value);
+    const origin = siteOriginFrom(html);
+    if (origin) body = withPageMeta(html, meta, origin);
+    if (!found) status = 404;
+    if (etag) etag = `"${file.metadata!.sha!.slice(0, 24)}-${meta.id}"`;
+  }
   if (etag) {
     headers.set("ETag", etag);
-    if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers });
+    if (status === 200 && request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers });
   }
-  return new Response(request.method === "HEAD" ? null : file.value, { status: 200, headers });
+  return new Response(request.method === "HEAD" ? null : body, { status, headers });
 }
 
 export default {

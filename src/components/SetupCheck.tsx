@@ -39,11 +39,13 @@ export function SetupCheck({ compact = false }: { compact?: boolean }) {
     }
   };
 
+  // On its own page this is the main heading; inside another screen it is a section heading.
+  const Title = compact ? "h2" : "h1";
   return (
     <section className={`setup-check${compact ? " is-compact" : ""}`} aria-labelledby="setup-check-title">
       <div className="setup-check-head">
         <div>
-          <h2 id="setup-check-title">Owner setup check</h2>
+          <Title id="setup-check-title">Owner setup check</Title>
           <p>Checks that sign-up and payments are connected on this site. It shows only ready or not ready, never your keys.</p>
           {taglish && <p className="setup-check-tl" lang="tl">Pindutin para malaman kung tama ang settings mo (Cloudflare o Netlify) bago mag-test.</p>}
         </div>

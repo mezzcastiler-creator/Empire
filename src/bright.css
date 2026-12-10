@@ -662,7 +662,7 @@ mark.hl { background: linear-gradient(180deg, transparent 58%, rgba(187, 165, 25
   transition: box-shadow 0.3s;
 }
 /* a larger invisible hit area, so the small thumb is easy to tap */
-.scroll-rail-btn::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
+.scroll-rail-btn::before { content: ""; position: absolute; inset: -11px; border-radius: 50%; }
 .scroll-rail-btn:hover { box-shadow: inset 0 0 0 1.5px #7654e8, 0 10px 24px -8px rgba(36, 35, 75, 0.7); }
 .scroll-rail-btn:focus-visible { outline: 3px solid #7654e8; outline-offset: 3px; }
 .scroll-rail-btn svg { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -838,3 +838,7 @@ html:not(.lx-scrolled) .shell.is-landing .lang-switch-track { background: rgba(2
 .legal-body ul { margin: 0; padding-left: 20px; }
 .legal-body li + li { margin-top: 6px; }
 .legal-body a { color: var(--accent-ink); }
+
+/* The account window takes focus when it opens; the window itself shows no focus ring. */
+.account-modal:focus { outline: none; }
+.account-modal { overscroll-behavior: contain; }

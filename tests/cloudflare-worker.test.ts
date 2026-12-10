@@ -126,13 +126,47 @@ describe("Cloudflare KV fallback for site files", () => {
     expect(await response.text()).toContain("InterviewMate");
   });
 
-  it("serves hashed files with long caching and app routes with index.html", async () => {
+  it("serves hashed files with long caching and app pages with index.html", async () => {
     const asset = await serveFromKv(new Request("https://app.example/assets/app-123.js"), kv());
     expect(asset.headers.get("content-type")).toBe("text/javascript; charset=utf-8");
     expect(asset.headers.get("cache-control")).toContain("immutable");
-    const route = await serveFromKv(new Request("https://app.example/academy/lesson-1"), kv());
+    const route = await serveFromKv(new Request("https://app.example/academy"), kv());
     expect(route.status).toBe(200);
     expect(await route.text()).toContain("InterviewMate");
+  });
+
+  it("answers an address that is not a page with the app and status 404", async () => {
+    const route = await serveFromKv(new Request("https://app.example/academy/lesson-1"), kv());
+    expect(route.status).toBe(404);
+    expect(route.headers.get("content-type")).toBe("text/html; charset=utf-8");
+    expect(route.headers.get("x-frame-options")).toBe("DENY");
+    expect(await route.text()).toContain("InterviewMate");
+    expect((await serveFromKv(new Request("https://app.example/old-page.html"), kv())).status).toBe(404);
+  });
+
+  it("writes each page's title, description and canonical link into the page head", async () => {
+    const head = '<!doctype html><html><head><meta name="description" content="Home text" /><title>Home</title><link rel="canonical" href="https://site.example/" /><meta property="og:url" content="https://site.example/" /></head><body></body></html>';
+    const store = () => fakeKv({ "index.html": head });
+    const academy = await serveFromKv(new Request("https://app.example/academy/"), store());
+    const html = await academy.text();
+    expect(academy.status).toBe(200);
+    expect(html).toContain("<title>VA Academy: learn virtual assistant skills | InterviewMate AI</title>");
+    expect(html).toContain('<link rel="canonical" href="https://site.example/academy" />');
+    expect(html).toContain('<meta property="og:url" content="https://site.example/academy" />');
+    expect(html).not.toContain('name="robots"');
+    const admin = await (await serveFromKv(new Request("https://app.example/admin"), store())).text();
+    expect(admin).toContain('<meta name="robots" content="noindex" />');
+    const missing = await serveFromKv(new Request("https://app.example/nope"), store());
+    expect(missing.status).toBe(404);
+    expect(await missing.text()).toContain("<title>Page not found | InterviewMate AI</title>");
+    // Each page has its own ETag, so a cached copy of one page is never reused for another,
+    // and a 404 is never answered with "not modified".
+    const home = await serveFromKv(new Request("https://app.example/"), store());
+    const academyEtag = academy.headers.get("etag");
+    expect(academyEtag).toBeTruthy();
+    expect(home.headers.get("etag")).not.toBe(academyEtag);
+    const again = await serveFromKv(new Request("https://app.example/nope", { headers: { "If-None-Match": missing.headers.get("etag")! } }), store());
+    expect(again.status).toBe(404);
   });
 
   it("answers 404 for a missing file, and never serves internal keys", async () => {

@@ -20,7 +20,7 @@
 .setup-check.is-compact { margin-top: 14px; padding: 16px; border-radius: 16px; }
 .setup-check-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .setup-check-head > div { flex: 1 1 260px; }
-.setup-check h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.25; }
+.setup-check h1, .setup-check h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.25; }
 .setup-check.is-compact h2 { font-size: 16px; }
 .setup-check-head p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
 .setup-check-head .setup-check-tl { margin-top: 4px; color: var(--accent-ink); font-size: 13.5px; }

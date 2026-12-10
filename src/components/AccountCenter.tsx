@@ -6,6 +6,7 @@ import {
 import { PAYMENT_METHOD_LABELS, PLAN_CARDS, RENEWAL_NOTE, pesos } from "../lib/membership";
 import { QR_METHODS } from "../../shared/manual-pay";
 import { QrPay, QrSubmissions, useQrSubmissions } from "./QrPay";
+import { useModalDialog } from "../lib/useModalDialog";
 import { Icon } from "./ui";
 
 export type AccountTab = "signin" | "register" | "forgot" | "reset" | "plans" | "profile";
@@ -347,14 +348,18 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
     setNotice({ kind: "ok", text: "You have signed out." });
   }
 
+  // Focus moves into the window, Tab stays inside, Escape closes, and focus returns to the account button.
+  const dialogRef = useRef<HTMLElement>(null);
+  useModalDialog(dialogRef, onClose, ".account-link, .mobile-account-button");
+
   const planButtonLabel = (planId: string, action: string) => busy ? "Opening checkout…" : checkoutLoading ? "Checking setup…" : !payReady ? "Pro checkout opens soon" : isPro ? `Renew: add ${planId === "pro-annual" ? 365 : 30} days` : action;
   const priceFor = (id: string) => id === "pro-monthly" ? prices.monthly : id === "pro-annual" ? prices.annual : 0;
   const heading = tab === "reset" ? "Choose a new password." : tab === "forgot" ? "Reset your password." : session ? (tab === "profile" ? "Your profile." : "Welcome to your studio.") : tab === "register" ? "Create your account." : tab === "plans" ? "Choose your next step." : "Your next chapter starts here.";
   const showAuthForms = (!session && (tab === "signin" || tab === "register" || tab === "forgot")) || (tab === "reset" && session);
 
   return (
-    <div className="account-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
+    <div className="account-overlay" role="presentation" data-lenis-prevent onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section ref={dialogRef} className="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title" tabIndex={-1}>
         <button className="account-close" type="button" aria-label="Close account window" onClick={onClose}><Icon name="x" size={18} /></button>
         <div className="account-modal-head">
           <span className="account-brand-mark" aria-hidden="true">IM</span>

@@ -87,32 +87,32 @@ export function AdminPayments({ session, onSignIn }: { session: AuthSession | nu
 
   if (!session) {
     return (
-      <section className="admin-pay" aria-labelledby="admin-pay-title">
+      <main className="admin-pay" aria-labelledby="admin-pay-title">
         <h1 id="admin-pay-title">Review QR payments</h1>
         <div className="admin-pay-card admin-pay-gate">
           <Icon name="lock" size={22} />
           <p>Sign in with the site owner's account to see payments waiting for review.</p>
           <button className="v35-btn v35-btn-primary" type="button" onClick={onSignIn}>Sign in<Icon name="arrow" size={15} /></button>
         </div>
-      </section>
+      </main>
     );
   }
 
   if (state === "forbidden") {
     return (
-      <section className="admin-pay" aria-labelledby="admin-pay-title">
+      <main className="admin-pay" aria-labelledby="admin-pay-title">
         <h1 id="admin-pay-title">Review QR payments</h1>
         <div className="admin-pay-card admin-pay-gate">
           <Icon name="shield" size={22} />
           <p>This page is for the site owner. You're signed in as {session.user.email}, which is not an owner account.</p>
         </div>
-      </section>
+      </main>
     );
   }
 
   const pending = filter === "pending";
   return (
-    <section className="admin-pay" aria-labelledby="admin-pay-title">
+    <main className="admin-pay" aria-labelledby="admin-pay-title">
       <div className="admin-pay-head">
         <h1 id="admin-pay-title">Review QR payments</h1>
         <button className="admin-pay-refresh" type="button" onClick={() => setTick((value) => value + 1)} disabled={state === "loading"} aria-label="Refresh the list"><Icon name="refresh" size={16} /></button>
@@ -132,7 +132,7 @@ export function AdminPayments({ session, onSignIn }: { session: AuthSession | nu
       {rows && state !== "error" && (rows.length === 0
         ? <p className="admin-pay-empty">{pending ? "Nothing waiting. New payments show up here when members send their reference." : "No payments here yet."}</p>
         : <ul className={`admin-pay-list${state === "loading" ? " is-loading" : ""}`}>{rows.map((row) => <PaymentCard key={row.id} row={row} onReview={review} />)}</ul>)}
-    </section>
+    </main>
   );
 }
 

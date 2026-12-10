@@ -1080,7 +1080,7 @@ html[data-motion="reduced"] .v35-float-card { transform:none !important; }
 .auto-detect-note p { margin:7px 0 5px; color:#46516f; font-size:13.5px; line-height:1.6; }
 .auto-detect-note small { color:#77819a; font-size:12px; line-height:1.55; }
 .mic-signal-card { margin:18px 0; padding:20px; }
-.mic-signal-card h3 { margin:4px 0 6px; font-size:20px; }
+.mic-signal-card h2,.mic-signal-card h3 { margin:4px 0 6px; font-size:20px; }
 .mic-signal-card > .muted { margin:0 0 14px; font-size:13.5px; line-height:1.6; }
 .mic-signal-meter { height:14px; width:100%; overflow:hidden; border-radius:999px; background:#e8eaf2; box-shadow:inset 0 1px 2px rgba(20,25,60,.12); }
 .mic-signal-meter i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#45c7d9,#7763ec,#d15eae); transform-origin:left center; transition:transform .1s linear; }

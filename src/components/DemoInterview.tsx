@@ -278,7 +278,7 @@ export function DemoInterview({ profile, questions, sample, personName, language
         </section>
       )}
       <header className="sim-head">
-        <h2>{sample ? "Interview simulator" : "Your resume interview"}: practise a real-feeling call.</h2>
+        <h1 className="sim-title">{sample ? "Interview simulator" : "Your resume interview"}: practise a real-feeling call.</h1>
         <p>The interviewer asks each question out loud. You answer out loud or by typing, with simple English lines on screen to help you. After each answer you get friendly feedback.</p>
         {taglish && <p className="sim-tl" lang="tl">Parang totoong interview: magsasalita ang interviewer, at sasagot ka. May tulong sa Tagalog at simpleng English.</p>}
       </header>

@@ -25,6 +25,8 @@ import "./components/setup-check.css";
 import { completeAuthRedirect, restoreSession, type AuthSession } from "./lib/auth";
 import { useTaglish } from "./lib/lang";
 import { pathFor, routeFromLocation, safeView, type LegalDoc } from "./lib/routes";
+import { applyPageMeta, pageMetaForView } from "./lib/page-head";
+import { NotFound } from "./components/NotFound";
 
 // The Academy carries the full lesson catalogue, so it loads only when opened.
 // Every screen except the home page loads on first use, so a phone downloads only what it shows.
@@ -48,7 +50,7 @@ const Academy = lazy(() => import("./components/Academy").then((m) => ({ default
 // The interview coach (practice, 12 lessons, progress) also loads only when opened.
 const InterviewCoach = lazy(() => import("./components/InterviewCoach"));
 
-type View = "coach" | "setup-check" | "admin" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "resume-demo" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy" | "legal";
+type View = "coach" | "setup-check" | "admin" | "notfound" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "resume-demo" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy" | "legal";
 
 const idle = <T,>(): SectionState<T> => ({ status: "idle", progress: 0 });
 const errorMessage = (err: unknown) => (err instanceof AppError ? err.message : "Something unexpected went wrong. Please try again.");
@@ -130,6 +132,8 @@ export default function App() {
       window.history.replaceState(state, "", window.location.href);
       return;
     }
+    // "Page not found" keeps the address that was typed; it is only ever reached from the address bar.
+    if (view === "notfound") return;
     const path = pathFor(view, legalDoc);
     const current = window.history.state as { v?: string; legal?: string } | null;
     if (current?.v === view && current?.legal === legalDoc && window.location.pathname === path) return;
@@ -151,6 +155,10 @@ export default function App() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+  // Tab title, description and canonical link for this screen (the server sends them for the first address).
+  useEffect(() => {
+    applyPageMeta(pageMetaForView(view, legalDoc, window.location.pathname));
+  }, [view, legalDoc]);
   const aborts = useRef<AbortController[]>([]);
   // Practice questions are built from the resume on this device; a new seed gives a different set.
   const [questionSeed, setQuestionSeed] = useState(() => Math.floor(Math.random() * 100000));
@@ -165,6 +173,21 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "instant" });
     setMobileMenuOpen(false);
   }, [view]);
+  // The phone menu closes with Escape (focus goes back to its button) and when the account window opens.
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMobileMenuOpen(false);
+      menuToggle.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
+  useEffect(() => {
+    if (accountOpen) setMobileMenuOpen(false);
+  }, [accountOpen]);
 
   useEffect(() => {
     // An email link (confirm sign-up or reset password) lands here with tokens in the URL fragment.
@@ -349,6 +372,7 @@ export default function App() {
 
   return (
     <div className={`shell${view === "landing" ? " is-landing" : ""}`}>
+      <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to content</a>
       <header className="topbar">
         <button className="brand" onClick={home}>
           <span className="brand-mark" aria-hidden="true">
@@ -378,7 +402,7 @@ export default function App() {
         <button className="mobile-account-button" onClick={() => { setAccountTab(authSession ? "plans" : "signin"); setAccountOpen(true); }} aria-label={authSession ? "Open my account" : "Sign in or register"}>
           {authSession ? "Account" : "Sign in"}
         </button>
-        <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenuOpen} aria-controls="mobile-main-menu" onClick={() => setMobileMenuOpen((open) => !open)}>
+        <button ref={menuToggle} className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenuOpen} aria-controls="mobile-main-menu" onClick={() => setMobileMenuOpen((open) => !open)}>
           <span aria-hidden="true">{mobileMenuOpen ? "×" : "☰"}</span>
         </button>
         {mobileMenuOpen && (
@@ -405,7 +429,7 @@ export default function App() {
 
       {stepIndex >= 0 && <Stepper current={stepIndex} />}
 
-      <div className={`page${view === "academy" || view === "landing" || view === "tools" || view === "plans" || view === "coach" ? " page-wide" : ""}`} key={view}>
+      <div className={`page${view === "academy" || view === "landing" || view === "tools" || view === "plans" || view === "coach" ? " page-wide" : ""}`} key={view} id="main-content" tabIndex={-1}>
       <Suspense fallback={viewLoading}>
       {(view === "landing" || view === "plans" || view === "tools") && <ScrollRail watch={view} />}
       {view === "plans" && <PlansPage onBack={() => setView(plansBack)} onChoose={(planId) => { if (planId === "free") { openAcademy("plans"); return; } setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }} />}
@@ -610,11 +634,13 @@ export default function App() {
       )}
 
       {view === "setup-check" && (
-        <div className="setup-check-page">
+        <main className="setup-check-page">
           <button className="btn btn-ghost" onClick={() => setView("landing")}>Back to the site</button>
           <SetupCheck />
-        </div>
+        </main>
       )}
+
+      {view === "notfound" && <NotFound onHome={() => setView("landing")} onAcademy={() => openAcademy("landing")} onPlans={() => openPlans("landing")} />}
 
       {view === "admin" && (
         <Suspense fallback={<p className="faint" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening payments…</p>}>

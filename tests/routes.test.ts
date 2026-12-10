@@ -18,7 +18,10 @@ describe("page addresses", () => {
     expect(routeFromLocation("/admin")).toEqual({ view: "admin" });
     expect(pathFor("admin")).toBe("/admin");
     expect(routeFromLocation("/", "?payment=success")).toEqual({ view: "landing" });
-    expect(routeFromLocation("/nope")).toEqual({ view: "landing" });
+    // An address that is not a page shows "Page not found" (the server answers it with 404).
+    expect(routeFromLocation("/nope")).toEqual({ view: "notfound" });
+    expect(routeFromLocation("/academy/lesson-1")).toEqual({ view: "notfound" });
+    expect(routeFromLocation("/index.html")).toEqual({ view: "landing" });
   });
 
   it("never reopens a screen whose resume data is gone", () => {

@@ -140,7 +140,7 @@ function MicInputSignalTest() {
 
   return <section className="card mic-signal-card" aria-label="Microphone hardware input test">
     <p className="label">Hardware check · independent from speech recognition</p>
-    <h3>Does your microphone actually receive sound?</h3>
+    <h2 className="h3-size">Does your microphone actually receive sound?</h2>
     <p className="muted">Tap the test, then speak for six seconds. If this meter moves, your microphone works even if the browser's speech-to-text service is unavailable.</p>
     <div className="mic-signal-meter" role="meter" aria-label="Microphone sound level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={level}>
       <i style={{ transform: `scaleX(${level / 100})` }}/>
@@ -327,7 +327,7 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
       </header>
 
       <section className="card" aria-label="Readiness checks">
-        <h3 style={{ fontSize: 21 }}>Readiness</h3>
+        <h2 className="h3-size" style={{ fontSize: 21 }}>Readiness</h2>
         <Row state={support.speech ? "pass" : "fail"} title="Speech recognition" detail={support.speech ? `Supported in ${provider.browser}.` : support.reason ?? "Not supported."} tag={support.speech ? "Supported" : "Not supported"} />
         <Row state={secure ? "pass" : "fail"} title="Secure connection (HTTPS)" detail={secure ? "The page is secure, so the microphone can be used." : "The microphone needs an https:// address."} tag={secure ? "Secure" : "Not secure"} />
         <Row
@@ -401,7 +401,7 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
 
       <section className="card" aria-label="Step 1: speak a test sentence">
         <p className="label">Step 1</p>
-        <h3>Say a test sentence</h3>
+        <h2 className="h3-size">Say a test sentence</h2>
         <p className="muted" style={{ margin: "4px 0 14px" }}>
           Tap Start, then say: <b>"{TEST_SENTENCE}"</b>
         </p>
@@ -447,7 +447,7 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
 
       <section className="card" aria-label="Step 2: test a question">
         <p className="label">Step 2</p>
-        <h3>Test question detection</h3>
+        <h2 className="h3-size">Test question detection</h2>
         <p className="muted" style={{ margin: "4px 0 14px" }}>
           Say an interview question out loud (or play it on speaker), for example <i>"Can you tell me about yourself?"</i> Or tap a typed sample below.
         </p>
@@ -504,7 +504,7 @@ export function MicTest({ profile, sample, personName, language, voiceConsent, o
 
       <section className="card" aria-label="Step 3: interview answer coach">
         <p className="label">Step 3</p>
-        <h3>Get an interview answer suggestion</h3>
+        <h2 className="h3-size">Get an interview answer suggestion</h2>
         {sample || proStatus === "active" ? <>
           <p className="muted" style={{ margin: "4px 0 14px" }}>
             Uses {sample ? <>the fictional sample profile ({personName})</> : "your reviewed profile"}. If paid AI is not enabled, InterviewMate uses a clearly labelled local practice draft instead.

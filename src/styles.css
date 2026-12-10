@@ -64,7 +64,9 @@ h1 em, h2 em { font-family: var(--serif); font-style: italic; font-weight: 600; 
 /* Cards */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 22px 20px; }
 .card + .card { margin-top: 16px; }
-.card h3 { margin-bottom: 6px; }
+.card h3, .card .h3-size { margin-bottom: 6px; }
+/* a section heading (h2) shown at the smaller h3 size, so the heading order stays correct */
+.h3-size { font-size: 23px; line-height: 1.2; }
 .card-quiet { background: var(--gold-tint-2); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px 20px; box-shadow: var(--shadow-sm); }
 .panel + .panel { margin-top: 16px; }
@@ -407,3 +409,13 @@ mark.ph { background: #f3e5c6; color: #6e5120; border-radius: 4px; padding: 0 3p
 .consent-list { margin: 0; display: grid; gap: 10px; }
 .consent-list dt { font-weight: 700; font-size: 14.5px; }
 .consent-list dd { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+/* Keyboard users can jump past the header straight to the page */
+.skip-link { position: fixed; left: 12px; top: 10px; z-index: 1000; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; transform: translateY(-160%); transition: transform 0.2s; }
+.skip-link:focus { transform: none; outline: 3px solid #7654e8; outline-offset: 2px; }
+.page:focus { outline: none; }
+
+/* Address that is not a page */
+.not-found { max-width: 640px; margin: 0 auto; padding: 72px 0 96px; }
+.not-found h1 { font-size: clamp(36px, 9vw, 52px); }
+.not-found-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; }
