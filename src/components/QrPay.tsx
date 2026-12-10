@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { AuthSession } from "../lib/auth";
 import { pesos } from "../lib/membership";
-import { QR_STATUS_LABELS, isValidReference, normalizeReference, type QrMethod } from "../../shared/manual-pay";
+import { QR_STATUS_LABELS, formatMobile, isValidReference, normalizeReference, type QrMethod } from "../../shared/manual-pay";
 import { Icon } from "./ui";
 import "./qr-pay.css";
 
@@ -39,6 +39,7 @@ export function QrPay({ session, planId, amountPhp, methods, onClose, onSubmitte
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState<{ reference: string; method: string } | null>(null);
+  const [numberCopied, setNumberCopied] = useState(false);
   const inFlight = useRef(false);
   const method = methods.find((item) => item.id === methodId) ?? methods[0];
   const cleaned = normalizeReference(reference);
@@ -72,6 +73,15 @@ export function QrPay({ session, planId, amountPhp, methods, onClose, onSubmitte
   }
 
   if (!method) return null;
+  const imageExt = method.image.split(".").pop() || "png";
+
+  async function copyNumber(number: string) {
+    try {
+      await navigator.clipboard.writeText(number);
+      setNumberCopied(true);
+      window.setTimeout(() => setNumberCopied(false), 1800);
+    } catch { /* the number stays on screen to copy by hand */ }
+  }
 
   if (sent) {
     return (
@@ -107,12 +117,20 @@ export function QrPay({ session, planId, amountPhp, methods, onClose, onSubmitte
           <img src={method.image} alt={`${method.label} QR code for paying InterviewMate AI`} width={240} height={240} loading="lazy" decoding="async" />
           <figcaption>
             <b>{pesos(amountPhp)}</b>
-            <a className="qr-pay-save" href={method.image} download={`interviewmate-${method.id}-qr`}><Icon name="download" size={14} />Save QR image</a>
+            <a className="qr-pay-save" href={method.image} download={`interviewmate-${method.id}-qr.${imageExt}`}><Icon name="download" size={14} />Save QR image</a>
           </figcaption>
+          {(method.accountName || method.accountNumber) && (
+            <div className="qr-pay-account">
+              {method.accountName && <span>Account name in {method.label}: <b>{method.accountName}</b></span>}
+              {method.accountNumber && <span>Or send to {method.label} number <b className="qr-pay-mono">{formatMobile(method.accountNumber)}</b>
+                <button type="button" className="qr-pay-copy" onClick={() => copyNumber(method.accountNumber!)} aria-label={`Copy ${method.label} number`}><Icon name={numberCopied ? "check" : "copy"} size={13} />{numberCopied ? "Copied" : "Copy"}</button>
+              </span>}
+            </div>
+          )}
         </figure>
 
         <ol className="qr-pay-steps">
-          <li><b>Scan or upload the QR in {method.label}.</b> On this phone? Save the QR image, then in your app's QR scanner choose <i>Upload</i> or the gallery icon and pick it.</li>
+          <li><b>Scan or upload the QR in {method.label}{method.accountNumber ? ", or send to the number" : ""}.</b> On this phone? Save the QR image, then in your app's QR scanner choose <i>Upload</i> or the gallery icon and pick it.{method.accountName ? <> Check that the name shown is <b className="qr-pay-inline">{method.accountName}</b> before you pay.</> : null}</li>
           <li><b>Pay exactly {pesos(amountPhp)}.</b> A different amount takes longer to match.</li>
           <li><b>Send us the reference number.</b> It's on your receipt. Type it below.</li>
         </ol>

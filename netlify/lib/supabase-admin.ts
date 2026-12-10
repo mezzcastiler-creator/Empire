@@ -48,3 +48,29 @@ export async function callRpc(config: AdminConfig, name: string, args: Record<st
     return { ok: false, status: 502, data: null };
   }
 }
+
+let adminCache: { value: boolean; until: number } | null = null;
+
+/**
+ * Whether at least one site admin exists. Pay by QR opens only when someone can approve payments,
+ * so nobody pays into a queue that no one can review. A yes is remembered for 5 minutes and a no
+ * for 30 seconds, so adding an admin opens payments within half a minute. Errors count as no.
+ */
+export async function siteHasAdmin(config: AdminConfig, now = Date.now()): Promise<boolean> {
+  if (adminCache && adminCache.until > now) return adminCache.value;
+  try {
+    const response = await fetch(`${config.url}/rest/v1/site_admins?select=user_id&limit=1`, { headers: serviceHeaders(config) });
+    if (!response.ok) return false;
+    const rows = await response.json().catch(() => null);
+    const value = Array.isArray(rows) && rows.length > 0;
+    adminCache = { value, until: now + (value ? 5 * 60 * 1000 : 30 * 1000) };
+    return value;
+  } catch {
+    return false;
+  }
+}
+
+/** For tests: forget the remembered answer. */
+export function resetSiteAdminCache(): void {
+  adminCache = null;
+}

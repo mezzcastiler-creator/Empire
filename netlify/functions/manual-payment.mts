@@ -8,7 +8,7 @@
 import type { Config } from "@netlify/functions";
 import { isSameOrigin, json, throttle } from "../lib/guard";
 import { isPlanId, planPricePhp } from "../lib/plans";
-import { bearerToken, callRpc, supabaseAdminConfig, verifiedUser } from "../lib/supabase-admin";
+import { bearerToken, callRpc, siteHasAdmin, supabaseAdminConfig, verifiedUser } from "../lib/supabase-admin";
 import { enabledQrMethods, isValidReference, normalizeReference } from "../../shared/manual-pay";
 
 const SUBMIT_ERRORS: Record<string, [number, string]> = {
@@ -43,7 +43,7 @@ export default async (req: Request, context?: { ip?: string }) => {
 
   if (!throttle(`qr-submit:${ip}`, 6, 10 * 60 * 1000)) return json({ error: "Too many tries. Please wait a few minutes." }, 429);
   const methods = enabledQrMethods().map((method) => method.id as string);
-  if (!methods.length) return json({ error: "QR payments are not open yet." }, 503);
+  if (!methods.length || !(await siteHasAdmin(admin))) return json({ error: "QR payments are not open yet." }, 503);
   const user = await verifiedUser(req, admin);
   if (!user) return json({ error: "Please sign in again before sending your payment." }, 401);
 

@@ -12,17 +12,33 @@ export interface QrMethod {
   image: string;
   /** Where the member finds the reference number after paying. */
   referenceHint: string;
+  /** Optional: the account name as the payer's app shows it, so they can check they pay the right person. */
+  accountName?: string;
+  /** Optional: an e-wallet number members can send to instead of scanning (digits only, e.g. 09171234567). */
+  accountNumber?: string;
 }
 
 /** To switch a method on, put its QR image in public/pay/ and its path in `image`. */
 export const QR_METHODS: readonly QrMethod[] = [
-  { id: "gcash", label: "GCash", image: "", referenceHint: "GCash shows a Ref. No. on the receipt after you pay (13 digits)." },
+  {
+    id: "gcash",
+    label: "GCash",
+    image: "/pay/gcash.png",
+    referenceHint: "GCash shows a Ref. No. on the receipt after you pay (13 digits).",
+    accountName: "ER**D F.",
+    accountNumber: "09932636286",
+  },
   { id: "maya", label: "Maya", image: "", referenceHint: "Maya shows a Reference ID on the receipt after you pay." },
   { id: "bank", label: "Bank (InstaPay QR)", image: "", referenceHint: "Your bank app shows a reference or trace number on the receipt." },
 ];
 
 export function enabledQrMethods(methods: readonly QrMethod[] = QR_METHODS): QrMethod[] {
   return methods.filter((method) => method.image.trim() !== "");
+}
+
+/** "09932636286" → "0993 263 6286", easier to read and type. */
+export function formatMobile(digits: string): string {
+  return /^09\d{9}$/.test(digits) ? `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}` : digits;
 }
 
 export function isQrMethodId(value: unknown): value is QrMethodId {

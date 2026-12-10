@@ -42,7 +42,15 @@ codes instead of PayMongo. How to switch it on and how to review payments: `docs
   React), new cases in `tests/billing-sql.test.ts` (database rules on PGlite) and
   `tests/setup-check.test.ts`, and the `/admin` route in `tests/routes.test.ts`.
 
+## GCash switched on
+- The owner's GCash QR (`public/pay/gcash.png`, cropped from their app's *My QR*, checked to read the
+  same as the original at 200 px and up) and GCash number, shown under the QR with a Copy button.
+- Maya and bank stay off.
+
+## Safety: QR opens only with an admin
+- `/api/billing-plans` reports QR as ready, and `/api/manual-payment` accepts references, only when at
+  least one admin exists. Adding the admin opens payments within about 30 seconds.
+
 ## Still needed from the owner
-- QR images in `public/pay/` and their paths in `shared/manual-pay.ts`.
-- Their account added to `site_admins`. Until both are done, members keep seeing "Pro checkout opens
-  soon" and nothing can be bought.
+- Their account added to `site_admins` (`docs/QR-PAYMENTS.md`). Until then members keep seeing
+  "Pro checkout opens soon" and nothing can be bought.

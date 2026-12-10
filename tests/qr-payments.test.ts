@@ -13,7 +13,7 @@ vi.mock("../shared/manual-pay", async (original) => {
   return { ...real, enabledQrMethods: () => real.QR_METHODS.filter((method) => enabled.includes(method.id)).map((method) => ({ ...method, image: `/pay/${method.id}.jpg` })) };
 });
 
-interface Net { user?: string | null; admin?: boolean; submit?: string; review?: string; list?: unknown[]; rows?: unknown[] }
+interface Net { user?: string | null; admin?: boolean; anyAdmin?: boolean; submit?: string; review?: string; list?: unknown[]; rows?: unknown[] }
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 function fakeNetwork(net: Net = {}) {
@@ -28,6 +28,7 @@ function fakeNetwork(net: Net = {}) {
     if (url.endsWith("/rpc/interviewmate_review_manual_payment")) return reply(200, net.review ?? "approved");
     if (url.endsWith("/rpc/interviewmate_list_manual_payments")) return reply(200, net.list ?? []);
     if (url.includes("/rest/v1/manual_payments")) return reply(200, net.rows ?? []);
+    if (url.includes("/rest/v1/site_admins")) return reply(200, net.anyAdmin === false ? [] : [{ user_id: "owner" }]);
     return reply(404, {});
   });
   vi.stubGlobal("fetch", impl);
@@ -47,7 +48,8 @@ async function call(file: "manual-payment" | "admin-payments", req: Request) {
   return { status: res.status, data: await res.json() };
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  (await import("../netlify/lib/supabase-admin")).resetSiteAdminCache();
   enabled = ["gcash"];
   vi.stubEnv("SUPABASE_URL", SUPA);
   vi.stubEnv("SUPABASE_ANON_KEY", "anon-key");
@@ -103,6 +105,13 @@ describe("/api/manual-payment", () => {
     expect((await call("manual-payment", request("/api/manual-payment", { method: "POST", body: { planId: "pro-monthly", method: "gcash", reference: "1234567890123" } }))).status).toBe(503);
   });
 
+  it("stays closed until an admin exists, so nobody pays when no one can approve", async () => {
+    const { calls } = fakeNetwork({ anyAdmin: false });
+    const res = await call("manual-payment", request("/api/manual-payment", { method: "POST", body: { planId: "pro-monthly", method: "gcash", reference: "1234567890123" } }));
+    expect(res.status).toBe(503);
+    expect(calls.some((c) => c.url.includes("submit_manual_payment"))).toBe(false);
+  });
+
   it("explains a reused reference and too many waiting payments", async () => {
     fakeNetwork({ submit: "duplicate" });
     const body = { planId: "pro-annual", method: "gcash", reference: "1234567890123" };
@@ -153,5 +162,34 @@ describe("/api/admin-payments", () => {
     fakeNetwork({ admin: true, review: "already_approved" });
     expect((await call("admin-payments", request("/api/admin-payments", { method: "POST", body: { id: PAYMENT, action: "approve" } }))).status).toBe(409);
     expect((await call("admin-payments", request("/api/admin-payments", { method: "POST", origin: "https://evil.test", body: { id: PAYMENT, action: "approve" } }))).status).toBe(403);
+  });
+});
+
+describe("/api/billing-plans", () => {
+  const plans = async () => {
+    const handler = (await import("../netlify/functions/billing-plans.mts")).default as (req: Request) => Promise<Response>;
+    const res = await handler(new Request("https://site.test/api/billing-plans", { headers: { "x-nf-client-connection-ip": `ip-${Math.random()}` } }));
+    return res.json() as Promise<{ checkoutReady: boolean; qr: { ready: boolean; methods: string[] } }>;
+  };
+  beforeEach(() => {
+    vi.stubEnv("VITE_SUPABASE_URL", SUPA);
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "anon-key");
+  });
+
+  it("opens QR only when a QR image is set and an admin exists", async () => {
+    fakeNetwork({ anyAdmin: true });
+    expect((await plans()).qr).toEqual({ ready: true, methods: ["gcash"] });
+  });
+
+  it("keeps QR closed while no admin exists, and says nothing about which methods", async () => {
+    fakeNetwork({ anyAdmin: false });
+    expect((await plans()).qr).toEqual({ ready: false, methods: [] });
+  });
+
+  it("keeps QR closed without QR images, without asking the database", async () => {
+    enabled = [];
+    const { calls } = fakeNetwork({ anyAdmin: true });
+    expect((await plans()).qr.ready).toBe(false);
+    expect(calls).toHaveLength(0);
   });
 });

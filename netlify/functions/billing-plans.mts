@@ -2,6 +2,7 @@ import type { Config } from "@netlify/functions";
 import { json, throttle } from "../lib/guard";
 import { configuredPaymentMethods, planPricePhp } from "../lib/plans";
 import { enabledQrMethods } from "../../shared/manual-pay";
+import { siteHasAdmin, supabaseAdminConfig } from "../lib/supabase-admin";
 
 export default async (req: Request) => {
   if (req.method !== "GET") return json({ error: "Method not allowed." }, 405);
@@ -21,11 +22,14 @@ export default async (req: Request) => {
   // Paid Gemini is an optional privacy-preserving enhancement for generative answers on real profiles.
   const checkoutReady = accounts && payments;
   // Pay by QR: the owner's own QR codes, approved by hand at /admin. Used when PayMongo is not set up.
+  // It opens only once an admin exists, so nobody pays when no one can approve the payment.
   const qrMethods = enabledQrMethods().map((method) => method.id);
+  const adminConfig = supabaseAdminConfig();
+  const qrReady = accounts && qrMethods.length > 0 && adminConfig !== null && await siteHasAdmin(adminConfig);
   return json({
     currency: "PHP",
     checkoutReady,
-    qr: { ready: accounts && qrMethods.length > 0, methods: qrMethods },
+    qr: { ready: qrReady, methods: qrReady ? qrMethods : [] },
     setup: { accounts, payments, privateAI, missing },
     plans: {
       "pro-monthly": { amountPhp: planPricePhp("pro-monthly"), days: 30 },

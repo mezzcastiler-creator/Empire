@@ -4,6 +4,10 @@ Members pay your own GCash, Maya or bank QR code directly. No payment provider s
 there are no provider fees and no PayMongo keys to set up. The cost is a manual step: **you** check
 each payment in your own app and approve it. Pro switches on only when you approve.
 
+**QR payments open only when both are true:** at least one QR image is set, and at least one admin
+account exists. Until then members see "Pro checkout opens soon", so nobody can pay when no one can
+approve. After you add an admin, payments open within about 30 seconds, without a new deploy.
+
 PayMongo code is still in the project and stays off. If you add the PayMongo keys later, the account
 window uses PayMongo checkout again and the QR panel is hidden.
 
@@ -62,6 +66,9 @@ approve.
    ```
 
    A method with an empty `image` is hidden from members and refused by the server.
+   Optional: `accountName` (the name as GCash shows it to a payer, e.g. `"ER**D F."`) and
+   `accountNumber` (e.g. `"09171234567"`) show under the QR, with a Copy button for the number.
+   The number is then visible to anyone who opens the pay panel and in the site's code.
 5. Deploy.
 
 ## 2. Make your account an admin
