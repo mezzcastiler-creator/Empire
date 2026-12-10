@@ -1,5 +1,30 @@
 # Deploy InterviewMate from an Android phone
 
+## v3.11: read this first
+
+- **Netlify credits:** until **2026-12-28** this Netlify account has no free credits left, so Netlify skips every new deploy ("Skipped due to account credit usage exceeded"), whoever starts it (Claude, you, Git or the CLI). Add credits or upgrade in Netlify to deploy sooner (paid, your choice).
+- **All settings are already in Netlify** (the 5 Supabase variables and the Gemini key). You only need to deploy the code.
+- **The code is already on GitHub:** repository `mezzcastiler-creator/Empire`, branch `claude/bold-planck-36uecy`. You don't need to upload the ZIP anywhere: link that repository to the site (below) and Netlify builds it.
+- **Do not use Netlify Drop for this site.** Drop does not run Netlify Functions, so the AI coach, sign-up checks and payments would stop working on the live site.
+
+### Easiest: link the GitHub repository (phone is fine)
+
+1. app.netlify.com → **interviewmate-v310** → **Project configuration → Build & deploy → Continuous deployment → Link repository**.
+2. Choose **GitHub** and allow access → pick **mezzcastiler-creator/Empire**.
+3. **Branch to deploy:** `claude/bold-planck-36uecy`. Build command and publish folder come from `netlify.toml` (`npm run build`, `dist`); leave them as they are.
+4. Tap **Deploy**. Open the deploy log; if it fails, copy the first red error and send it to Claude.
+5. When it is published, open `https://interviewmate-v310.netlify.app/api/setup-check`: `accountsReady` should be `true`.
+
+### On a computer: Netlify CLI with the ZIP
+
+1. Install Node.js 22. Unzip `InterviewMate-v3.11-source.zip` and open a terminal in that folder.
+2. `npm ci`
+3. `npx netlify login`
+4. `npx netlify link --id 79bf83c4-0a0f-42ff-96df-bcb9582bee3f`
+5. `npx netlify deploy --build --prod`
+
+## Older notes
+
 ## Important: source ZIP vs built website
 
 The project ZIP contains source code, Netlify Functions, and configuration. It is **not** a compiled `dist` website. Netlify Drop's manual static deploy expects already-built files. Do not rename the source ZIP or assume it is ready to publish as static files.
