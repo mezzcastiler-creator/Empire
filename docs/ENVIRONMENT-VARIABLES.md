@@ -19,15 +19,22 @@ Set these in **Netlify → Site configuration → Environment variables**, then 
 
 All five are needed before sign-up appears. `VITE_SUPABASE_URL` and `SUPABASE_URL` must be the same project; the setup check warns if they differ.
 
-## Payments (PayMongo)
+## Payments
+
+**Pay by QR (v3.13)** needs no environment variables: the QR images are files in `public/pay/`, listed
+in `shared/manual-pay.ts`, and the owner account is a row in the `site_admins` table. See
+`docs/QR-PAYMENTS.md`. The two `BILLING_PRO_*` prices below apply to QR payments too.
+
+**PayMongo** is optional. Leave its keys unset to use QR only. When both keys are set, the account
+window uses PayMongo checkout instead of the QR panel.
 
 | Variable | Read by | Secret? | Value |
 |---|---|---|---|
-| `PAYMONGO_SECRET_KEY` | Server: creates checkout sessions | **Yes** | Starts with `sk_test_` while testing, `sk_live_` when live |
-| `PAYMONGO_WEBHOOK_SECRET` | Server: verifies the webhook signature | **Yes** | Starts with `whsk_`. Test and live endpoints have different secrets |
+| `PAYMONGO_SECRET_KEY` | Server: creates checkout sessions (optional) | **Yes** | Starts with `sk_test_` while testing, `sk_live_` when live |
+| `PAYMONGO_WEBHOOK_SECRET` | Server: verifies the webhook signature (optional) | **Yes** | Starts with `whsk_`. Test and live endpoints have different secrets |
 | `PAYMONGO_PAYMENT_METHOD_TYPES` | Server | No | Default `qrph`. Comma list from: `qrph, gcash, paymaya, card, grab_pay, shopeepay, dob, brankas, billease`. Turn on only methods your PayMongo account has enabled |
-| `BILLING_PRO_MONTHLY_PHP` | Server | No | Default `399` (30 days). Keep this equal to the price shown on the site |
-| `BILLING_PRO_ANNUAL_PHP` | Server | No | Default `3990` (365 days) |
+| `BILLING_PRO_MONTHLY_PHP` | Server (QR and PayMongo) | No | Default `399` (30 days). Keep this equal to the price shown on the site |
+| `BILLING_PRO_ANNUAL_PHP` | Server (QR and PayMongo) | No | Default `3990` (365 days) |
 
 The secret key and the webhook secret must both be test or both be live. A mismatch is refused.
 

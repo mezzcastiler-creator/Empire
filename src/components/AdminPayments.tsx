@@ -201,7 +201,7 @@ function PaymentCard({ row, onReview }: { row: AdminRow; onReview: (row: AdminRo
       {pending && rejecting && (
         <div className="admin-pay-reject-box">
           <label htmlFor={`note-${row.id}`}>Reason the member will see (optional)</label>
-          <input id={`note-${row.id}`} value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} placeholder="e.g. No payment with this reference in our GCash." />
+          <input id={`note-${row.id}`} value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} placeholder="e.g. Not found in our GCash" />
           <div className="admin-pay-actions">
             <button type="button" className="admin-pay-reject is-confirm" onClick={reject} disabled={busy}>{busy ? "Saving…" : "Reject this payment"}</button>
             <button type="button" className="admin-pay-link" onClick={() => setRejecting(false)} disabled={busy}>Cancel</button>

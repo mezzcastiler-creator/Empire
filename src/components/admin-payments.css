@@ -42,7 +42,7 @@
 .admin-pay-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-pay-approve, .admin-pay-reject { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 160px; min-height: 48px; padding: 0 16px; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .admin-pay-approve { border: 1px solid transparent; color: #fff; background: #1f7a5a; }
-.admin-pay-approve.is-armed { background: #135c42; box-shadow: 0 0 0 3px rgba(31, 122, 90, 0.25); }
+.admin-pay-approve.is-armed { flex-basis: 100%; background: #135c42; box-shadow: 0 0 0 3px rgba(31, 122, 90, 0.25); }
 .admin-pay-reject { border: 1px solid #e7c3cd; color: #8a3a50; background: #fff; }
 .admin-pay-reject.is-confirm { color: #fff; background: #a3445d; border-color: transparent; }
 .admin-pay-approve:disabled, .admin-pay-reject:disabled { opacity: 0.6; cursor: progress; }

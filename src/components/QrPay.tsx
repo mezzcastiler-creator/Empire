@@ -92,7 +92,6 @@ export function QrPay({ session, planId, amountPhp, methods, onClose, onSubmitte
           <small>PAY BY QR</small>
           <h3 id="qr-pay-title">{planName(planId)}: pay exactly {pesos(amountPhp)}</h3>
         </div>
-        <button className="qr-pay-close" type="button" aria-label="Close pay by QR" onClick={onClose}><Icon name="x" size={16} /></button>
       </div>
 
       {methods.length > 1 && (
@@ -115,7 +114,7 @@ export function QrPay({ session, planId, amountPhp, methods, onClose, onSubmitte
         <ol className="qr-pay-steps">
           <li><b>Scan or upload the QR in {method.label}.</b> On this phone? Save the QR image, then in your app's QR scanner choose <i>Upload</i> or the gallery icon and pick it.</li>
           <li><b>Pay exactly {pesos(amountPhp)}.</b> A different amount takes longer to match.</li>
-          <li><b>Copy the reference number from your receipt</b> and send it below.</li>
+          <li><b>Send us the reference number.</b> It's on your receipt. Type it below.</li>
         </ol>
       </div>
 
@@ -138,6 +137,7 @@ export function QrPay({ session, planId, amountPhp, methods, onClose, onSubmitte
         {error && <p className="qr-pay-error" role="alert">{error}</p>}
         <button className="v35-btn v35-btn-primary" type="submit" disabled={busy || !reference.trim()}>{busy ? "Sending…" : "I've paid, send my reference"}<Icon name="arrow" size={15} /></button>
         <p className="qr-pay-fine">Pro turns on only after we see your payment in our {method.label} account. Sending a reference you didn't pay is never approved.</p>
+        <button className="account-text-button qr-pay-cancel" type="button" onClick={onClose}>Choose another plan</button>
       </form>
     </section>
   );
