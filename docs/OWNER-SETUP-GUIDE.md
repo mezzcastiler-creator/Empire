@@ -10,37 +10,35 @@ After every step that changes Netlify variables, open **https://interviewmate-v3
 
 ---
 
-## Step 1. Supabase: accounts and the database (free plan is enough to start)
+## Step 1. Supabase: accounts and the database
 
-1. Go to supabase.com → **New project**. Name: `interviewmate`. Region: **Southeast Asia (Singapore)**. Save the database password somewhere safe (you will not need it in Netlify).
-2. Wait until the project is ready, then open **SQL Editor → New query**.
-3. Open the file `supabase/schema.sql` from this repository, copy **all** of it, paste it, press **Run**. It should end with "Success. No rows returned". You can run it again later; it is safe to repeat.
-   - It creates: profiles, subscriptions, payment history, learner progress, interview practice history, with Row Level Security on every table.
-4. **Authentication → URL Configuration**
+**Already done for you (2026-12-10):**
+- A free Supabase project was created: **interviewmate**, Singapore region, project ref `umrsutazlzadchcqmsvo`, address `https://umrsutazlzadchcqmsvo.supabase.co`.
+- `supabase/schema.sql` was run on it. All 7 tables have Row Level Security on, browsers cannot write payments, progress or referrals, and no browser can empty a table.
+- These four public values were added in Netlify: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (the publishable key; it is safe to be public).
+
+**Only you can do these (the tools cannot read secret keys or change Auth settings):**
+
+1. supabase.com → open the project **interviewmate** → **Authentication → URL Configuration**
    - **Site URL:** `https://interviewmate-v310.netlify.app`
    - **Redirect URLs:** add `https://interviewmate-v310.netlify.app/**`
    - Confirmation and password-reset emails send people back here. If this is wrong, the email link opens the wrong page.
-5. **Email sending (important).** Supabase's built-in email only sends to members of your Supabase team and only a few emails per hour. Real users will not get the confirmation email. Choose one:
+2. **Email sending (important).** Supabase's built-in email only sends to members of your Supabase team and only a few emails per hour. Real users will not get the confirmation email. Choose one:
    - **Recommended:** **Authentication → Emails → SMTP Settings** → turn on custom SMTP (for example Resend, Brevo, or your domain's mail). Use a sender like `no-reply@yourdomain`.
    - **For testing only:** **Authentication → Sign In / Providers → Email** → turn off **Confirm email**. People can sign in right after registering. Turn it back on before you launch.
-6. **Project Settings → API Keys**: copy
-   - Project URL (`https://<ref>.supabase.co`)
-   - `anon` / publishable key
-   - `service_role` / secret key (**secret**: only for Netlify, never anywhere else)
+3. **Project Settings → API Keys** → copy the **secret** key (`sb_secret_…`, or `service_role` under "Legacy API Keys"). It is secret: put it only in Netlify, never anywhere else.
 
-## Step 2. Netlify: add the Supabase values
+## Step 2. Netlify: add the one secret Supabase value
 
-**Netlify → interviewmate-v310 → Site configuration → Environment variables → Add a variable**, one at a time:
+**Netlify → interviewmate-v310 → Site configuration → Environment variables → Add a variable**:
 
 | Name | Value |
 |---|---|
-| `VITE_SUPABASE_URL` | Project URL |
-| `VITE_SUPABASE_ANON_KEY` | anon key |
-| `SUPABASE_URL` | Project URL |
-| `SUPABASE_ANON_KEY` | anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | service_role key (mark it as secret if Netlify offers the option) |
+| `SUPABASE_SERVICE_ROLE_KEY` | the secret key from Step 1.3 (tick **Contains secret values**) |
 
-Then **Deploys → Trigger deploy → Clear cache and deploy site**. (`VITE_` values only take effect after a new build.)
+Then **Deploys → Trigger deploy → Clear cache and deploy site**. The new values only reach the live site after a new deploy.
+
+> If the deploy says "Skipped due to account credit usage exceeded", the Netlify account has used this month's free credits. Wait for the monthly reset, or add credits or upgrade in Netlify (your choice, it costs money). Nothing new goes live until then.
 
 **Check:** `/api/setup-check` should now show "accountsReady": true.
 

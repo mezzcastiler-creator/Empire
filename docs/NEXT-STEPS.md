@@ -10,7 +10,7 @@ Read this first when you come back. It says what is done and what is next.
 - Reports: `docs/PRODUCTION-QA-REPORT.md`, `docs/OWNER-SETUP-GUIDE.md`, `docs/ENVIRONMENT-VARIABLES.md`, `docs/KNOWN-ISSUES.md`.
 
 ## Next for v3.11.x, in order
-1. Owner: create the Supabase project, run `supabase/schema.sql`, add the 5 Supabase variables (`docs/OWNER-SETUP-GUIDE.md` steps 1–2). Then Claude can run the live account tests.
+1. Owner: the Supabase project and its tables are already set up and 4 of the 5 Supabase variables are in Netlify. Add the secret key `SUPABASE_SERVICE_ROLE_KEY` and the Auth URLs (`docs/OWNER-SETUP-GUIDE.md` steps 1–2), then redeploy once Netlify credits allow. Then Claude can run the live account tests.
 2. Owner: PayMongo test keys and webhook (step 3). Then Claude can run the live payment tests.
 3. Real-phone mic test of the coach and the live helper.
 
