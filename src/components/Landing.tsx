@@ -349,6 +349,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
         </div>
         <p className="lx-wordmark" aria-hidden="true">InterviewMate</p>
         <p className="lx-footer-note">InterviewMate AI is a practical learning and interview studio for new virtual assistants.</p>
+        <p className="lx-footer-note lx-version">Version {import.meta.env.VITE_APP_VERSION}</p>
       </footer>
     </main>
   );

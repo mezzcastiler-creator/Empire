@@ -358,3 +358,6 @@ html[data-motion="lite"] .lc-aura i { animation: none; }
 }
 @media (max-width: 420px) { .lx-words { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .lx-start-step, .lx-start-bar i { transition: none; } }
+
+/* Release number in the footer (v3.10.1). */
+.lx-version { margin-top: 6px; font-size: 13px; letter-spacing: 0.02em; opacity: 0.85; }
