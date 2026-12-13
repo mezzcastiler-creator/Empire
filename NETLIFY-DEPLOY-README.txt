@@ -19,8 +19,9 @@ a Git-connected Netlify site so Netlify builds it and deploys the Functions.
 A Netlify Drop upload of a built dist folder is only a limited front-end
 demo: no accounts, payments, Pro content or AI answers.
 
-Before going live, follow docs/OWNER-SETUP.md (Supabase SQL, PayMongo test
-mode, environment variables) and test a deploy preview first.
+Before going live, follow docs/OWNER-SETUP.md (Supabase SQL, environment
+variables) and docs/QR-PAYMENTS.md (GCash QR payments, admin account, support
+email; PayMongo was removed in v3.14), and test a deploy preview first.
 Phone-only steps: docs/PHONE-DEPLOYMENT.md.
 
 If a deployment still fails, open the deployment's Deploy log and share

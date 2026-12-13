@@ -1,6 +1,6 @@
-// Shared by /api/billing-history and its tests.
+// Shared by /api/billing-history (PayMongo payments from before v3.14) and its tests.
 
-/** PayMongo sends no event when a hosted checkout closes unpaid, so an old pending row is shown as not completed. */
+/** A PayMongo checkout that was opened but never paid stayed "pending"; after a day it is shown as not completed. */
 export const PENDING_DISPLAY_LIMIT_HOURS = 24;
 
 export interface PaymentAttemptRow {

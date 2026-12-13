@@ -1,5 +1,7 @@
 # Known issues and limits (v3.11.0)
 
+> **Payments rows updated for v3.14** (GCash QR only, PayMongo removed). The full v3.14 list of remaining issues is in `docs/AUDIT-v3.14.md`.
+
 > **Newer: v3.11.1 (live interview repair).** See `V3.11-FULL-REPAIR-REPORT.md`, `LIVE-INTERVIEW-TEST-REPORT.md`, `PRODUCTION-AUTH-PAYMENT-STATUS.md`, `PERFORMANCE-REPORT.md`, `OWNER-ACTIONS.md` and `CHANGELOG-v3.11.1.md`. This file is kept for history.
 
 Honest list of what does not work yet, what is limited, and why. "Owner" means it needs the site owner; "Code" means a future code change.
@@ -11,17 +13,18 @@ Honest list of what does not work yet, what is limited, and why. "Owner" means i
 | 1 | **Fixed 2026-12-10 on Cloudflare.** The live address is now https://app.interviewmate-ai.workers.dev (`docs/CLOUDFLARE-DEPLOY.md`). Sign-up, sign-in, account APIs and account delete were tested there with a real account. The old Netlify address still runs the older build without accounts (see 4a) | None on the Cloudflare address | Use the Cloudflare address |
 | 2 | Confirm email is off for testing; Supabase's built-in email reaches only your own Supabase team | Anyone can register with any email address while it is off | Owner, before launch: custom SMTP, then turn Confirm email back on (`docs/OWNER-SETUP-GUIDE.md` step 1) |
 | 2a | `SUPABASE_SERVICE_ROLE_KEY` is a normal Netlify variable, not a "secret" one | Netlify's Free plan does not allow secret variables. It is still server-only (no `VITE_` prefix; `tests/public-bundle.test.ts` checks the public code) | Owner, optional: after upgrading Netlify, tick "Contains secret values" |
-| 3 | PayMongo keys and webhook not set | Pro checkout is switched off ("Checkout not connected yet") | Owner: step 3, test mode first |
-| 4 | Live payment tests not run (live account tests passed on Cloudflare on 2026-12-10) | Code is covered by automated tests (SQL with a real Postgres engine, endpoint tests, browser tests), but not against your real Supabase/PayMongo | Run the checklists in steps 2 and 3 once the keys are in |
+| 3 | GCash payments are closed until an admin exists and `VITE_SUPPORT_EMAIL` is set (v3.14) | Members see "Pro payments open soon. Please don't send money yet." | Owner: `docs/QR-PAYMENTS.md`, sections 2 and 3 |
+| 4 | No real GCash payment has been tested (live account tests passed on Cloudflare on 2026-12-10) | Code is covered by automated tests (SQL with a real Postgres engine, endpoint tests, browser tests), but no real money has moved. The 13-digit Ref. No. rule comes from public examples of GCash receipts, not from GCash documentation | Owner, if you choose: one real payment from a second account (`docs/QR-PAYMENTS.md`, section 4) |
 | 4a | Netlify account credits are used up (no longer blocking: the site moved to Cloudflare) | New Netlify deploys are refused ("Skipped due to account credit usage exceeded"). Tried again twice on 2026-12-10: still refused. Credits reset on 2026-12-28. The live site runs commit `fee7ce7`, without the Supabase settings and without the fix that continues automatically after the AI notice (tap "Get feedback" again) | Nothing needed. Optional after 2026-12-28: redeploy Netlify too, or leave it as an old copy |
 
 ## Payments
 
 | # | Issue | Notes |
 |---|---|---|
-| 5 | A checkout the person closes without paying shows as "pending" in payment history | It changes to "not completed" after 24 hours. Pro is never switched on by it |
-| 6 | If an account is deleted after starting a checkout but before paying, the webhook for that payment fails and PayMongo retries it | Rare. No Pro is granted to anyone. Refund it from the PayMongo dashboard if it happens |
-| 7 | Only QR Ph is offered by default | GCash and Maya need `PAYMONGO_PAYMENT_METHOD_TYPES=qrph,gcash,paymaya` **and** those methods enabled on your PayMongo account |
+| 5 | Every GCash payment is checked by hand | Pro switches on only when the owner approves at /admin. Members are told "usually within the day"; that depends on the owner checking every day |
+| 6 | The QR is an InstaPay QR, so some bank apps can read it | Members are told to pay from GCash. A bank-app payment has a different reference: find it by amount and time, or ask the member |
+| 7 | Payments approved before v3.14 can't be refunded one by one at /admin | Their days were combined into one legacy grant. Use the SQL in `docs/QR-PAYMENTS.md`, "Refunds" |
+| 7a | Earlier PayMongo payments (before v3.14) | Shown in members' history as "Earlier card and e-wallet payments". Any refund for them is done in the PayMongo dashboard, if that account still exists |
 
 ## AI (Gemini)
 

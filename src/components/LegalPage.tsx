@@ -1,13 +1,13 @@
-import { PLAN_CARDS, pesos } from "../lib/membership";
+import { pesos } from "../lib/membership";
+import { useSiteInfo } from "../lib/siteInfo";
 import type { LegalDoc } from "../lib/routes";
 import { Icon } from "./ui";
 
 // Privacy, terms and refunds in plain words. Every line describes what the code actually does
-// (what is saved, where, and who receives it). Review with a lawyer before taking real payments.
+// (what is saved, where, and who receives it). This is not legal advice and has not been reviewed
+// by a lawyer: have a Philippine lawyer review it before taking real payments (docs/AUDIT-v3.14.md).
 
-const UPDATED = "10 December 2026";
-const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined)?.trim() || "";
-const [, MONTH, YEAR] = PLAN_CARDS;
+const UPDATED = "13 December 2026";
 
 const TABS: { id: LegalDoc; label: string }[] = [
   { id: "privacy", label: "Privacy" },
@@ -15,9 +15,11 @@ const TABS: { id: LegalDoc; label: string }[] = [
   { id: "refunds", label: "Refunds" },
 ];
 
+// The contact email comes from the server, the same one that must be set before payments open.
 function Contact() {
-  if (!SUPPORT_EMAIL) return <p>To ask a question or use your rights, sign in and use <b>My account</b>. You can delete your account there at any time.</p>;
-  return <p>Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. You can also delete your account yourself in <b>My account</b>.</p>;
+  const { supportEmail } = useSiteInfo();
+  if (!supportEmail) return <p>Our contact email is not published yet, so payments are not open. You can delete your account yourself at any time in <b>My account</b>.</p>;
+  return <p>Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a>. You can also delete your account yourself in <b>My account</b>.</p>;
 }
 
 function Privacy() {
@@ -60,14 +62,15 @@ function Privacy() {
     </section>
     <section>
       <h2>Payments</h2>
-      <p>You pay by scanning our GCash, Maya or bank QR in your own app. We never see your card, PIN or login. Our GCash, Maya or bank app shows us what it shows any receiver of a payment, which can include the sender's name or part of the account number. After paying, you send us the reference number, and we keep it with the amount, the payment method, the plan and its review status, linked to your account, so we can check the payment and switch on Pro. Payment records are kept for accounting even if you delete your account, without the link to your account.</p>
+      <p>You pay by scanning or uploading our GCash QR in your own GCash app. We never see your PIN, your login or your balance. Our GCash app shows us what it shows anyone who receives a payment, which can include the sender's name or part of their mobile number. After paying, you send us the GCash Ref. No., and we keep it with the amount, the plan, its review status and any refund, linked to your account, so we can check the payment and switch on Pro. Payment records are kept for accounting even if you delete your account, without the link to your account.</p>
+      <p>If you paid through our earlier card and e-wallet checkout (before December 2026), that payment record is kept the same way.</p>
     </section>
     <section>
       <h2>Who else receives data</h2>
       <ul>
         <li><b>Supabase</b>: sign-in and account database.</li>
         <li><b>Cloudflare</b>: hosting. To limit abuse, your IP address is used briefly, and only a one-way scrambled form of it is kept for the daily AI limit.</li>
-        <li><b>GCash, Maya or your bank</b>: the payment itself, under their own privacy policies.</li>
+        <li><b>GCash</b>: the payment itself, under GCash's own privacy policy.</li>
         <li><b>Google</b>: AI feedback and analysis (as described above), and your browser's speech-to-text.</li>
       </ul>
     </section>
@@ -80,6 +83,7 @@ function Privacy() {
 }
 
 function Terms() {
+  const { prices } = useSiteInfo();
   return <>
     <section>
       <h2>What InterviewMate AI is</h2>
@@ -103,7 +107,7 @@ function Terms() {
     </section>
     <section>
       <h2>Pro membership</h2>
-      <p>Pro is prepaid: {pesos(MONTH.defaultPhp)} for 30 days or {pesos(YEAR.defaultPhp)} for 365 days. Your days start when we confirm your payment arrived and approve it. Nothing renews automatically: when your days end you go back to Free and keep your free features. Paying again early adds the new days to the end of your current access.</p>
+      <p>Pro is prepaid: {pesos(prices.monthly)} for 30 days or {pesos(prices.annual)} for 365 days, paid by GCash only. Your days start when we find your payment in our GCash and approve it. Sending a Ref. No. does not by itself give you Pro. Nothing renews automatically: when your days end you go back to Free and keep your free features. Paying again early adds the new days to the end of your current access.</p>
     </section>
     <section>
       <h2>Lessons and templates</h2>
@@ -118,14 +122,22 @@ function Terms() {
 }
 
 function Refunds() {
+  const { supportEmail } = useSiteInfo();
   return <>
     <section>
-      <h2>How refunds work</h2>
-      <p>Pro is a one-time prepaid payment, so you are never charged again without paying yourself. To ask for a refund, send your request with the payment reference shown in <b>My account</b> and say what went wrong. Approved refunds are sent back to the GCash, Maya or bank account you paid from.</p>
+      <h2>How to ask for a refund</h2>
+      <p>Pro is a one-time prepaid payment, so you are never charged again without paying yourself.</p>
+      <ol>
+        <li>{supportEmail ? <>Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a> from the email address of your account.</> : "Email us from the email address of your account (our contact email appears here once payments open)."}</li>
+        <li>Include the GCash Ref. No. of the payment. It is shown in <b>My account</b>, under <b>Profile &amp; payments</b>.</li>
+        <li>Say what went wrong.</li>
+      </ol>
+      <p>We reply by email. Approved refunds are sent back by GCash to the number you paid from.</p>
+      <p>If you paid by mistake twice, or paid a different amount, tell us the same way.</p>
     </section>
     <section>
       <h2>What a refund does to your access</h2>
-      <p>If a payment is fully refunded, the Pro days it paid for end. A partial refund leaves your access as it is.</p>
+      <p>Each payment gives its own Pro days. If a payment is fully refunded, the days that payment paid for end; days from your other payments stay. A partial refund leaves your access as it is.</p>
     </section>
     <section>
       <h2>Contact</h2>

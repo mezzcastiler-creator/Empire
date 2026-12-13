@@ -27,7 +27,10 @@ Set in **Cloudflare dashboard → Workers & Pages → app → Settings → Varia
 | `SUPABASE_SERVICE_ROLE_KEY` | accounts, Pro, progress sync, daily AI limits |
 | `QUOTA_SALT` | hashing visitor IPs for the daily limits (any long random text) |
 | `GEMINI_API_KEY` | AI coach feedback (optional) |
-| `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET` | Pro checkout (PayMongo webhook URL: `https://app.interviewmate-ai.workers.dev/api/paymongo-webhook`) |
+
+PayMongo was removed in v3.14. If `PAYMONGO_SECRET_KEY` or `PAYMONGO_WEBHOOK_SECRET` are still saved here, delete them (`npx wrangler secret delete PAYMONGO_SECRET_KEY`, same for the other). They are never read. GCash payments need no secret: see `docs/QR-PAYMENTS.md`.
+
+Public values go in `wrangler.jsonc` under `vars`. Before payments can open, add `"VITE_SUPPORT_EMAIL": "<an inbox you check>"` there and redeploy.
 
 ## Deploy from a computer
 
@@ -58,11 +61,13 @@ The live site was deployed this way on 2026-12-10.
 ## Checked on the live site (2026-12-10)
 
 - Home, a deep link (`/practice`), security headers (CSP, X-Frame-Options, Permissions-Policy, Referrer-Policy), unknown API → 404, missing file → 404.
-- `/api/setup-check`: `accountsReady: true` (all five Supabase settings, sign-up open, tables ready). Payments: not ready (no PayMongo keys yet).
+- `/api/setup-check`: `accountsReady: true` (all five Supabase settings, sign-up open, tables ready). Payments: not ready (at that time, v3.13.1: no admin yet).
 - Real sign-up in a phone-size browser: account created, signed in, `/api/billing-status`, `/api/learner-progress`, `/api/billing-history` answered 200 for the new member, then `/api/account-delete` removed it (the server key works on Cloudflare). The database had no test users or orphan profiles left.
 - Daily AI limit function on the real Supabase project: allows up to the limit, then refuses; the public key gets "permission denied". The test row was deleted.
 - `/api/fetch-page` with a public web page (works on Cloudflare, including the address safety check) and same-origin protection (403 without the site's origin).
-- Not checked: the AI coach with Gemini (no `GEMINI_API_KEY` yet), and payments (no PayMongo keys yet).
+- Not checked: the AI coach with Gemini (no `GEMINI_API_KEY` yet), and payments (no admin yet).
+
+v3.14 is not deployed yet. After deploying it, run `supabase/schema.sql` again, then follow `docs/QR-PAYMENTS.md`.
 
 ## Supabase
 

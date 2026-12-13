@@ -39,4 +39,5 @@ No database. Nothing about the user is stored server-side; Blobs holds only the 
 - That endpoint requires same-origin access, a signed-in Supabase bearer token, and an active Pro subscription verified server-side. Responses are `no-store`.
 - Do not import `netlify/lib/academy/catalog.ts` from any `src/` module. Doing so would expose premium course content in the public bundle.
 - Front-end locks are for UX only. The server endpoint and server-side AI endpoint guards are the access-control boundary.
-- Supabase service-role key, PayMongo secret key/webhook secret, and Gemini API key must remain server-side Netlify environment variables.
+- The Supabase service-role key and the Gemini API key must remain server-side (Cloudflare Worker secrets or Netlify environment variables), never `VITE_`. PayMongo was removed in v3.14: delete any `PAYMONGO_*` values still saved.
+- GCash payments: the amount comes from the server, a Ref. No. is accepted once, members can't approve or see others' payments, owners can't approve their own, and only an approval at /admin adds Pro days (`docs/QR-PAYMENTS.md`, `docs/AUDIT-v3.14.md`).

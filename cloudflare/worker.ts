@@ -3,7 +3,7 @@
 //
 // Differences from Netlify, handled here:
 //  - Environment: Worker vars and secrets are copied into process.env, which the handlers read.
-//  - Visitor IP: from CF-Connecting-IP (Netlify gives context.ip).
+//  - Visitor IP: from CF-Connecting-IP (Netlify gives context.ip), also written over x-nf-client-connection-ip.
 //  - Daily AI quota: Netlify Blobs does not exist here, so counters live in Supabase (an atomic database call).
 //  - Netlify's per-function rate limits do not exist here; the in-memory burst limiter and daily quotas still apply.
 
@@ -16,12 +16,10 @@ import billingPlans from "../netlify/functions/billing-plans.mts";
 import billingStatus from "../netlify/functions/billing-status.mts";
 import coach from "../netlify/functions/coach.mts";
 import copilotSuggest from "../netlify/functions/copilot-suggest.mts";
-import createCheckout from "../netlify/functions/create-checkout.mts";
 import fetchPage from "../netlify/functions/fetch-page.mts";
 import generate from "../netlify/functions/generate.mts";
 import learnerProgress from "../netlify/functions/learner-progress.mts";
 import manualPayment from "../netlify/functions/manual-payment.mts";
-import paymongoWebhook from "../netlify/functions/paymongo-webhook.mts";
 import setupCheck from "../netlify/functions/setup-check.mts";
 import status from "../netlify/functions/status.mts";
 import { setPlatformQuotaStore, supabaseQuotaStore } from "../netlify/lib/quota";
@@ -40,12 +38,10 @@ export const ROUTES: Record<string, Handler> = {
   "/api/billing-status": asHandler(billingStatus),
   "/api/coach": asHandler(coach),
   "/api/copilot-suggest": asHandler(copilotSuggest),
-  "/api/create-checkout": asHandler(createCheckout),
   "/api/fetch-page": asHandler(fetchPage),
   "/api/generate": asHandler(generate),
   "/api/learner-progress": asHandler(learnerProgress),
   "/api/manual-payment": asHandler(manualPayment),
-  "/api/paymongo-webhook": asHandler(paymongoWebhook),
   "/api/setup-check": asHandler(setupCheck),
   "/api/status": asHandler(status),
 };
@@ -90,8 +86,14 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
   const handler = ROUTES[path];
   if (!handler) return withHeaders(Response.json({ error: "Not found" }, { status: 404 }));
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  // Handlers written for Netlify read the visitor's IP from x-nf-client-connection-ip. Cloudflare
+  // never sets it, so without this every visitor shared one rate-limit bucket, and a visitor could
+  // send their own value to dodge the limits. Replace whatever the visitor sent with the real IP.
+  const headers = new Headers(request.headers);
+  headers.set("x-nf-client-connection-ip", ip);
+  const forwarded = new Request(request, { headers });
   try {
-    return withHeaders(await handler(request, { ip }));
+    return withHeaders(await handler(forwarded, { ip }));
   } catch {
     // Never echo internal errors (they can contain provider responses).
     return withHeaders(Response.json({ error: "Something went wrong on the server. Please try again." }, { status: 500 }));

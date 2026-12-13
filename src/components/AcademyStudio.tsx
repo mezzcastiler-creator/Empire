@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { AcademyTrack } from "../academy/catalog";
 import type { InterviewGroup, PracticeScenario, StudioContent } from "../academy/studio-types";
 import { CopyButton, Icon } from "./ui";
+import { pesos } from "../lib/membership";
+import { useSiteInfo } from "../lib/siteInfo";
 
 export type AcademyStudioTab = "practice" | "interview" | "launch" | "videos" | "membership";
 
@@ -240,13 +242,14 @@ function VideoClassroom({ onOpenLesson, tracks, isPro, onUpgrade }: { onOpenLess
 }
 
 function Membership() {
+  const { prices } = useSiteInfo();
   return <section className="studio-page">
-    <div className="studio-intro"><span className="academy-kicker">Membership & account</span><h2>Start free. Upgrade when you need more.</h2><p>Once the site owner connects Supabase, create an account from the main navigation to save progress and manage membership. Pro access is switched on only after your payment is verified.</p></div>
+    <div className="studio-intro"><span className="academy-kicker">Membership & account</span><h2>Start free. Upgrade when you need more.</h2><p>Create a free account from the main navigation to save your progress and see your membership. Pro access is switched on only after your payment is verified.</p></div>
     <div className="membership-grid">
-      <article className="membership-card free"><span className="studio-chip">Free access</span><h3>Free Studio</h3><p className="membership-price">₱0 <small>/ forever</small></p><ul><li>First 3 Start Here beginner lessons</li><li>One sample lesson in each VA niche</li><li>One practice scenario and 3 sample interview questions</li><li>3 starter templates and a classroom preview</li><li>Microphone hardware/speech test and fictional interview demo</li></ul><div className="membership-state"><Icon name="check" size={16}/> Available without payment</div></article>
-      <article className="membership-card pro"><span className="studio-chip gold">MEMBERSHIP</span><h3>InterviewMate Pro</h3><p className="membership-price">From ₱399 <small>/ 30-day access</small></p><ul><li>All 34 VA career paths and all 88 guided lessons</li><li>Full original classroom and every niche workflow</li><li>Complete Practice Lab and Interview Gym</li><li>Client Launchpad, all 31 templates, and portfolio builders</li><li>Live interview copilot with automatic question detection and local profile-based answer coach</li><li>Evidence-checked answer drafts based on your reviewed profile</li><li>Optional Gemini-powered resume analysis and generative answers when paid AI is configured</li><li>Cloud-synced learning progress and account benefits</li></ul><div className="membership-state pending"><Icon name="lock" size={16}/> Requires an account and a verified payment</div></article>
+      <article className="membership-card free"><span className="studio-chip">Free access</span><h3>Free Studio</h3><p className="membership-price">₱0 <small>/ forever</small></p><ul><li>First 3 Start Here beginner lessons</li><li>One sample lesson in each VA niche</li><li>2 practice scenarios and 3 sample interview questions</li><li>3 starter templates and a classroom preview</li><li>Microphone hardware/speech test and fictional interview demo</li><li>Lesson progress saved to your free account</li></ul><div className="membership-state"><Icon name="check" size={16}/> Available without payment</div></article>
+      <article className="membership-card pro"><span className="studio-chip gold">MEMBERSHIP</span><h3>InterviewMate Pro</h3><p className="membership-price">From {pesos(prices.monthly)} <small>/ 30-day access</small></p><ul><li>All 34 VA career paths and all 88 guided lessons</li><li>Full original classroom and every niche workflow</li><li>Complete Practice Lab and Interview Gym</li><li>Client Launchpad, all 31 templates, and portfolio builders</li><li>Live interview copilot with automatic question detection and local profile-based answer coach</li><li>Evidence-checked answer drafts based on your reviewed profile</li><li>Optional Gemini-powered resume analysis and generative answers when paid AI is configured</li></ul><div className="membership-state pending"><Icon name="lock" size={16}/> Requires an account and a verified payment</div></article>
     </div>
-    <div className="studio-feedback guide"><b>Payment transparency</b><p>You pay by scanning our GCash, Maya or bank QR, then send the reference number from your receipt. Pro switches on only after we confirm the payment arrived. Payments are prepaid; nothing is charged automatically. See the membership window for the methods open today.</p></div>
+    <div className="studio-feedback guide"><b>Payment transparency</b><p>You pay with our GCash QR in the GCash app, then send the 13-digit Ref. No. from your GCash receipt. Pro switches on only after we find the payment in our GCash. Payments are prepaid; nothing is charged automatically.</p></div>
   </section>;
 }
 

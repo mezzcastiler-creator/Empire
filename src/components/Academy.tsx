@@ -59,6 +59,14 @@ function trackProgress(track: AcademyTrack, progress: ProgressMap) {
   return { completed, total: track.lessons.length, percent: Math.round((completed / track.lessons.length) * 100) };
 }
 
+/** Lessons done here or in the account both count as done. Pure, for tests. */
+export function mergeProgress(local: Record<string, boolean>, remote: Record<string, unknown>): Record<string, boolean> {
+  const merged: Record<string, boolean> = {};
+  for (const [id, done] of Object.entries(remote)) if (done === true) merged[id] = true;
+  for (const [id, done] of Object.entries(local)) if (done === true) merged[id] = true;
+  return merged;
+}
+
 export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }: { onBack: () => void; onUpgrade: () => void; onTools?: (tool?: string) => void; session: AuthSession | null; initialTrackId?: string }) {
   const [view, setView] = useState<AcademyView>("catalog");
   const { tracks, toolkit, studio, membership, message: membershipMessage } = useProContent(session);
@@ -103,7 +111,9 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
       .then((data) => {
         if (cancelled) return;
         const remote = data.progress && typeof data.progress === "object" ? data.progress : {};
-        if (Object.keys(remote).length) setProgress(remote);
+        // Keep both: lessons finished on this device before signing in, and those saved to the
+        // account from another device. The next save sends the combined list back.
+        setProgress((current) => mergeProgress(current, remote));
         setSyncState("synced");
       })
       .catch(() => { if (!cancelled) setSyncState("offline"); });

@@ -13,14 +13,15 @@ import { StartHere } from "./landing/StartHere";
 import { CoachTeaser } from "./landing/CoachTeaser";
 import { useTaglish } from "../lib/lang";
 import type { LegalDoc } from "../lib/routes";
-import { FAQ } from "./landing/faq";
+import { faqFor } from "./landing/faq";
+import { useSiteInfo } from "../lib/siteInfo";
 import "./landing/landing.css";
 import "./landing/landing-bright.css";
 import "./landing/landing-v39.css";
 import "./landing/landing-daylight.css";
 import "./landing/landing-phone.css";
 
-// Home page: a hero with the listening pearl, the first five steps, a plain-language "What is a
+// Home page: a hero with the listening pearl, a seven-step start path, a plain-language "What is a
 // VA?" section for total beginners, the live interview coach shown as a call you can watch,
 // niches, tools, plans, honest answers to common questions and a closing portal of light.
 // Taglish help lines can be switched on or off.
@@ -94,6 +95,8 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
   const [pref, setPref] = useState<MotionPref>(getMotionPref());
   const motion = useMotion();
   const [taglish] = useTaglish();
+  const site = useSiteInfo();
+  const faq = faqFor(site.prices);
   const root = useRef<HTMLElement>(null);
   const heroScroll = useRef<((p: number) => void) | null>(null);
   useLuxe(root, motion, heroScroll);
@@ -142,7 +145,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
             <button className="lx-btn lx-btn-pearl" onClick={onAcademy} data-magnet>Start learning free <Arrow /></button>
             <button className="lx-btn lx-btn-glass" onClick={() => onCoach("practice")}><Icon name="play" size={15} /> Practise an interview</button>
           </div>
-          <a className="lx-start-link lx-in" style={{ "--d": "840ms" } as CSSProperties} href="#start">New to all this? See the 5 first steps <span aria-hidden="true">↓</span></a>
+          <a className="lx-start-link lx-in" style={{ "--d": "840ms" } as CSSProperties} href="#start">New to all this? Follow the 7 steps <span aria-hidden="true">↓</span></a>
         </div>
         <dl className="lx-stats lx-in" style={{ "--d": "900ms" } as CSSProperties}>
           {stats.map((s) => (
@@ -153,7 +156,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
         <div className="lx-cue" aria-hidden="true"><span className="lx-cue-line"><span /></span><small>Scroll</small></div>
       </section>
 
-      <StartHere onAcademy={onAcademy} onMicTest={onMicTest} onDemo={onDemo} onNiche={() => onTools("niche")} onRoadmap={() => onTools("roadmap")} />
+      <StartHere onAcademy={onAcademy} onMicTest={onMicTest} onDemo={onDemo} onNiche={() => onTools("niche")} onToolsDirectory={() => onTools("directory")} onMockProject={() => onTools("mock")} onPortfolio={() => onTools("portfolio")} onApply={() => onTools("sprint")} />
 
       {/* ---------- Niche marquee ---------- */}
       <section className="lx-marquee" data-scene="through" aria-label="VA specialisations you can learn" data-section>
@@ -277,7 +280,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
       <section className="lx-section lx-plans-sec" aria-labelledby="lx-plans-title" data-section>
         <div className="lx-head" data-rv>
           <h2 id="lx-plans-title">Start free. <span className="hl">Go Pro when you're ready.</span></h2>
-          <p>Pro is prepaid for 30 or 365 days. Pay by scanning our GCash, Maya or bank QR. Nothing renews automatically: when your days end you go back to Free, and you renew only if you want to.</p>
+          <p>Pro is prepaid for 30 or 365 days and paid with our GCash QR. We check each payment by hand before Pro switches on. Nothing renews automatically: when your days end you go back to Free, and you renew only if you want to.</p>
         </div>
         <div className="lx-plans">
           <article className="lx-plan" data-rv>
@@ -288,8 +291,8 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
           </article>
           <article className="lx-plan lx-plan-pro" data-rv style={{ "--d": "90ms" } as CSSProperties}>
             <h3 className="lx-plan-name">Pro membership</h3>
-            <p className="lx-plan-price"><strong>{pesos(PRO_PLAN.defaultPhp)}</strong> <small>{PRO_PLAN.cadence}</small></p>
-            <p className="lx-plan-alt">or {pesos(ANNUAL_PLAN.defaultPhp)} {ANNUAL_PLAN.cadence}, paid once</p>
+            <p className="lx-plan-price"><strong>{pesos(site.prices.monthly)}</strong> <small>{PRO_PLAN.cadence}</small></p>
+            <p className="lx-plan-alt">or {pesos(site.prices.annual)} {ANNUAL_PLAN.cadence}, paid once</p>
             <ul>{PRO_PLAN.features.map((f) => <li key={f}><Icon name="check" size={15} /> {f}</li>)}</ul>
             <button className="lx-btn lx-btn-pearl" onClick={onPlans} data-magnet>Compare plans <Arrow /></button>
           </article>
@@ -302,7 +305,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
           <h2 id="lx-faq-title">Questions beginners <span className="hl">ask first.</span></h2>
         </div>
         <div className="lx-faq">
-          {FAQ.map((item) => (
+          {faq.map((item) => (
             <details key={item.q} className="lx-faq-item">
               <summary>{item.q}<span className="lx-faq-icon" aria-hidden="true" /></summary>
               <p>{item.a}</p>
@@ -313,7 +316,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: FAQ.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+          mainEntity: faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
         })}</script>
       </section>
 

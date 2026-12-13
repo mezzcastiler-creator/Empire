@@ -3,8 +3,10 @@ import {
   DELETE_CONFIRMATION, authConfigured, checkPassword, deleteAccount, referralCode, registerAccount, requestPasswordReset,
   resendVerification, setNewPassword, signInAccount, signOutAccount, updateProfileName, type AuthSession, type PasswordStrength,
 } from "../lib/auth";
-import { PAYMENT_METHOD_LABELS, PLAN_CARDS, RENEWAL_NOTE, pesos } from "../lib/membership";
-import { QR_METHODS } from "../../shared/manual-pay";
+import { PLAN_CARDS, RENEWAL_NOTE, annualSavingsLine, pesos } from "../lib/membership";
+import { useSiteInfo } from "../lib/siteInfo";
+import { announceMembershipChange } from "../lib/useProAccess";
+import { formatReference } from "../../shared/manual-pay";
 import { QrPay, QrSubmissions, useQrSubmissions } from "./QrPay";
 import { useModalDialog } from "../lib/useModalDialog";
 import { Icon } from "./ui";
@@ -12,11 +14,11 @@ import { Icon } from "./ui";
 export type AccountTab = "signin" | "register" | "forgot" | "reset" | "plans" | "profile";
 export type AccountNotice = { kind: "error" | "ok" | "info"; text: string };
 type BillingState = { status: "active" | "inactive"; plan_id?: string; current_period_end?: string } | null;
+/** A card or e-wallet payment made through the old checkout, before v3.14. Kept as history. */
 type PaymentRow = { reference_number: string; plan_id: string; amount_php: number; status: string; payment_method: string | null; failure_message: string | null; created_at: string };
-type CheckoutWatch = { state: "idle" | "waiting" | "active" | "failed" | "timeout" | "cancelled"; reference?: string };
 
 const STATUS_LABEL: Record<string, string> = {
-  pending: "Waiting for payment",
+  pending: "Not completed",
   paid: "Paid",
   failed: "Failed",
   refunded: "Refunded",
@@ -24,12 +26,14 @@ const STATUS_LABEL: Record<string, string> = {
   not_completed: "Not completed",
 };
 
-const PAY_WITH: Record<string, string> = { gcash: "GCash", maya: "Maya", bank: "your bank app" };
+/** How the old checkout named payment methods. Only for showing history. */
+const OLD_METHODS: Record<string, string> = {
+  qrph: "QR Ph", gcash: "GCash", paymaya: "Maya", card: "Card", grab_pay: "GrabPay", shopeepay: "ShopeePay", dob: "Online banking", brankas: "Bank transfer", billease: "BillEase",
+};
 
-/** ["GCash", "Maya", "your bank app"] → "GCash, Maya or your bank app". */
-function listWords(words: string[]): string {
-  return words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} or ${words[words.length - 1]}`;
-}
+/** While a GCash payment waits for the owner's check, ask again this often (and whenever the tab comes back). */
+const PENDING_CHECK_MS = 30_000;
+const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-PH", { dateStyle: "long" });
 
 function nameOf(session: AuthSession): string {
   return (session.user.user_metadata?.full_name as string | undefined) || "";
@@ -51,17 +55,14 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const checkoutAttempt = useRef<{ planId: string; requestId: string } | null>(null);
   const [notice, setNotice] = useState<AccountNotice | null>(initialNotice);
   const [showResend, setShowResend] = useState(false);
   const [billing, setBilling] = useState<BillingState>(null);
   const [billingLoading, setBillingLoading] = useState(false);
-  const [prices, setPrices] = useState({ monthly: 399, annual: 3990 });
-  const [methods, setMethods] = useState<string[]>(["qrph"]);
-  const [checkoutReady, setCheckoutReady] = useState(false);
-  const [checkoutLoading, setCheckoutLoading] = useState(true);
-  const [qrReady, setQrReady] = useState(false);
-  const [qrMethodIds, setQrMethodIds] = useState<string[]>([]);
+  // Set when /api/billing-status could not answer. Then we say so, instead of showing "Free".
+  const [billingError, setBillingError] = useState("");
+  const site = useSiteInfo();
+  const prices = site.prices;
   const [qrPlan, setQrPlan] = useState<string | null>(null);
   const qrPanel = useRef<HTMLDivElement>(null);
   const [inviteCopied, setInviteCopied] = useState(false);
@@ -69,92 +70,30 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
   const [historyError, setHistoryError] = useState("");
   const [profileName, setProfileName] = useState(session ? nameOf(session) : "");
   const [deleteText, setDeleteText] = useState("");
-  const [watch, setWatch] = useState<CheckoutWatch>({ state: "idle" });
   const configured = authConfigured();
   const code = useMemo(() => session ? referralCode(session.user.id) : "", [session]);
   const isPro = billing?.status === "active";
-  // Pay by QR is used when PayMongo is not set up and the owner has added at least one QR code.
-  // The server lists the methods it accepts; the images come from the same shared file.
-  const qrMethods = useMemo(() => QR_METHODS.filter((method) => method.image && qrMethodIds.includes(method.id)), [qrMethodIds]);
-  const useQr = !checkoutReady && qrReady && qrMethods.length > 0;
-  const payReady = checkoutReady || useQr;
+  const payReady = site.payReady;
   const qr = useQrSubmissions(session, configured);
   const pendingQr = qr.rows?.filter((row) => row.status === "pending") ?? [];
+  const seenPending = useRef<Map<string, string> | null>(null);
 
   useEffect(() => { if (session) setProfileName(nameOf(session)); }, [session?.user.id]);
 
-  useEffect(() => {
-    fetch("/api/billing-plans")
-      .then((response) => response.json())
-      .then((data) => {
-        const monthly = Number(data?.plans?.["pro-monthly"]?.amountPhp);
-        const annual = Number(data?.plans?.["pro-annual"]?.amountPhp);
-        if (Number.isSafeInteger(monthly) && monthly > 0 && Number.isSafeInteger(annual) && annual > 0) setPrices({ monthly, annual });
-        if (Array.isArray(data?.paymentMethods) && data.paymentMethods.length) setMethods(data.paymentMethods.filter((item: unknown): item is string => typeof item === "string"));
-        setCheckoutReady(Boolean(data?.checkoutReady));
-        setQrReady(Boolean(data?.qr?.ready));
-        if (Array.isArray(data?.qr?.methods)) setQrMethodIds(data.qr.methods.filter((item: unknown): item is string => typeof item === "string"));
-      })
-      .catch(() => { setCheckoutReady(false); setQrReady(false); })
-      .finally(() => setCheckoutLoading(false));
-  }, []);
-
-  // Coming back from PayMongo. The success page alone never unlocks anything: we wait for the
-  // signed webhook to switch membership on, and only then say Pro is active.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const payment = params.get("payment");
-    const reference = params.get("reference") ?? undefined;
-    if (payment === "cancelled") setWatch({ state: "cancelled", reference });
-    if (payment === "success") setWatch({ state: "waiting", reference });
-    if (payment) {
-      params.delete("payment");
-      params.delete("reference");
-      const query = params.toString();
-      window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (watch.state !== "waiting" || !session) return;
-    let tries = 0;
-    let stopped = false;
-    const check = async () => {
-      tries += 1;
-      try {
-        const statusResponse = await fetch("/api/billing-status", { headers: { Authorization: `Bearer ${session.access_token}` } });
-        const status = await statusResponse.json().catch(() => ({}));
-        if (statusResponse.ok && status.status === "active") {
-          setBilling(status as BillingState);
-          setWatch((current) => ({ ...current, state: "active" }));
-          return;
-        }
-        if (watch.reference) {
-          const historyResponse = await fetch(`/api/billing-history?reference=${encodeURIComponent(watch.reference)}`, { headers: { Authorization: `Bearer ${session.access_token}` } });
-          const data = await historyResponse.json().catch(() => ({}));
-          if (data?.payments?.[0]?.status === "failed") { setWatch((current) => ({ ...current, state: "failed" })); return; }
-        }
-      } catch { /* try again on the next tick */ }
-      if (stopped) return;
-      if (tries >= 30) setWatch((current) => ({ ...current, state: "timeout" }));
-      else timer = window.setTimeout(check, 4000);
-    };
-    let timer = window.setTimeout(check, 1200);
-    return () => { stopped = true; window.clearTimeout(timer); };
-  }, [watch.state, watch.reference, session?.access_token]);
-
-  async function refreshBilling() {
+  async function refreshBilling(quiet = false) {
     if (!session || !configured) return;
-    setBillingLoading(true);
+    if (!quiet) setBillingLoading(true);
     try {
       const response = await fetch("/api/billing-status", { headers: { Authorization: `Bearer ${session.access_token}` } });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Membership status is temporarily unavailable.");
+      if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Your membership could not be checked right now.");
       setBilling(data as BillingState);
-    } catch {
-      setBilling(null);
+      setBillingError("");
+    } catch (error) {
+      // Keep whatever we knew before. Never fall back to "Free" just because the check failed.
+      setBillingError(error instanceof TypeError ? "We couldn't reach the server to check your membership." : error instanceof Error ? error.message : "Your membership could not be checked right now.");
     } finally {
-      setBillingLoading(false);
+      if (!quiet) setBillingLoading(false);
     }
   }
 
@@ -173,9 +112,41 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
   }
 
   useEffect(() => {
+    setBillingError("");
     if (session && configured) void refreshBilling();
     else setBilling(null);
   }, [session?.access_token, configured]);
+
+  // While a GCash payment waits for the owner's check, look again every 30 seconds and whenever
+  // this tab comes back into view, so an approval shows up without reloading the page.
+  const hasPending = pendingQr.length > 0;
+  useEffect(() => {
+    if (!hasPending || !session) return;
+    const check = () => { if (document.visibilityState === "visible") qr.reload(); };
+    const timer = window.setInterval(check, PENDING_CHECK_MS);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", check); window.removeEventListener("focus", check); };
+  }, [hasPending, session?.access_token]);
+
+  // When a payment we saw waiting is now approved or not approved, say so and refresh membership.
+  useEffect(() => {
+    if (!qr.rows) return;
+    const before = seenPending.current;
+    seenPending.current = new Map(qr.rows.filter((row) => row.status === "pending").map((row) => [row.id, row.reference_code]));
+    if (!before) return;
+    const decided = qr.rows.filter((row) => before.has(row.id) && row.status !== "pending");
+    if (!decided.length) return;
+    const approved = decided.find((row) => row.status === "approved");
+    const rejected = decided.find((row) => row.status === "rejected");
+    if (approved) {
+      setNotice({ kind: "ok", text: `Your GCash payment (Ref. No. ${formatReference(approved.reference_code)}) was approved. Pro is on.` });
+    } else if (rejected) {
+      setNotice({ kind: "error", text: `Your GCash payment (Ref. No. ${formatReference(rejected.reference_code)}) was not approved.${rejected.review_note ? ` ${rejected.review_note}` : ""}${site.supportEmail ? ` Questions: ${site.supportEmail}` : ""}` });
+    }
+    void refreshBilling(true);
+    announceMembershipChange();
+  }, [qr.rows]);
 
   useEffect(() => { if (tab === "profile" && session) { void loadHistory(); qr.reload(); } }, [tab, session?.access_token]);
 
@@ -255,42 +226,14 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
     }
   }
 
-  async function subscribe(planId: string) {
+  function choosePlan(planId: string) {
     if (!session) {
       go("register");
       setNotice({ kind: "info", text: "Create your free account or sign in first, so your Pro access is linked to you." });
       return;
     }
-    if (useQr) {
-      setNotice(null);
-      setQrPlan(planId);
-      return;
-    }
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setBusy(true);
     setNotice(null);
-    try {
-      if (!checkoutAttempt.current || checkoutAttempt.current.planId !== planId) {
-        checkoutAttempt.current = { planId, requestId: window.crypto.randomUUID() };
-      }
-      const response = await fetch("/api/create-checkout", {
-        method: "POST",
-        headers: { "content-type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ planId, requestId: checkoutAttempt.current.requestId }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || typeof data.checkoutUrl !== "string") {
-        checkoutAttempt.current = null;
-        throw new Error(data.error || "Secure checkout is not available yet. Please try again later.");
-      }
-      window.location.assign(data.checkoutUrl);
-    } catch (error) {
-      const offline = error instanceof TypeError;
-      setNotice({ kind: "error", text: offline ? "We couldn't reach the server. Check your internet connection and try again." : error instanceof Error ? error.message : "Could not open secure checkout." });
-      setBusy(false);
-      inFlight.current = false;
-    }
+    setQrPlan(planId);
   }
 
   async function saveName(event: FormEvent<HTMLFormElement>) {
@@ -344,6 +287,7 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
     await signOutAccount(session);
     onSessionChange(null);
     setBilling(null);
+    setBillingError("");
     go("signin");
     setNotice({ kind: "ok", text: "You have signed out." });
   }
@@ -352,7 +296,7 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
   const dialogRef = useRef<HTMLElement>(null);
   useModalDialog(dialogRef, onClose, ".account-link, .mobile-account-button");
 
-  const planButtonLabel = (planId: string, action: string) => busy ? "Opening checkout…" : checkoutLoading ? "Checking setup…" : !payReady ? "Pro checkout opens soon" : isPro ? `Renew: add ${planId === "pro-annual" ? 365 : 30} days` : action;
+  const planButtonLabel = (planId: string, action: string) => !site.loaded ? "Checking…" : !payReady ? "Payments open soon" : isPro ? `Renew: add ${planId === "pro-annual" ? 365 : 30} days` : action;
   const priceFor = (id: string) => id === "pro-monthly" ? prices.monthly : id === "pro-annual" ? prices.annual : 0;
   const heading = tab === "reset" ? "Choose a new password." : tab === "forgot" ? "Reset your password." : session ? (tab === "profile" ? "Your profile." : "Welcome to your studio.") : tab === "register" ? "Create your account." : tab === "plans" ? "Choose your next step." : "Your next chapter starts here.";
   const showAuthForms = (!session && (tab === "signin" || tab === "register" || tab === "forgot")) || (tab === "reset" && session);
@@ -367,16 +311,6 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
           <h2 id="account-title">{heading}</h2>
           <p>{session ? "Your membership, profile and payments in one place." : "Save your learning journey and keep your membership in one place."}</p>
         </div>
-
-        {watch.state !== "idle" && <div className={`account-checkout-watch is-${watch.state}`} role="status">
-          {watch.state === "waiting" && (session
-            ? <><span className="account-spinner" aria-hidden="true" /><div><b>Confirming your payment with PayMongo…</b><p>This usually takes a few seconds. Pro switches on only after PayMongo's signed confirmation reaches our server. You can keep this window open.</p></div></>
-            : <div><b>Sign in to see your payment status.</b><p>Your payment is linked to the account you used at checkout{watch.reference ? ` (reference ${watch.reference})` : ""}.</p></div>)}
-          {watch.state === "active" && <div><b>Payment confirmed. Pro is active.</b><p>{billing?.current_period_end ? `Your access runs until ${new Date(billing.current_period_end).toLocaleDateString("en-PH", { dateStyle: "long" })}.` : "Enjoy the full studio."}</p></div>}
-          {watch.state === "failed" && <div><b>The payment did not go through.</b><p>Nothing was charged for Pro and your account is unchanged. You can try again with another method.</p></div>}
-          {watch.state === "timeout" && <div><b>We haven't received PayMongo's confirmation yet.</b><p>Some QR Ph and bank payments take longer. Check again in a few minutes{watch.reference ? `, and keep reference ${watch.reference}` : ""}. If money left your account but Pro is still off after an hour, contact support with that reference.</p><button className="account-text-button" onClick={() => setWatch((current) => ({ ...current, state: "waiting" }))}>Check again</button></div>}
-          {watch.state === "cancelled" && <div><b>Checkout was cancelled.</b><p>No payment was taken and nothing changed on your account. You can pick a plan again whenever you're ready.</p></div>}
-        </div>}
 
         {notice && <div className={`account-notice ${notice.kind}`} role={notice.kind === "error" ? "alert" : "status"}>{notice.text}{showResend && <button className="account-text-button" type="button" onClick={resend} disabled={busy}>Resend confirmation email</button>}</div>}
 
@@ -400,11 +334,17 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
 
         {session && tab !== "reset" && (
           <div className="account-signed-in">
-            {qr.isAdmin && onAdmin && <button className="account-admin-link" type="button" onClick={() => { onClose(); onAdmin(); }}><Icon name="shield" size={16} /><span><b>Review QR payments</b><small>Only you see this, as the site owner.</small></span><Icon name="arrow" size={15} /></button>}
+            {qr.isAdmin && onAdmin && <button className="account-admin-link" type="button" onClick={() => { onClose(); onAdmin(); }}><Icon name="shield" size={16} /><span><b>Review GCash payments</b><small>Only you see this, as the site owner.</small></span><Icon name="arrow" size={15} /></button>}
             <div className="account-user-row"><span className="account-avatar" aria-hidden="true">{nameOf(session).slice(0, 1).toUpperCase() || session.user.email?.slice(0, 1).toUpperCase() || "U"}</span><span><b>{nameOf(session) || "Your account"}</b><small>{session.user.email}</small></span><span className="account-status-chip">Signed in</span></div>
             <div className="account-membership-status">
               <span className="membership-orbit" aria-hidden="true">✦</span>
-              <div><small>Your membership</small><b>{billingLoading ? "Checking access…" : isPro ? (billing?.plan_id === "pro-annual" ? "Pro for 365 days" : "Pro for 30 days") : "Free Studio"}</b><span>{isPro && billing?.current_period_end ? `Access until ${new Date(billing.current_period_end).toLocaleDateString("en-PH", { dateStyle: "long" })}. Renew manually any time.` : billing?.current_period_end ? `Your Pro access ended on ${new Date(billing.current_period_end).toLocaleDateString("en-PH", { dateStyle: "long" })}.` : "Upgrade whenever you're ready."}</span></div>
+              <div aria-live="polite"><small>Your membership</small>
+                {billingLoading && !billing ? <><b>Checking access…</b><span>One moment.</span></>
+                  : billingError && !billing ? <><b>We couldn't check your membership</b><span>{billingError} Any paid days you have are not affected. <button className="account-text-button inline" type="button" onClick={() => refreshBilling()}>Check again</button></span></>
+                  : <><b>{isPro ? (billing?.plan_id === "pro-annual" ? "Pro for 365 days" : "Pro for 30 days") : "Free Studio"}</b>
+                    <span>{isPro && billing?.current_period_end ? `Access until ${longDate(billing.current_period_end)}. Nothing renews automatically: pay again any time to add days.` : billing?.current_period_end ? `Your Pro access ended on ${longDate(billing.current_period_end)}.` : pendingQr.length ? "Your GCash payment is waiting for our check. Pro switches on when we approve it." : "Upgrade whenever you're ready."}
+                      {billingError && <> <button className="account-text-button inline" type="button" onClick={() => refreshBilling()}>Check again</button></>}</span></>}
+              </div>
               <span className={`account-state-dot ${isPro ? "active" : ""}`} />
             </div>
             <div className="account-tabs account-tabs-signed" role="tablist">
@@ -421,15 +361,23 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
               <button className="v35-btn v35-btn-ghost" type="submit" disabled={busy || profileName.trim() === nameOf(session)}>Save name</button>
             </form>
             <section className="account-history" aria-labelledby="history-title">
-              <h3 id="history-title">Payment history</h3>
-              {qr.rows && <QrSubmissions rows={qr.rows} methods={QR_METHODS} />}
-              {historyError ? (!qr.rows?.length && <p className="account-muted">{historyError}</p>) : history === null ? <p className="account-muted">Loading…</p> : history.length === 0 ? (!qr.rows?.length && <p className="account-muted">No payments yet.</p>) : (
+              <div className="account-history-head">
+                <h3 id="history-title">Payment history</h3>
+                <button className="account-text-button" type="button" onClick={() => { qr.reload(); void loadHistory(); void refreshBilling(true); }}>Check again</button>
+              </div>
+              {qr.error && <p className="account-muted" role="status">{qr.error} {qr.rows ? "Showing what we loaded before." : ""}</p>}
+              {qr.rows && <QrSubmissions rows={qr.rows} />}
+              {qr.rows && !qr.rows.length && !history?.length && <p className="account-muted">No payments yet.</p>}
+              {history && history.length > 0 && <>
+                <h4 className="account-history-sub">Earlier card and e-wallet payments</h4>
                 <ul>{history.map((row) => <li key={row.reference_number}>
-                  <span><b>{row.plan_id === "pro-annual" ? "Pro for 365 days" : "Pro for 30 days"}</b><small>{new Date(row.created_at).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" })} · {row.reference_number}{row.payment_method ? ` · ${PAYMENT_METHOD_LABELS[row.payment_method]?.split(" (")[0] ?? row.payment_method}` : ""}</small>{row.failure_message && <small className="account-fail">{row.failure_message}</small>}</span>
+                  <span><b>{row.plan_id === "pro-annual" ? "Pro for 365 days" : "Pro for 30 days"}</b><small>{new Date(row.created_at).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" })} · {row.reference_number}{row.payment_method ? ` · ${OLD_METHODS[row.payment_method] ?? row.payment_method}` : ""}</small>{row.failure_message && <small className="account-fail">{row.failure_message}</small>}</span>
                   <span className={`account-pay-status is-${row.status}`}>{STATUS_LABEL[row.status] ?? row.status}</span>
                   <strong>{pesos(row.amount_php)}</strong>
                 </li>)}</ul>
-              )}
+              </>}
+              {historyError && !qr.rows && <p className="account-muted">{historyError}</p>}
+              {site.supportEmail && <p className="account-muted">Questions about a payment or a refund? Email <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> with your GCash Ref. No.</p>}
             </section>
             <div className="account-invite-card"><div><small>Invite a friend</small><b>Learn together.</b><span>Your invite code: <strong>{code}</strong></span></div><button onClick={inviteFriends}>{inviteCopied ? "Copied!" : "Share invite"}<Icon name="arrow" size={15} /></button></div>
             <button className="account-logout" onClick={logout}>Sign out</button>
@@ -446,19 +394,20 @@ export function AccountCenter({ session, onSessionChange, onClose, initialTab = 
 
         {(tab === "plans" || (session && tab !== "profile" && tab !== "reset")) && (
           <div className="account-plans">
-            <div className="account-plans-heading"><small>MEMBERSHIP</small><h3>Free to start. Pro when you're ready.</h3><p>{useQr ? `Scan our QR with ${listWords(qrMethods.map((method) => PAY_WITH[method.id]))}. Pro switches on once we confirm your payment, usually within the day.` : checkoutReady ? "Pro switches on only after PayMongo confirms your payment." : "Pro switches on only after your payment is confirmed."}{onComparePlans && <> <button className="account-text-button inline" onClick={() => { onClose(); onComparePlans(); }}>Compare Free and Pro</button></>}</p></div>
+            <div className="account-plans-heading"><small>MEMBERSHIP</small><h3>Free to start. Pro when you're ready.</h3><p>Pay once with GCash. We check each payment by hand and switch Pro on when we find it, usually within the day. Nothing renews automatically.{onComparePlans && <> <button className="account-text-button inline" onClick={() => { onClose(); onComparePlans(); }}>Compare Free and Pro</button></>}</p></div>
             <div className="account-plan-grid">
-              {PLAN_CARDS.map((plan) => <article className={`account-plan ${plan.featured ? "featured" : ""}`} key={plan.id}>
-                {plan.featured && <span className="account-plan-ribbon">Most chosen</span>}
+              {PLAN_CARDS.map((plan) => <article className={`account-plan${plan.id === "pro-monthly" ? " featured" : ""}`} key={plan.id}>
                 <h4>{plan.name}</h4><p>{plan.description}</p><div className="account-plan-price">{pesos(priceFor(plan.id))}<small>{plan.cadence}</small></div>
+                {plan.id === "pro-annual" && annualSavingsLine(prices) && <small className="account-plan-save">{annualSavingsLine(prices)}</small>}
                 <ul>{plan.features.map((feature) => <li key={feature}><Icon name="check" size={14} />{feature}</li>)}</ul>
-                {plan.id === "free" ? <button className="account-plan-button free-plan" onClick={onClose}>{plan.action}</button> : <button className="account-plan-button" aria-pressed={useQr ? qrPlan === plan.id : undefined} disabled={busy || checkoutLoading || !payReady} onClick={() => subscribe(plan.id)}>{planButtonLabel(plan.id, plan.action)}<Icon name="arrow" size={14} /></button>}
+                {plan.id === "free" ? <button className="account-plan-button free-plan" onClick={onClose}>{plan.action}</button> : <button className="account-plan-button" aria-pressed={qrPlan === plan.id} disabled={!site.loaded || !payReady} onClick={() => choosePlan(plan.id)}>{planButtonLabel(plan.id, plan.action)}<Icon name="arrow" size={14} /></button>}
               </article>)}
             </div>
-            {pendingQr.length > 0 && <div className="account-notice info" role="status">Your {pendingQr.length === 1 ? "payment" : `${pendingQr.length} payments`} ({pendingQr.map((row) => row.reference_code).join(", ")}) {pendingQr.length === 1 ? "is" : "are"} waiting for review. Pro switches on as soon as {pendingQr.length === 1 ? "it is" : "they are"} confirmed.</div>}
-            {useQr && session && qrPlan && <div ref={qrPanel}><QrPay key={qrPlan} session={session} planId={qrPlan} amountPhp={priceFor(qrPlan)} methods={qrMethods} onClose={() => setQrPlan(null)} onSubmitted={qr.reload} /></div>}
-            {!payReady && !checkoutLoading && <NotOpenYet checkout />}
-            <div className="account-payment-methods"><small>How you can pay</small><div>{useQr ? qrMethods.map((method) => <span key={method.id}>{/QR/.test(method.label) ? method.label : `${method.label} QR`}</span>) : methods.map((method) => <span key={method}>{PAYMENT_METHOD_LABELS[method] ?? method}</span>)}</div><p>{RENEWAL_NOTE}</p></div>
+            {pendingQr.length > 0 && <div className="account-notice info" role="status">Your {pendingQr.length === 1 ? "payment" : `${pendingQr.length} payments`} (Ref. No. {pendingQr.map((row) => formatReference(row.reference_code)).join(", ")}) {pendingQr.length === 1 ? "is" : "are"} waiting for our check. Pro switches on as soon as we approve {pendingQr.length === 1 ? "it" : "them"}. This window checks again by itself. <button className="account-text-button inline" type="button" onClick={() => { qr.reload(); void refreshBilling(true); }}>Check now</button></div>}
+            {session && qrPlan && payReady && <div ref={qrPanel}><QrPay key={qrPlan} session={session} planId={qrPlan} amountPhp={priceFor(qrPlan)} supportEmail={site.supportEmail} onClose={() => setQrPlan(null)} onSubmitted={qr.reload} /></div>}
+            {site.loaded && site.failed && <div className="account-setup-checklist"><b>We couldn't load prices and payment details.</b><p>Check your internet connection, then close and open this window again. Prices shown are the usual ones.</p></div>}
+            {site.loaded && !site.failed && !payReady && <NotOpenYet checkout />}
+            <div className="account-payment-methods"><small>How paying works</small><div><span>GCash QR only</span><span>One payment, no auto-renew</span><span>Checked by hand</span></div><p>{RENEWAL_NOTE}</p>{site.supportEmail && <p>Need help? Email <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.</p>}</div>
           </div>
         )}
       </section>
@@ -478,7 +427,7 @@ function PasswordMeter({ strength }: { strength: PasswordStrength }) {
 // (which setting is missing and where to add it) live at /setup-check, not in front of customers.
 function NotOpenYet({ checkout = false }: { checkout?: boolean }) {
   return <div className="account-setup-checklist">
-    <b>{checkout ? "Pro checkout opens soon." : "Accounts open soon."}</b>
-    <p>{checkout ? "Payments are not switched on yet, so nothing can be bought today. Free lessons and every career tool already work." : "Sign-up is not switched on yet. Free lessons and tools work without an account."}</p>
+    <b>{checkout ? "Pro payments open soon." : "Accounts open soon."}</b>
+    <p>{checkout ? "GCash payments are not switched on yet, so nothing can be bought today. Please don't send money yet. Free lessons and every career tool already work." : "Sign-up is not switched on yet. Free lessons and tools work without an account."}</p>
   </div>;
 }

@@ -1,8 +1,9 @@
-// Owner self-check for a deployment (Netlify or Cloudflare): are sign-up and payments wired correctly?
-// It reports only states and plain hints. It never returns a key, a secret or part of one.
+// Owner self-check for a deployment (Netlify or Cloudflare): are sign-up and GCash payments wired
+// correctly? It reports only states and plain hints. It never returns a key, a secret or part of one.
 
 import { redeployHint, settingsPlace } from "./hosting";
-import { enabledQrMethods, QR_METHODS } from "../../shared/manual-pay";
+import { supportEmail } from "./support";
+import { GCASH, type GcashQr } from "../../shared/manual-pay";
 
 type Env = Record<string, string | undefined>;
 
@@ -20,13 +21,13 @@ export interface SetupCheck {
 export interface SetupReport {
   accountsReady: boolean;
   paymentsReady: boolean;
-  paymentMode: "test" | "live" | "qr" | "none";
+  /** "gcash" once members can pay the owner's GCash QR; PayMongo was removed in v3.14. */
+  paymentMode: "gcash" | "none";
   checks: SetupCheck[];
 }
 
-const WEBHOOK_PATH = "/api/paymongo-webhook";
-const REQUIRED_EVENT = "checkout_session.payment.paid";
-const RECOMMENDED_EVENTS = ["payment.failed", "payment.refund.updated"];
+/** Settings from the removed PayMongo checkout. They are never read; the check asks the owner to delete them. */
+export const PAYMONGO_LEFTOVERS = ["PAYMONGO_SECRET_KEY", "PAYMONGO_WEBHOOK_SECRET", "PAYMONGO_PAYMENT_METHOD_TYPES"];
 
 /** What kind of Supabase key a value looks like, read from its format only (never verified, never echoed). */
 export function supabaseKeyKind(value: string | undefined): "missing" | "anon" | "service" | "unknown" {
@@ -46,13 +47,6 @@ export function supabaseKeyKind(value: string | undefined): "missing" | "anon" |
   return "unknown";
 }
 
-export function paymongoKeyMode(value: string | undefined): "test" | "live" | "missing" | "wrong" {
-  if (!value) return "missing";
-  if (value.startsWith("sk_test_")) return "test";
-  if (value.startsWith("sk_live_")) return "live";
-  return "wrong";
-}
-
 const trimSlash = (value: string | undefined) => value?.trim().replace(/\/+$/, "") ?? "";
 
 async function probe(fetchImpl: typeof fetch, url: string, init: RequestInit): Promise<{ status: number; body: unknown }> {
@@ -69,7 +63,7 @@ export async function runSetupCheck(
   env: Env,
   siteOrigin: string,
   fetchImpl: typeof fetch = fetch,
-  qrMethodIds: string[] = enabledQrMethods().map((method) => method.id),
+  qr: GcashQr = GCASH,
 ): Promise<SetupReport> {
   const checks: SetupCheck[] = [];
   const place = settingsPlace(env);
@@ -177,91 +171,45 @@ export async function runSetupCheck(
     }
   }
 
-  // ---- Payments by QR (owner approves each one) ----
-  let qrReady = false;
-  const qrLabels = QR_METHODS.filter((method) => qrMethodIds.includes(method.id)).map((method) => method.label);
-  if (qrLabels.length) {
-    add("payments", "qr-methods", "ok", `QR payments are on: ${qrLabels.join(", ")}`,
-      "Members pay your QR and send the reference number. Check each one in your own app, then approve it at /admin. Pro turns on only after you approve.");
-    if (schemaOk) {
-      const headers = { apikey: service!, Authorization: `Bearer ${service}` };
-      const table = await probe(fetchImpl, `${serverUrl}/rest/v1/manual_payments?select=id&limit=1`, { method: "HEAD", headers });
-      const admins = await probe(fetchImpl, `${serverUrl}/rest/v1/site_admins?select=user_id&limit=1`, { headers });
-      if (table.status !== 200 || admins.status !== 200) {
-        add("payments", "qr-database", "fix", "The QR payment tables are not set up", "In Supabase, SQL Editor, run supabase/schema.sql again. It is safe to run more than once and keeps existing members.");
-      } else if (!Array.isArray(admins.body) || admins.body.length === 0) {
-        add("payments", "qr-admin", "missing", "No admin account yet", "Sign up on the site with your own email, then add that account to the site_admins table (docs/QR-PAYMENTS.md shows how). Only admins can approve payments.");
-      } else {
-        qrReady = true;
-        add("payments", "qr-admin", "ok", "An admin can approve payments", "Open /admin while signed in to review payments.");
-      }
-    }
+  // ---- Payments: the owner's GCash QR only, each payment approved by the owner ----
+  const qrSet = Boolean(qr.image.trim() && qr.accountName.trim());
+  if (qrSet) {
+    add("payments", "gcash-qr", "ok", "Your GCash QR is set",
+      `Members scan ${qr.image} and check that GCash shows ${qr.accountName} before they pay. They send the 13-digit Ref. No.; you find it in your GCash app and approve it at /admin. Pro turns on only after you approve.`);
   } else {
-    add("payments", "qr-methods", "info", "QR payments are off", "Add your GCash, Maya or bank QR image (docs/QR-PAYMENTS.md) to take payments without a payment provider.");
+    add("payments", "gcash-qr", "missing", "Your GCash QR is not set", "Put your GCash QR image in public/pay/ and its path and recipient name in shared/manual-pay.ts (docs/QR-PAYMENTS.md).");
   }
 
-  // ---- Payments (PayMongo) ----
-  const mode = paymongoKeyMode(env.PAYMONGO_SECRET_KEY?.trim());
-  const webhookSecret = env.PAYMONGO_WEBHOOK_SECRET?.trim();
-  const paymongoOptional = qrLabels.length > 0 && mode === "missing" && !webhookSecret;
-  if (paymongoOptional) {
-    add("payments", "paymongo-key", "info", "PayMongo is off (optional)", "Not needed while you take QR payments. Add PAYMONGO_SECRET_KEY and PAYMONGO_WEBHOOK_SECRET only if you want automatic checkout later.");
-  } else if (mode === "missing") {
-    add("payments", "paymongo-key", "missing", "PAYMONGO_SECRET_KEY is missing", `Add your PayMongo test secret key (it starts with sk_test_) as a secret in ${place}.`);
-  } else if (mode === "wrong") {
-    add("payments", "paymongo-key", "fix", "PAYMONGO_SECRET_KEY is not a secret key", "Use the key that starts with sk_test_ (for testing) or sk_live_. The pk_ key is the public one and will not work here.");
-  } else if (mode === "live") {
-    add("payments", "paymongo-key", "warn", "PayMongo is in LIVE mode", "Real money will be charged. Test first with the sk_test_ key and its own webhook, then switch.");
-  } else {
-    add("payments", "paymongo-key", "ok", "PayMongo test key is set", "Test payments will not charge real money.");
-  }
-
-  if (paymongoOptional) {
-    // QR payments are in use; no PayMongo settings are expected.
-  } else if (!webhookSecret) {
-    add("payments", "webhook-secret", "missing", "PAYMONGO_WEBHOOK_SECRET is missing", `Create the webhook (see below) and paste its signing secret (starts with whsk_) as a secret in ${place}.`);
-  } else if (!webhookSecret.startsWith("whsk_")) {
-    add("payments", "webhook-secret", "fix", "PAYMONGO_WEBHOOK_SECRET does not look right", "It is the webhook's own secret and starts with whsk_. It is not the sk_ key.");
-  }
-
-  let webhookOk = false;
-  if (mode === "test" || mode === "live") {
-    const auth = `Basic ${Buffer.from(`${env.PAYMONGO_SECRET_KEY!.trim()}:`).toString("base64")}`;
-    const list = await probe(fetchImpl, "https://api.paymongo.com/v1/webhooks", { headers: { Authorization: auth, accept: "application/json" } });
-    if (list.status === 401) {
-      add("payments", "webhook", "fix", "PayMongo rejected the secret key", "Copy the secret key again from the PayMongo dashboard, Developers, API keys.");
-    } else if (list.status !== 200) {
-      add("payments", "webhook", "warn", "Could not read your PayMongo webhooks right now", "Try the check again in a minute.");
+  let adminOk = false;
+  if (schemaOk) {
+    const headers = { apikey: service!, Authorization: `Bearer ${service}` };
+    const table = await probe(fetchImpl, `${serverUrl}/rest/v1/manual_payments?select=id&limit=1`, { method: "HEAD", headers });
+    const ledger = await probe(fetchImpl, `${serverUrl}/rest/v1/membership_grants?select=id&limit=1`, { method: "HEAD", headers });
+    const admins = await probe(fetchImpl, `${serverUrl}/rest/v1/site_admins?select=user_id&limit=1`, { headers });
+    if (table.status !== 200 || ledger.status !== 200 || admins.status !== 200) {
+      add("payments", "qr-database", "fix", "The GCash payment tables are missing or from an older version", "In Supabase, SQL Editor, run supabase/schema.sql again. It is safe to run more than once and keeps existing members, memberships and payments.");
+    } else if (!Array.isArray(admins.body) || admins.body.length === 0) {
+      add("payments", "qr-admin", "missing", "No admin account yet", "Sign up on the site with your own email, then add that account to the site_admins table (docs/QR-PAYMENTS.md shows how). Only admins can approve payments.");
     } else {
-      type Hook = { attributes?: { url?: string; events?: string[]; status?: string; secret_key?: string } };
-      const hooks = (((list.body as { data?: Hook[] } | null)?.data) ?? []).map((hook) => hook.attributes ?? {});
-      const ours = hooks.filter((hook) => {
-        try { return new URL(hook.url ?? "").pathname.replace(/\/+$/, "") === WEBHOOK_PATH; } catch { return false; }
-      });
-      const here = ours.find((hook) => { try { return new URL(hook.url!).origin === siteOrigin; } catch { return false; } });
-      const expected = `${siteOrigin}${WEBHOOK_PATH}`;
-      if (!ours.length) {
-        add("payments", "webhook", "fix", "No PayMongo webhook points to this site",
-          `In PayMongo, Developers, Webhooks, add ${expected} with the event ${REQUIRED_EVENT} (also ${RECOMMENDED_EVENTS.join(" and ")}).`);
-      } else if (!here) {
-        const hosts = [...new Set(ours.map((hook) => { try { return new URL(hook.url!).host; } catch { return "?"; } }))].join(", ");
-        add("payments", "webhook", "fix", "The webhook points to a different site address",
-          `It points to ${hosts}. Add one for ${expected}. Each site address needs its own webhook.`);
-      } else if (here.status && here.status !== "enabled") {
-        add("payments", "webhook", "fix", "The webhook is turned off", "Enable it in PayMongo, Developers, Webhooks.");
-      } else if (!(here.events ?? []).includes(REQUIRED_EVENT)) {
-        add("payments", "webhook", "fix", `The webhook does not send ${REQUIRED_EVENT}`, "Without this event Pro is never switched on after a payment. Edit the webhook and add it.");
-      } else if (webhookSecret && here.secret_key && here.secret_key !== webhookSecret) {
-        add("payments", "webhook", "fix", "PAYMONGO_WEBHOOK_SECRET belongs to a different webhook",
-          `Copy the signing secret of the webhook for ${expected} into ${place}, then redeploy. Every payment is rejected until it matches.`);
-      } else {
-        webhookOk = Boolean(webhookSecret?.startsWith("whsk_"));
-        const missingEvents = RECOMMENDED_EVENTS.filter((event) => !(here.events ?? []).includes(event));
-        add("payments", "webhook", missingEvents.length ? "warn" : "ok", "The webhook for this site is ready",
-          missingEvents.length ? `Payments will work. Also add ${missingEvents.join(" and ")} so failed payments and refunds show correctly.` : "Signed payment events will reach this site.");
-      }
+      adminOk = true;
+      add("payments", "qr-admin", "ok", "An admin can approve payments", "Open /admin while signed in to review payments.");
     }
   }
+
+  const support = supportEmail(env);
+  if (support) {
+    add("payments", "support-email", "ok", "Members can email you", `${support} is shown on the pay panel and on the Privacy, Terms and Refunds pages.`);
+  } else {
+    add("payments", "support-email", "missing", "No support email yet",
+      `Add VITE_SUPPORT_EMAIL (a real inbox you check) in ${place}, ${redeployHint(env)}. GCash payments stay closed until it is set, so every paying member can ask for help or a refund.`);
+  }
+
+  const leftovers = PAYMONGO_LEFTOVERS.filter((name) => env[name]?.trim());
+  if (leftovers.length) {
+    add("payments", "paymongo-leftover", "warn", "Old PayMongo settings are still saved",
+      `PayMongo was removed in v3.14 and these are never used: ${leftovers.join(", ")}. Delete them in ${place}. If you no longer use that PayMongo account, also roll the key in PayMongo.`);
+  }
+  const qrReady = qrSet && adminOk && Boolean(support);
 
   // ---- Optional AI ----
   if (!env.GEMINI_API_KEY) {
@@ -274,8 +222,6 @@ export async function runSetupCheck(
 
   const accountsReady = missingAccountVars.length === 0 && authReachable && schemaOk && !checks.some((c) => c.area === "accounts" && c.state === "fix");
   const noFixes = !checks.some((c) => (c.area === "payments" || c.area === "safety") && c.state === "fix");
-  const paymongoReady = accountsReady && webhookOk && noFixes;
-  const paymentsReady = paymongoReady || (accountsReady && qrReady && noFixes);
-  const paymentMode = paymongoReady && (mode === "test" || mode === "live") ? mode : paymentsReady ? "qr" : "none";
-  return { accountsReady, paymentsReady, paymentMode, checks };
+  const paymentsReady = accountsReady && qrReady && noFixes;
+  return { accountsReady, paymentsReady, paymentMode: paymentsReady ? "gcash" : "none", checks };
 }

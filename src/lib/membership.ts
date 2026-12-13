@@ -1,6 +1,6 @@
-// One description of Free vs Pro for every screen (account dialog, Academy membership tab,
-// comparison page). Prices shown here are defaults; the live price comes from /api/billing-plans.
-// What a plan can open is decided on the server, never by this file.
+// One description of Free vs Pro for every screen (account dialog, landing page, comparison page).
+// Prices here are only the defaults: every screen shows the server's price from /api/billing-plans
+// (src/lib/siteInfo.ts). What a plan can open is decided on the server, never by this file.
 
 export interface PlanCard {
   id: "free" | "pro-monthly" | "pro-annual";
@@ -10,7 +10,6 @@ export interface PlanCard {
   description: string;
   features: string[];
   action: string;
-  featured?: boolean;
 }
 
 export const PLAN_CARDS: PlanCard[] = [
@@ -43,7 +42,6 @@ export const PLAN_CARDS: PlanCard[] = [
       "Live Interview Copilot based on your reviewed profile",
     ],
     action: "Get 30 days",
-    featured: true,
   },
   {
     id: "pro-annual",
@@ -51,7 +49,7 @@ export const PLAN_CARDS: PlanCard[] = [
     defaultPhp: 3990,
     cadence: "/ 365 days",
     description: "The same Pro access, paid once for the whole year.",
-    features: ["Everything in Pro", "365 days of access from the day your payment is confirmed", "About 2 months free compared with paying monthly", "You decide if and when to renew"],
+    features: ["Everything in Pro · 30 days", "365 days of access, counted from the day we approve your payment", "One payment, no automatic renewal"],
     action: "Get 365 days",
   },
 ];
@@ -71,7 +69,7 @@ export const COMPARISON: ComparisonRow[] = [
   { feature: "30-day beginner roadmap", free: "yes", pro: "yes" },
   { feature: "Start Here: Zero to Your First VA Client (18 lessons)", free: "sample", pro: "yes", note: "Free: first 3 lessons and the full outline" },
   { feature: "Niche learning paths (34 paths, 88 lessons)", free: "sample", pro: "yes", note: "Free: 1 sample lesson per niche" },
-  { feature: "Full 15-part niche guides", free: "sample", pro: "yes", note: "Free: outline and first parts" },
+  { feature: "Full 15-part niche guide: Graphic Design VA", free: "sample", pro: "yes", note: "Free: outline and first parts. The other niches have lessons, not a full guide yet" },
   { feature: "Template vault (31 templates)", free: "sample", pro: "yes", note: "Free: 3 starter templates" },
   { feature: "Career tools (all 16)", free: "yes", pro: "yes", note: "Saved on your device" },
   { feature: "Mock client projects", free: "sample", pro: "yes", note: "Free: 2 projects" },
@@ -82,23 +80,17 @@ export const COMPARISON: ComparisonRow[] = [
   { feature: "Microphone and speech test", free: "yes", pro: "yes" },
   { feature: "Scripted interview demo", free: "yes", pro: "yes" },
   { feature: "Live Interview Copilot with your own profile", free: "no", pro: "yes" },
-  { feature: "Cloud progress sync across devices", free: "no", pro: "yes", note: "Needs an account" },
+  { feature: "Lesson progress saved to your account (other devices)", free: "yes", pro: "yes", note: "Needs a free account" },
 ];
 
 export const RENEWAL_NOTE =
-  "Pro is prepaid for 30 or 365 days. Every payment (GCash, Maya, bank or QR) is a one-time payment, so nothing is charged automatically. When your access ends you go back to Free, and you can renew any time by paying again. Renewing early adds the new days to the end of your current access.";
+  "Pro is prepaid for 30 or 365 days and paid once by GCash. Nothing is charged automatically and there is no subscription to cancel. When your days end you go back to Free and keep your free features and saved progress. To renew, pay again any time: paying early adds the new days after your current end date.";
 
-export const PAYMENT_METHOD_LABELS: Record<string, string> = {
-  qrph: "QR Ph (GCash, Maya, GoTyme and bank apps that scan QR Ph)",
-  gcash: "GCash",
-  paymaya: "Maya",
-  card: "Credit or debit card",
-  grab_pay: "GrabPay",
-  shopeepay: "ShopeePay",
-  dob: "Direct online banking (banks PayMongo supports)",
-  brankas: "Bank transfer via Brankas",
-  billease: "BillEase",
-};
+/** "Saves ₱798 compared with twelve 30-day passes", or nothing when the yearly price saves nothing. */
+export function annualSavingsLine(prices: { monthly: number; annual: number }): string | null {
+  const saved = prices.monthly * 12 - prices.annual;
+  return saved > 0 ? `Saves ${pesos(saved)} compared with twelve 30-day passes` : null;
+}
 
 export function pesos(amount: number): string {
   return `₱${amount.toLocaleString("en-PH")}`;

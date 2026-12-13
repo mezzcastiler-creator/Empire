@@ -57,3 +57,22 @@
   .admin-pay-card { padding: 14px; }
   .admin-pay-card dl > div { grid-template-columns: 78px minmax(0, 1fr); }
 }
+
+/* v3.14: search, confirm-before-approve checklist, refunds. */
+.admin-pay-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.admin-pay-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-pay-search input { flex: 1 1 220px; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink); background: #fff; font: inherit; font-size: 16px; }
+.admin-pay-search-go, .admin-pay-ghost { min-height: 46px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--accent-ink); background: #fff; font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+.admin-pay-search .admin-pay-link { min-height: 44px; padding: 0 6px; }
+.admin-pay-small { margin: 0; color: var(--ink-3); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-pay-box { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--pearl); }
+.admin-pay-box-title { margin: 0; color: var(--ink); font-size: 14.5px; font-weight: 800; }
+.admin-pay-box label { font-size: 14px; font-weight: 700; }
+.admin-pay-box input:not([type="checkbox"]) { min-height: 48px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 12px; font: inherit; font-size: 16px; }
+.admin-pay-box .admin-pay-actions { align-items: center; }
+.admin-pay-box .admin-pay-link { min-height: 44px; padding: 0 10px; }
+.admin-pay-check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 600 !important; line-height: 1.45; overflow-wrap: anywhere; }
+.admin-pay-check input { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: #1f7a5a; }
+.admin-pay-check .admin-pay-ref { font-size: 14.5px; }
+.admin-pay-approve:disabled { opacity: 0.5; cursor: not-allowed; }
+.admin-pay-chip.is-refunded { color: #7a5a14; background: #fbf2dc; }

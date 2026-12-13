@@ -1,5 +1,7 @@
 # InterviewMate AI — account and payment activation
 
+> **Outdated since v3.14 (December 2026): PayMongo was removed.** Payments are now by the owner's GCash QR only, approved at /admin. Ignore every PayMongo, webhook, QR Ph, Maya or card step below. Current steps: `docs/QR-PAYMENTS.md` (payments) and `docs/AUDIT-v3.14.md` (launch checklist). The Supabase and Gemini steps here still apply.
+
 This release includes the sign-in/register interface, Supabase Auth REST integration, PayMongo Hosted Checkout creation, signed webhook verification, membership lookup, referral-link capture, and server-side Pro content delivery. These services become live only after the site owner adds provider credentials and runs the database setup. The register form is intentionally hidden until Supabase is configured. Pro checkout is intentionally paused until Supabase and PayMongo are ready. The local live-interview coach works without a paid AI API; Gemini-powered generative answers are optional.
 
 ## 1. Create the Supabase project

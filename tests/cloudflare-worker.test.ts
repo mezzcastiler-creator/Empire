@@ -72,6 +72,22 @@ describe("Cloudflare worker", () => {
       ROUTES["/api/status"] = original;
     }
   });
+
+  it("writes the real visitor IP over a spoofed x-nf-client-connection-ip, and keeps the body", async () => {
+    const original = ROUTES["/api/status"];
+    const seen = vi.fn(async (req: Request) => Response.json({ ip: req.headers.get("x-nf-client-connection-ip"), body: await req.text(), auth: req.headers.get("authorization") }));
+    ROUTES["/api/status"] = seen;
+    try {
+      const response = await handleApi(new Request("https://app.example/api/status", {
+        method: "POST",
+        headers: { "cf-connecting-ip": "203.0.113.5", "x-nf-client-connection-ip": "1.2.3.4", authorization: "Bearer t" },
+        body: "{\"a\":1}",
+      }), envWith());
+      expect(await response.json()).toEqual({ ip: "203.0.113.5", body: "{\"a\":1}", auth: "Bearer t" });
+    } finally {
+      ROUTES["/api/status"] = original;
+    }
+  });
 });
 
 describe("Cloudflare build files", () => {

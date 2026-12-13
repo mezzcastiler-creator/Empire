@@ -1,5 +1,7 @@
 # Production auth and payment status (v3.11.1)
 
+> **Outdated since v3.14 (December 2026): PayMongo was removed.** Payments are now by the owner's GCash QR only, approved at /admin. Ignore every PayMongo, webhook, QR Ph, Maya or card step below. Current steps: `docs/QR-PAYMENTS.md` (payments) and `docs/AUDIT-v3.14.md` (launch checklist). The Supabase and Gemini steps here still apply.
+
 Production is **https://app.interviewmate-ai.workers.dev** (Cloudflare Workers, free plan). The old Netlify site (`interviewmate-v310.netlify.app`) still serves v3.10.1 and was not changed. Its build credits are used up until 28 Dec 2026.
 
 Statuses: **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED** only.

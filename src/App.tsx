@@ -206,11 +206,6 @@ export default function App() {
       }
       restoreSession().then(setAuthSession);
     });
-    const payment = new URLSearchParams(window.location.search).get("payment");
-    if (payment === "success" || payment === "cancelled") {
-      setAccountTab("plans");
-      setAccountOpen(true);
-    }
   }, []);
 
   useEffect(() => {

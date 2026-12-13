@@ -1,8 +1,23 @@
-# InterviewMate AI v3.11 — VA Career Studio
+# InterviewMate AI v3.14 — VA Career Studio
 
 **Learn a skill. Build proof. Prepare for your first client.**
 
 InterviewMate AI is an original VA training and interview-preparation platform. It is designed for people starting with no VA knowledge and guides them from understanding the role, choosing a niche, setting up tools, practising real workflows, building an honest portfolio, applying for work, and preparing for client interviews.
+
+## What's new in v3.14.0 (GCash-only payments and launch readiness)
+
+- **GCash is the only way to pay.** PayMongo (checkout, webhook, card, Maya and bank options) was removed from the code and the database functions. Old `PAYMONGO_*` settings do nothing; `/setup-check` asks you to delete them. Earlier PayMongo payments stay in members' history.
+- **Payments open only when someone can handle them:** the GCash QR, at least one admin, and a support email (`VITE_SUPPORT_EMAIL`) must all be set.
+- **Clear GCash steps for beginners:** save or scan the QR, check the name GCash shows (`ER**D F.`), pay the exact amount, send the 13-digit Ref. No. No phone number is shown and no screenshot is needed.
+- **/admin:** search by Ref. No. or email, a two-item check before approving, no approving your own payment, and refunds you can record.
+- **Membership ledger:** each payment gives its own days, so refunding one payment never takes away days from another (20 days left + 30 bought = 50; refund the 30 and the 20 stay).
+- **One price everywhere:** landing page, plans, terms, FAQ and the account window show the server's price. No "Most chosen" label, and the plans page no longer suggests every niche has a full 15-part guide.
+- **No false "Free":** if membership can't be checked, the account window says so, and it notices an approval by itself.
+- **A seven-step beginner path** on the home page, from "what is a VA?" to a practice client interview.
+
+Owner steps: `docs/QR-PAYMENTS.md` and `docs/AUDIT-v3.14.md` (audit, fixes, launch checklist). Change log: `docs/CHANGELOG-v3.14.0.md`.
+
+> The sections below describe earlier versions. Their payment details (PayMongo, Maya, QR Ph, webhooks) no longer apply since v3.14.
 
 ## What's new in v3.11.0 (production repair)
 
@@ -121,12 +136,12 @@ Free progress is measured against the accessible preview lessons, not against th
 The code includes:
 - Supabase email/password authentication and session restore.
 - Supabase-backed membership and progress lookup.
-- PayMongo Hosted Checkout and signed webhook verification.
+- Pay by the owner's GCash QR, with each payment approved by the owner at `/admin` (PayMongo was removed in v3.14).
 - Server-side membership checks for AI endpoints and the full Academy content endpoint.
 - Referral-code capture and referral links.
 - Gemini API generation with a local practice fallback.
 
-**These features do not become live just because the code is deployed.** The site owner must create/connect Supabase, run the SQL, configure PayMongo, add environment variables in Netlify, configure the PayMongo webhook, and set up paid Gemini only if you want private-profile generative AI enhancements. No API keys or passwords are included in this package.
+**These features do not become live just because the code is deployed.** The site owner must create/connect Supabase, run the SQL, add the environment variables, make their account an admin, set a support email, and set up paid Gemini only if they want private-profile generative AI enhancements. No API keys or passwords are included in this package.
 
 ### Required setup for registration and login
 - Create a Supabase project.
@@ -135,13 +150,12 @@ The code includes:
 - Set the final Site URL and redirect URLs in Supabase Auth.
 - Redeploy, then test sign-up, email confirmation, sign-in, session restore, and sign-out.
 
-### Required setup for real payments
-- Activate a PayMongo merchant account and complete the required verification.
-- Add a PayMongo secret key and webhook signing secret to Netlify.
-- Configure `https://YOUR-DOMAIN/api/paymongo-webhook` for `checkout_session.payment.paid` and `payment.refund.updated`.
-- Start with test mode; do not use live keys until end-to-end tests pass.
-- QR Ph can be used by GCash, Maya, GoTyme, and participating bank apps. Additional direct wallet/card/online-banking methods depend on merchant business type and activation.
-- Pro checkout stays disabled until Supabase and PayMongo are ready. The local live-interview coach works without an AI API. Paid Gemini is optional and enables generative analysis/answers for private profiles; it must be configured before advertising that enhancement.
+### Required setup for real payments (GCash QR only)
+- The GCash QR is already in `public/pay/gcash.png` (recipient shown as `ER**D F.`).
+- Make your own account an admin in Supabase (SQL in `docs/QR-PAYMENTS.md`, section 2). There is no admin sign-up on the website.
+- Set `VITE_SUPPORT_EMAIL` to an inbox you check, then redeploy.
+- Confirm the 13-digit GCash Ref. No. format with one real payment of your choosing before launch (`docs/QR-PAYMENTS.md`).
+- Pro payments stay closed until accounts, the QR, an admin and the support email are all in place. The local live-interview coach works without an AI API. Paid Gemini is optional and enables generative analysis/answers for private profiles; it must be configured before advertising that enhancement.
 
 ### Gemini: why the private AI tier is paid
 Gemini has an unpaid/free tier, but Google's current terms say prompts and responses from unpaid services may be used to improve Google products and may be reviewed by humans; Google says not to submit sensitive, confidential, or personal information. That is not appropriate for a learner's real resume or private interview profile. Paid Gemini API usage is not used to improve Google's products under the published terms. Therefore:

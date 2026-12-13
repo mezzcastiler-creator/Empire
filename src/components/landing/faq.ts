@@ -1,16 +1,17 @@
-import { PLAN_CARDS, pesos } from "../../lib/membership";
+import { pesos } from "../../lib/membership";
+import { DEFAULT_SITE_INFO } from "../../lib/siteInfo";
 
 // Honest answers to what beginners ask before they start. The same text feeds the visible FAQ
-// and its structured data, so search engines and visitors read the same thing.
-
-const [, MONTH, YEAR] = PLAN_CARDS;
+// and its structured data, so search engines and visitors read the same thing. Prices come from
+// the server (useSiteInfo), so the answer always matches what checkout charges.
 
 export interface FaqItem { q: string; a: string; tl?: string }
 
-export const FAQ: FaqItem[] = [
+export function faqFor(prices: { monthly: number; annual: number }): FaqItem[] {
+  return [
   {
     q: "Is it really free?",
-    a: `Yes. Free Studio costs ₱0 and doesn't expire: the First Client Roadmap, the first lessons, all 16 career tools, sample practice and the interview simulator. Pro is optional and prepaid: ${pesos(MONTH.defaultPhp)} for 30 days or ${pesos(YEAR.defaultPhp)} for 365 days.`,
+    a: `Yes. Free Studio costs ₱0 and doesn't expire: the First Client Roadmap, the first lessons, all 16 career tools, sample practice and the interview simulator. Pro is optional and prepaid: ${pesos(prices.monthly)} for 30 days or ${pesos(prices.annual)} for 365 days.`,
     tl: "Oo, libre ang Free Studio. Optional lang ang Pro.",
   },
   {
@@ -40,7 +41,11 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: "How do I pay, and does it renew?",
-    a: "Scan our GCash, Maya or bank QR, pay the exact amount, then send the reference number from your receipt. Pro switches on once we confirm the payment, usually within the day. It is a one-time payment, so nothing renews or charges you automatically. When your days end you go back to Free.",
-    tl: "I-scan ang QR, bayaran, tapos i-send ang reference number. Isang bayad lang, walang auto-renew.",
+    a: "GCash only. Scan or upload our GCash QR in the GCash app, check the name, pay the exact amount, then send us the 13-digit Ref. No. from your GCash receipt. We find the payment in our GCash by hand and switch Pro on, usually within the day. It is a one-time payment, so nothing renews or charges you automatically. When your days end you go back to Free.",
+    tl: "GCash lang. I-scan ang QR sa GCash, bayaran ang eksaktong halaga, tapos i-send ang 13-digit Ref. No. Isang bayad lang, walang auto-renew.",
   },
-];
+  ];
+}
+
+/** The FAQ at the default prices (the server's defaults too). */
+export const FAQ: FaqItem[] = faqFor(DEFAULT_SITE_INFO.prices);

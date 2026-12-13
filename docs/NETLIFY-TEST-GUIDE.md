@@ -1,5 +1,7 @@
 # Paano i-test ang Sign-up at Payment sa Netlify (v3.10)
 
+> **Outdated since v3.14 (December 2026): PayMongo was removed.** Payments are now by the owner's GCash QR only, approved at /admin. Ignore every PayMongo, webhook, QR Ph, Maya or card step below. Current steps: `docs/QR-PAYMENTS.md` (payments) and `docs/AUDIT-v3.14.md` (launch checklist). The Supabase and Gemini steps here still apply.
+
 Simpleng gabay ito para sa may-ari ng site. Puwede mo itong sundan mula sa phone.
 Kung may hindi gumana, kopyahin ang unang pulang error at ipadala.
 

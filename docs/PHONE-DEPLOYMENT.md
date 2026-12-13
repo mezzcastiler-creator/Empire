@@ -65,7 +65,7 @@ A Drop deploy is a **limited front-end demo**: the home page, free lessons, the 
 
 ## Required environment variables
 
-Use `.env.example`, `docs/OWNER-SETUP-GUIDE.md`, `docs/ENVIRONMENT-VARIABLES.md` and `docs/SETUP-AUTH-BILLING.md` as the source of truth. Never put secret API keys in frontend code or upload them in a public repository. Supabase and PayMongo must be configured before real registration and payments are enabled.
+Use `.env.example`, `docs/OWNER-SETUP-GUIDE.md`, `docs/ENVIRONMENT-VARIABLES.md` and `docs/SETUP-AUTH-BILLING.md` as the source of truth. Never put secret API keys in frontend code or upload them in a public repository. Supabase must be configured before real registration, and GCash payments open only after the steps in `docs/QR-PAYMENTS.md` (PayMongo was removed in v3.14).
 
 ## Safe rollout
 

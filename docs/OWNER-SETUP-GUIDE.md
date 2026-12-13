@@ -1,5 +1,7 @@
 # Owner setup guide (v3.11.0)
 
+> **Outdated since v3.14 (December 2026): PayMongo was removed.** Payments are now by the owner's GCash QR only, approved at /admin. Ignore every PayMongo, webhook, QR Ph, Maya or card step below. Current steps: `docs/QR-PAYMENTS.md` (payments) and `docs/AUDIT-v3.14.md` (launch checklist). The Supabase and Gemini steps here still apply.
+
 For the site owner. It takes about 30–45 minutes. Until you finish, the site still works: lessons, career tools, the microphone test, the demo and the interview coach (quick check, and AI feedback while the Gemini key is set) all run without an account. Sign-up and Pro checkout stay switched off and say why.
 
 Your site: **https://app.interviewmate-ai.workers.dev** (Cloudflare Workers, free plan, live since 2026-12-10). The old address https://interviewmate-v310.netlify.app still runs an older build without accounts, because Netlify's free credits ran out (`docs/CLOUDFLARE-DEPLOY.md`). If you add your own domain later, use it everywhere below.

@@ -1,5 +1,7 @@
 // Runs the real supabase/schema.sql on an in-process Postgres (PGlite) with a small stand-in
-// for Supabase's auth schema, then checks the billing, profile and practice-history rules.
+// for Supabase's auth schema, then checks the membership, GCash payment, refund, profile and
+// practice-history rules.
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
@@ -19,14 +21,6 @@ async function asUser<T>(userId: string, sql: string): Promise<T[]> {
   } finally {
     await db.exec("reset role;");
   }
-}
-
-async function recordPayment(eventId: string, paymentId: string, session: string, user = USER_A, plan = "pro-monthly", days = 30, amount = 39900) {
-  const result = await db.query<{ ok: boolean }>(
-    "select public.interviewmate_record_payment($1, $2, $3, $4, $5, $6, $7, $8, $9) as ok",
-    [eventId, user, plan, session, paymentId, `pi_${session}`, "qrph", amount, days],
-  );
-  return result.rows[0].ok;
 }
 
 async function periodEnd(user = USER_A): Promise<number> {
@@ -110,89 +104,36 @@ describe("billing SQL on a real Postgres", () => {
     await db.query("delete from public.interview_sessions where user_id = $1", [USER_A]);
   });
 
-  it("the unused first payment function is gone", async () => {
-    const rows = (await db.query<{ n: number }>("select count(*)::int as n from pg_proc where proname = 'process_interviewmate_payment'")).rows;
-    expect(rows[0].n).toBe(0);
-  });
 
-  it("activates Pro once for a paid checkout", async () => {
-    expect(await recordPayment("evt_1", "pay_1", "cs_1")).toBe(true);
-    const sub = (await db.query<{ status: string; plan_id: string }>("select status, plan_id from public.subscriptions where user_id = $1", [USER_A])).rows[0];
-    expect(sub).toEqual({ status: "active", plan_id: "pro-monthly" });
-    const days = (await periodEnd() - Date.now()) / 86_400_000;
-    expect(days).toBeGreaterThan(29.9);
-    expect(days).toBeLessThan(30.1);
-  });
-
-  it("ignores a duplicate event and the same payment under a new event ID", async () => {
-    const before = await periodEnd();
-    expect(await recordPayment("evt_1", "pay_1", "cs_1")).toBe(false);
-    expect(await recordPayment("evt_1_replayed", "pay_1", "cs_1")).toBe(false);
-    expect(await periodEnd()).toBe(before);
-  });
-
-  it("extends from the current end date when a member renews early", async () => {
-    const before = await periodEnd();
-    expect(await recordPayment("evt_2", "pay_2", "cs_2")).toBe(true);
-    const added = (await periodEnd() - before) / 86_400_000;
-    expect(added).toBeGreaterThan(29.9);
-    expect(added).toBeLessThan(30.1);
-  });
-
-  it("rejects a plan whose period was tampered with", async () => {
-    await expect(recordPayment("evt_bad", "pay_bad", "cs_bad", USER_A, "pro-monthly", 365)).rejects.toThrow(/do not match/);
-  });
-
-  it("records a failed attempt without granting anything", async () => {
-    await db.query("insert into public.payment_attempts(user_id, request_id, reference_number, checkout_session_id, payment_intent_id, plan_id, amount_php) values ($1, gen_random_uuid(), 'IM-B00000000001', 'cs_b', 'pi_b', 'pro-annual', 3990)", [USER_B]);
-    const ok = (await db.query<{ ok: boolean }>("select public.interviewmate_record_failed_payment('evt_f1', 'pi_b', 'pay_f1', 'Insufficient balance') as ok")).rows[0].ok;
-    expect(ok).toBe(true);
-    const attempt = (await db.query<{ status: string; failure_message: string }>("select status, failure_message from public.payment_attempts where reference_number = 'IM-B00000000001'")).rows[0];
-    expect(attempt).toEqual({ status: "failed", failure_message: "Insufficient balance" });
-    expect(await periodEnd(USER_B)).toBe(0);
-    const again = (await db.query<{ ok: boolean }>("select public.interviewmate_record_failed_payment('evt_f1', 'pi_b', 'pay_f1', 'x') as ok")).rows[0].ok;
-    expect(again).toBe(false);
-  });
-
-  it("a retry that succeeds after a failure turns the same attempt into paid", async () => {
-    expect(await recordPayment("evt_b_paid", "pay_b2", "cs_b", USER_B, "pro-annual", 365, 399000)).toBe(true);
-    const attempt = (await db.query<{ status: string; failure_message: string | null }>("select status, failure_message from public.payment_attempts where checkout_session_id = 'cs_b'")).rows[0];
-    expect(attempt).toEqual({ status: "paid", failure_message: null });
-  });
-
-  it("a partial refund keeps access; a full refund of the latest payment ends it", async () => {
-    await db.query("select public.process_interviewmate_refund('evt_r1', 'pay_2', 10000)");
-    expect((await db.query<{ status: string }>("select status from public.subscriptions where user_id = $1", [USER_A])).rows[0].status).toBe("active");
-    expect((await db.query<{ status: string }>("select status from public.payment_attempts where payment_id = 'pay_2'")).rows[0].status).toBe("partially_refunded");
-    await db.query("select public.process_interviewmate_refund('evt_r2', 'pay_2', 39900)");
-    const sub = (await db.query<{ status: string }>("select status from public.subscriptions where user_id = $1", [USER_A])).rows[0];
-    expect(sub.status).toBe("cancelled");
-    expect(await periodEnd()).toBeLessThanOrEqual(Date.now() + 1000);
-  });
-
-  it("row-level security shows members only their own payments and blocks browser writes", async () => {
+  it("PayMongo's database functions are gone, but earlier PayMongo payments stay readable by their owner only", async () => {
+    const left = (await db.query<{ proname: string }>(`select proname from pg_proc where proname in
+      ('process_interviewmate_payment', 'interviewmate_record_payment', 'interviewmate_record_failed_payment', 'process_interviewmate_refund')`)).rows;
+    expect(left).toEqual([]);
+    await db.query("insert into public.payment_attempts(user_id, request_id, reference_number, payment_id, plan_id, amount_php, status) values ($1, gen_random_uuid(), 'IM-A00000000001', 'pay_old_a', 'pro-monthly', 399, 'paid')", [USER_A]);
+    await db.query("insert into public.payment_attempts(user_id, request_id, reference_number, payment_id, plan_id, amount_php, status) values ($1, gen_random_uuid(), 'IM-B00000000001', 'pay_old_b', 'pro-annual', 3990, 'paid')", [USER_B]);
     const mine = await asUser<{ payment_id: string }>(USER_B, "select payment_id from public.payment_attempts");
-    expect(mine.map((row) => row.payment_id)).toEqual(["pay_b2"]);
-    const subs = await asUser<{ user_id: string }>(USER_B, "select user_id from public.subscriptions");
-    expect(subs.map((row) => row.user_id)).toEqual([USER_B]);
-    await expect(asUser(USER_B, "update public.subscriptions set current_period_end = now() + interval '10 years'")).rejects.toThrow(/permission denied/);
-    // Learning progress and referrals are written by the server only, so browsers have no write rights at all.
-    await expect(asUser(USER_B, `insert into public.learner_progress(user_id) values ('${USER_B}')`)).rejects.toThrow(/permission denied/);
-    await expect(asUser(USER_B, `update public.referrals set referral_code = 'HACKED'`)).rejects.toThrow(/permission denied/);
-    await expect(asUser(USER_B, "delete from public.referrals")).rejects.toThrow(/permission denied/);
+    expect(mine.map((row) => row.payment_id)).toEqual(["pay_old_b"]);
     await expect(asUser(USER_B, `insert into public.payment_attempts(user_id, request_id, reference_number, plan_id, amount_php) values ('${USER_B}', gen_random_uuid(), 'IM-HACK', 'pro-monthly', 1)`)).rejects.toThrow(/permission denied/);
   });
 
+  it("members read only their own membership and can never change it from the browser", async () => {
+    await db.query("insert into public.subscriptions(user_id, plan_id, status, amount_php, current_period_end, last_checkout_session_id, last_payment_id) values ($1, 'pro-monthly', 'active', 399, now() + interval '5 days', 'x', 'y')", [USER_B]);
+    const subs = await asUser<{ user_id: string }>(USER_B, "select user_id from public.subscriptions");
+    expect(subs.map((row) => row.user_id)).toEqual([USER_B]);
+    expect(await asUser(USER_A, "select user_id from public.subscriptions")).toEqual([]);
+    await expect(asUser(USER_B, "update public.subscriptions set current_period_end = now() + interval '10 years'")).rejects.toThrow(/permission denied/);
+    await expect(asUser(USER_B, `insert into public.learner_progress(user_id) values ('${USER_B}')`)).rejects.toThrow(/permission denied/);
+    await expect(asUser(USER_B, `update public.referrals set referral_code = 'HACKED'`)).rejects.toThrow(/permission denied/);
+    await expect(asUser(USER_B, "delete from public.referrals")).rejects.toThrow(/permission denied/);
+  });
+
   it("no browser role can empty a table with TRUNCATE (row-level security does not cover it)", async () => {
-    for (const table of ["profiles", "referrals", "subscriptions", "billing_events", "learner_progress", "payment_attempts", "interview_sessions"]) {
+    for (const table of ["profiles", "referrals", "subscriptions", "billing_events", "learner_progress", "payment_attempts", "interview_sessions",
+      "site_admins", "manual_payments", "membership_grants", "membership_refunds"]) {
       await expect(asUser(USER_B, `truncate public.${table} cascade`)).rejects.toThrow(/permission denied/);
     }
     const rows = await db.query<{ n: number }>("select count(*)::int as n from public.profiles");
     expect(rows.rows[0].n).toBeGreaterThan(0);
-  });
-
-  it("browsers cannot call the payment functions", async () => {
-    await expect(asUser(USER_B, `select public.interviewmate_record_payment('evt_x', '${USER_B}', 'pro-monthly', 'cs_x', 'pay_x', 'pi_x', 'qrph', 39900, 30)`)).rejects.toThrow(/permission denied/);
   });
 
   it("the AI quota counter stops at the limit, per key, and only the server can use it", async () => {
@@ -219,90 +160,279 @@ describe("billing SQL on a real Postgres", () => {
   it("deleting an account removes membership but keeps an unlinked payment record", async () => {
     await db.query("delete from auth.users where id = $1", [USER_B]);
     expect(await periodEnd(USER_B)).toBe(0);
-    const kept = (await db.query<{ user_id: string | null }>("select user_id from public.payment_attempts where payment_id = 'pay_b2'")).rows[0];
+    const kept = (await db.query<{ user_id: string | null }>("select user_id from public.payment_attempts where payment_id = 'pay_old_b'")).rows[0];
     expect(kept.user_id).toBeNull();
   });
 });
 
-describe("pay by QR (manual payments)", () => {
+describe("pay by GCash QR, the membership ledger and refunds", () => {
   const MEMBER = "33333333-3333-4333-8333-333333333333";
   const OTHER = "44444444-4444-4444-8444-444444444444";
   const OWNER = "55555555-5555-4555-8555-555555555555";
+  const DAY = 86_400_000;
+  let refSeed = 7000000000000;
+  const nextRef = () => String(++refSeed);
 
-  const submit = async (ref: string, user = MEMBER, method = "gcash", plan = "pro-monthly", amount = 399) =>
+  const submit = async (ref: string, user = MEMBER, plan = "pro-monthly", amount = plan === "pro-annual" ? 3990 : 399, method = "gcash") =>
     (await db.query<{ r: string }>("select public.interviewmate_submit_manual_payment($1, $2, $3, $4, $5) as r", [user, plan, amount, method, ref])).rows[0].r;
   const review = async (id: string, action: string, admin = OWNER, note: string | null = null) =>
     (await db.query<{ r: string }>("select public.interviewmate_review_manual_payment($1, $2, $3, $4) as r", [admin, id, action, note])).rows[0].r;
+  const refund = async (id: string, php: number, removeDays = 0, admin = OWNER, requestId: string = randomUUID()) =>
+    (await db.query<{ r: string }>("select public.interviewmate_refund_manual_payment($1, $2, $3, $4, $5, 'test') as r", [admin, requestId, id, php, removeDays])).rows[0].r;
   const idOf = async (ref: string) =>
     (await db.query<{ id: string }>("select id from public.manual_payments where reference_code = $1", [ref])).rows[0].id;
+  const endText = async (user: string) =>
+    (await db.query<{ end: string }>("select current_period_end::text as end from public.subscriptions where user_id = $1", [user])).rows[0]?.end ?? "";
+  const statusOf = async (user: string) =>
+    (await db.query<{ status: string }>("select status from public.subscriptions where user_id = $1", [user])).rows[0]?.status ?? "none";
+  const daysLeft = async (user: string) => (await periodEnd(user) - Date.now()) / DAY;
+  const grantOf = async (paymentId: string) =>
+    (await db.query<{ status: string; days_bought: number; days_removed: number; refunded_php: number; starts: string | null; ends: string | null; first_starts: string | null; first_ends: string | null }>(
+      "select status, days_bought, days_removed, refunded_php, starts_at::text as starts, ends_at::text as ends, first_starts_at::text as first_starts, first_ends_at::text as first_ends from public.membership_grants where manual_payment_id = $1",
+      [paymentId])).rows[0];
+  const newMember = async () => {
+    const id = randomUUID();
+    await db.query("insert into auth.users(id, email) values ($1, $2)", [id, `${id.slice(0, 8)}@example.test`]);
+    return id;
+  };
+  /** Submits a fresh reference for `user` and approves it as the owner. Returns the payment id. */
+  const approveNew = async (user: string, plan = "pro-monthly") => {
+    const ref = nextRef();
+    expect(await submit(ref, user, plan)).toBe("submitted");
+    const id = await idOf(ref);
+    expect(await review(id, "approve")).toBe("approved");
+    return id;
+  };
 
   beforeAll(async () => {
     await db.exec(`insert into auth.users(id, email) values ('${MEMBER}', 'member@example.test'), ('${OTHER}', 'other@example.test'), ('${OWNER}', 'owner@example.test');
       insert into public.site_admins(user_id) values ('${OWNER}');`);
   });
 
-  it("browsers cannot write payments, read the admin list or call the payment functions", async () => {
-    await expect(asUser(MEMBER, `insert into public.manual_payments(user_id, plan_id, amount_php, method, reference_code) values ('${MEMBER}', 'pro-monthly', 1, 'gcash', 'AAAAAAAA')`)).rejects.toThrow(/permission denied/);
+  it("browsers cannot write payments, read admin data or call any payment function", async () => {
+    await expect(asUser(MEMBER, `insert into public.manual_payments(user_id, plan_id, amount_php, method, reference_code) values ('${MEMBER}', 'pro-monthly', 1, 'gcash', '1234567890123')`)).rejects.toThrow(/permission denied/);
     await expect(asUser(MEMBER, "select user_id from public.site_admins")).rejects.toThrow(/permission denied/);
+    await expect(asUser(MEMBER, "select id from public.membership_grants")).rejects.toThrow(/permission denied/);
+    await expect(asUser(MEMBER, "select id from public.membership_refunds")).rejects.toThrow(/permission denied/);
     await expect(asUser(MEMBER, `select public.interviewmate_submit_manual_payment('${MEMBER}', 'pro-monthly', 399, 'gcash', '1234567890123')`)).rejects.toThrow(/permission denied/);
     await expect(asUser(OWNER, `select public.interviewmate_review_manual_payment('${OWNER}', gen_random_uuid(), 'approve')`)).rejects.toThrow(/permission denied/);
+    await expect(asUser(OWNER, `select public.interviewmate_refund_manual_payment('${OWNER}', gen_random_uuid(), gen_random_uuid(), 399, 0)`)).rejects.toThrow(/permission denied/);
+    await expect(asUser(MEMBER, `select public.interviewmate_recompute_membership('${MEMBER}')`)).rejects.toThrow(/permission denied/);
     await expect(asUser(OWNER, `select * from public.interviewmate_list_manual_payments('${OWNER}')`)).rejects.toThrow(/permission denied/);
   });
 
-  it("records a reference once, cleans spaces and refuses bad input", async () => {
+  it("accepts only a 13-digit GCash reference, cleans spaces and dashes, and refuses everything else", async () => {
     expect(await submit("1234 567 890123")).toBe("submitted");
     expect(await idOf("1234567890123")).toBeTruthy();
     expect(await submit("1234-567-890123")).toBe("duplicate");
     expect(await submit("1234567890123", OTHER)).toBe("duplicate");
-    expect(await submit("1234567890123", MEMBER, "maya")).toBe("submitted");
+    expect(await submit("1111111111111", MEMBER, "pro-monthly", 399, "maya")).toBe("invalid");
+    expect(await submit("1111111111111", MEMBER, "pro-monthly", 399, "bank")).toBe("invalid");
     expect(await submit("abc")).toBe("invalid");
-    expect(await submit("Ref No. 123456")).toBe("invalid");
-    expect(await submit("1111111111111", MEMBER, "paypal")).toBe("invalid");
-    expect(await submit("1111111111111", MEMBER, "gcash", "pro-lifetime")).toBe("invalid");
-    expect(await submit("1111111111111", MEMBER, "gcash", "pro-monthly", 0)).toBe("invalid");
+    expect(await submit("123456789012")).toBe("invalid"); // 12 digits
+    expect(await submit("12345678901234")).toBe("invalid"); // 14 digits
+    expect(await submit("12345678901AB")).toBe("invalid");
+    expect(await submit("Ref No. 1234567890123")).toBe("invalid");
+    expect(await submit("1111111111111", MEMBER, "pro-lifetime")).toBe("invalid");
+    expect(await submit("1111111111111", MEMBER, "pro-monthly", 0)).toBe("invalid");
+    expect((await db.query<{ n: number }>("select count(*)::int as n from public.manual_payments where user_id = $1", [MEMBER])).rows[0].n).toBe(1);
   });
 
   it("allows at most three waiting submissions per member", async () => {
     expect(await submit("2222222222222")).toBe("submitted");
-    expect(await submit("3333333333333")).toBe("too_many");
+    expect(await submit("3333333333333")).toBe("submitted");
+    expect(await submit("4444444444444")).toBe("too_many");
+  });
+
+  it("the database itself refuses more than ten submissions a day from one member", async () => {
+    const busy = await newMember();
+    for (let i = 0; i < 10; i += 1) {
+      const ref = nextRef();
+      expect(await submit(ref, busy)).toBe("submitted");
+      expect(await review(await idOf(ref), "reject")).toBe("rejected");
+    }
+    expect(await submit(nextRef(), busy)).toBe("too_many_today");
   });
 
   it("members see only their own submissions", async () => {
     expect(await submit("9999999999999", OTHER)).toBe("submitted");
     const mine = await asUser<{ reference_code: string }>(MEMBER, "select reference_code from public.manual_payments order by reference_code");
-    expect(mine.map((row) => row.reference_code)).toEqual(["1234567890123", "1234567890123", "2222222222222"]);
+    expect(mine.map((row) => row.reference_code)).toEqual(["1234567890123", "2222222222222", "3333333333333"]);
   });
 
-  it("only a listed admin can review or list", async () => {
+  it("only a listed admin can review or list, and the owner can search by reference or email", async () => {
     const id = await idOf("2222222222222");
     expect(await review(id, "approve", MEMBER)).toBe("forbidden");
     expect((await db.query("select * from public.interviewmate_list_manual_payments($1)", [MEMBER])).rows).toEqual([]);
-    const list = (await db.query<{ reference_code: string; member_email: string }>("select reference_code, member_email from public.interviewmate_list_manual_payments($1)", [OWNER])).rows;
-    expect(list).toHaveLength(4);
-    expect(list.find((row) => row.reference_code === "9999999999999")?.member_email).toBe("other@example.test");
+    const list = async (status: string, search: string | null) =>
+      (await db.query<{ reference_code: string; member_email: string }>("select reference_code, member_email from public.interviewmate_list_manual_payments($1, $2, 50, $3)", [OWNER, status, search])).rows;
+    expect((await list("pending", null)).map((row) => row.reference_code)).toEqual(expect.arrayContaining(["1234567890123", "2222222222222", "3333333333333", "9999999999999"]));
+    expect((await list("all", "567 890")).map((row) => row.reference_code)).toEqual(["1234567890123"]);
+    expect((await list("all", "OTHER@example")).map((row) => row.member_email)).toEqual(["other@example.test"]);
+    expect(await list("all", "nothing-like-this")).toEqual([]);
     expect(await periodEnd(MEMBER)).toBe(0);
   });
 
-  it("approval turns on Pro once, and a second approval of the same payment does nothing", async () => {
-    const id = await idOf("2222222222222");
-    expect(await review(id, "approve")).toBe("approved");
-    const sub = (await db.query<{ status: string; plan_id: string }>("select status, plan_id from public.subscriptions where user_id = $1", [MEMBER])).rows[0];
-    expect(sub).toEqual({ status: "active", plan_id: "pro-monthly" });
-    const days = (await periodEnd(MEMBER) - Date.now()) / 86400000;
-    expect(days).toBeGreaterThan(29.9);
-    expect(days).toBeLessThan(30.1);
-    expect(await review(id, "approve")).toBe("already_approved");
-    expect(await review(id, "reject")).toBe("already_approved");
-    expect((await periodEnd(MEMBER) - Date.now()) / 86400000).toBeLessThan(30.1);
+  it("an admin cannot approve a payment sent from their own account", async () => {
+    const ref = nextRef();
+    expect(await submit(ref, OWNER)).toBe("submitted");
+    const id = await idOf(ref);
+    const row = (await db.query<{ own_payment: boolean }>("select own_payment from public.interviewmate_list_manual_payments($1, 'pending', 50, $2)", [OWNER, ref])).rows[0];
+    expect(row.own_payment).toBe(true);
+    expect(await review(id, "approve")).toBe("own_payment");
+    expect(await periodEnd(OWNER)).toBe(0);
+    expect(await review(id, "reject")).toBe("rejected");
   });
 
-  it("a yearly approval adds 365 days after the current Pro period", async () => {
-    await db.query("delete from public.manual_payments where user_id = $1 and status = 'pending'", [MEMBER]);
-    expect(await submit("4444444444444", MEMBER, "bank", "pro-annual", 3990)).toBe("submitted");
-    expect(await review(await idOf("4444444444444"), "approve")).toBe("approved");
-    const days = (await periodEnd(MEMBER) - Date.now()) / 86400000;
-    expect(days).toBeGreaterThan(394.9);
-    expect(days).toBeLessThan(395.1);
+  it("approval turns on Pro once and records the days in the ledger; a second approval does nothing", async () => {
+    const id = await idOf("2222222222222");
+    expect(await review(id, "approve")).toBe("approved");
+    expect(await statusOf(MEMBER)).toBe("active");
+    expect(await daysLeft(MEMBER)).toBeGreaterThan(29.9);
+    expect(await daysLeft(MEMBER)).toBeLessThan(30.1);
+    const grant = await grantOf(id);
+    expect(grant).toMatchObject({ status: "active", days_bought: 30, days_removed: 0, refunded_php: 0 });
+    expect(grant.ends).toBe(await endText(MEMBER));
+    expect(grant.first_ends).toBe(grant.ends);
+    expect(await review(id, "approve")).toBe("already_approved");
+    expect(await review(id, "reject")).toBe("already_approved");
+    expect(await daysLeft(MEMBER)).toBeLessThan(30.1);
+    expect((await db.query<{ n: number }>("select count(*)::int as n from public.membership_grants where manual_payment_id = $1", [id])).rows[0].n).toBe(1);
+  });
+
+  it("an early renewal adds the new days after the current end date", async () => {
+    const first = await idOf("2222222222222");
+    const second = await idOf("3333333333333");
+    expect(await review(second, "approve")).toBe("approved");
+    expect(await daysLeft(MEMBER)).toBeGreaterThan(59.9);
+    expect(await daysLeft(MEMBER)).toBeLessThan(60.1);
+    expect((await grantOf(second)).starts).toBe((await grantOf(first)).ends);
+  });
+
+  it("a yearly approval adds 365 days", async () => {
+    const yearly = await newMember();
+    await approveNew(yearly, "pro-annual");
+    expect(await daysLeft(yearly)).toBeGreaterThan(364.9);
+    expect(await daysLeft(yearly)).toBeLessThan(365.1);
+  });
+
+  it("a full refund of the newer payment keeps the earlier payment's days exactly", async () => {
+    const member = await newMember();
+    const older = await approveNew(member);
+    const olderEnd = await endText(member);
+    const newer = await approveNew(member);
+    expect(await daysLeft(member)).toBeGreaterThan(59.9);
+    expect(await refund(newer, 399)).toBe("refunded");
+    expect(await endText(member)).toBe(olderEnd);
+    expect(await statusOf(member)).toBe("active");
+    expect(await grantOf(older)).toMatchObject({ status: "active", ends: olderEnd });
+    const refunded = await grantOf(newer);
+    expect(refunded).toMatchObject({ status: "refunded", days_removed: 30, refunded_php: 399, starts: null, ends: null });
+    expect(refunded.first_ends).not.toBeNull(); // what it gave at approval stays on record
+    const payment = (await db.query<{ status: string; refunded_php: number }>("select status, refunded_php from public.manual_payments where id = $1", [newer])).rows[0];
+    expect(payment).toEqual({ status: "refunded", refunded_php: 399 });
+  });
+
+  it("a full refund of the older payment keeps all of the newer payment's days", async () => {
+    const member = await newMember();
+    const older = await approveNew(member);
+    const newer = await approveNew(member);
+    expect(await refund(older, 399)).toBe("refunded");
+    const kept = await grantOf(newer);
+    expect(kept.status).toBe("active");
+    expect(Date.parse(kept.ends!) - Date.parse(kept.starts!)).toBe(30 * DAY);
+    expect(await daysLeft(member)).toBeGreaterThan(29.9);
+    expect(await daysLeft(member)).toBeLessThan(30.1);
+  });
+
+  it("partial refunds keep access unless days are removed, and can never exceed what was paid", async () => {
+    const member = await newMember();
+    const id = await approveNew(member);
+    expect(await refund(id, 100)).toBe("partially_refunded");
+    expect(await daysLeft(member)).toBeGreaterThan(29.9);
+    expect(await refund(id, 100, 10)).toBe("partially_refunded");
+    expect(await daysLeft(member)).toBeGreaterThan(19.9);
+    expect(await daysLeft(member)).toBeLessThan(20.1);
+    expect(await refund(id, 500)).toBe("too_much");
+    expect(await refund(id, 50, 25)).toBe("too_many_days");
+    expect(await grantOf(id)).toMatchObject({ status: "active", days_removed: 10, refunded_php: 200 });
+    // Giving back the rest of the money is a full refund: the payment's remaining days end.
+    expect(await refund(id, 199)).toBe("refunded");
+    expect(await statusOf(member)).toBe("inactive");
+    expect(await periodEnd(member)).toBeLessThanOrEqual(Date.now() + 1000);
+    expect(await refund(id, 1)).toBe("already_refunded");
+    const rows = (await db.query<{ kind: string; refund_php: number; days_removed: number }>("select kind, refund_php, days_removed from public.membership_refunds where manual_payment_id = $1 order by created_at", [id])).rows;
+    expect(rows).toEqual([
+      { kind: "partial", refund_php: 100, days_removed: 0 },
+      { kind: "partial", refund_php: 100, days_removed: 10 },
+      { kind: "full", refund_php: 199, days_removed: 20 },
+    ]);
+  });
+
+  it("records the same refund request once, and refunds only approved payments, only by an admin", async () => {
+    const member = await newMember();
+    const id = await approveNew(member);
+    const request = randomUUID();
+    expect(await refund(id, 100, 0, OWNER, request)).toBe("partially_refunded");
+    expect(await refund(id, 100, 0, OWNER, request)).toBe("already_recorded");
+    expect((await grantOf(id)).refunded_php).toBe(100);
+    expect(await refund(id, 100, 0, member)).toBe("forbidden");
+    expect(await refund(id, 0)).toBe("invalid");
+    expect(await refund(id, 10, -1)).toBe("invalid");
+    expect(await refund(randomUUID(), 10)).toBe("not_found");
+    const waiting = nextRef();
+    expect(await submit(waiting, member)).toBe("submitted");
+    expect(await refund(await idOf(waiting), 399)).toBe("not_approved");
+    expect(await review(await idOf(waiting), "reject")).toBe("rejected");
+    expect(await refund(await idOf(waiting), 399)).toBe("not_approved");
+  });
+
+  it("members who already had Pro keep the same end date when the ledger is added", async () => {
+    const legacy = await newMember();
+    await db.query("insert into public.subscriptions(user_id, plan_id, status, amount_php, current_period_end, last_checkout_session_id, last_payment_id) values ($1, 'pro-monthly', 'active', 399, now() + interval '20 days 5 hours', 'cs_old', 'pay_old')", [legacy]);
+    const before = await endText(legacy);
+    await db.exec(schemaSql); // the owner runs the v3.14 file on a database that already has members
+    await db.exec(schemaSql);
+    const grants = (await db.query<{ source: string; ends: string }>("select source, ends_at::text as ends from public.membership_grants where user_id = $1", [legacy])).rows;
+    expect(grants).toEqual([{ source: "legacy", ends: before }]);
+    expect(await endText(legacy)).toBe(before);
+    // 20 days left + a 30-day payment = 50 days. Refunding that payment gives back exactly the 20.
+    const id = await approveNew(legacy);
+    expect(Date.parse(await endText(legacy)) - Date.parse(before)).toBe(30 * DAY);
+    expect(await refund(id, 399)).toBe("refunded");
+    expect(await endText(legacy)).toBe(before);
+    expect(await statusOf(legacy)).toBe("active");
+  });
+
+  it("days the owner added by hand in SQL survive the next approval and refund", async () => {
+    const member = await newMember();
+    await approveNew(member);
+    // The owner gives 10 extra days by editing the subscription directly, outside the ledger.
+    await db.query("update public.subscriptions set current_period_end = current_period_end + interval '10 days' where user_id = $1", [member]);
+    const handEnd = await endText(member);
+    const id = await approveNew(member);
+    expect(Date.parse(await endText(member)) - Date.parse(handEnd)).toBe(30 * DAY);
+    expect(await refund(id, 399)).toBe("refunded");
+    expect(await endText(member)).toBe(handEnd);
+    expect(await statusOf(member)).toBe("active");
+    // Running the schema again adds nothing more.
+    const grants = async () => Number((await db.query<{ n: string }>("select count(*) as n from public.membership_grants where user_id = $1", [member])).rows[0].n);
+    const before = await grants();
+    await db.exec(schemaSql);
+    expect(await grants()).toBe(before);
+    expect(await endText(member)).toBe(handEnd);
+  });
+
+  it("Pro ends when the last paid day passes, and a later payment starts from its approval", async () => {
+    const lapsed = await newMember();
+    await db.query("insert into public.membership_grants(user_id, source, plan_id, amount_php, days_bought, granted_at) values ($1, 'legacy', 'pro-monthly', 399, 30, now() - interval '40 days')", [lapsed]);
+    await db.query("select public.interviewmate_recompute_membership($1)", [lapsed]);
+    expect(await statusOf(lapsed)).toBe("inactive");
+    expect(await daysLeft(lapsed)).toBeLessThan(-9.9);
+    await approveNew(lapsed);
+    expect(await statusOf(lapsed)).toBe("active");
+    expect(await daysLeft(lapsed)).toBeGreaterThan(29.9);
+    expect(await daysLeft(lapsed)).toBeLessThan(30.1);
   });
 
   it("rejection keeps a short note and never touches membership", async () => {
@@ -316,11 +446,16 @@ describe("pay by QR (manual payments)", () => {
     expect(await review(id, "approve")).toBe("already_rejected");
   });
 
-  it("a payment whose member deleted their account can no longer be approved", async () => {
-    expect(await submit("5555555555555", OTHER)).toBe("submitted");
+  it("a payment whose member deleted their account can no longer be approved, and records stay without the link", async () => {
+    const ref = nextRef();
+    expect(await submit(ref, OTHER)).toBe("submitted");
     await db.exec(`delete from auth.users where id = '${OTHER}'`);
-    const id = await idOf("5555555555555");
+    const id = await idOf(ref);
     expect((await db.query<{ user_id: string | null }>("select user_id from public.manual_payments where id = $1", [id])).rows[0].user_id).toBeNull();
     expect(await review(id, "approve")).toBe("no_member");
+    const approved = await idOf("2222222222222");
+    await db.exec(`delete from auth.users where id = '${MEMBER}'`);
+    expect(await statusOf(MEMBER)).toBe("none");
+    expect((await db.query<{ user_id: string | null; status: string }>("select user_id, status from public.membership_grants where manual_payment_id = $1", [approved])).rows[0]).toEqual({ user_id: null, status: "active" });
   });
 });

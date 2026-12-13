@@ -1,5 +1,7 @@
 # Owner actions (v3.11.1)
 
+> **Outdated since v3.14 (December 2026): PayMongo was removed.** Payments are now by the owner's GCash QR only, approved at /admin. Ignore every PayMongo, webhook, QR Ph, Maya or card step below. Current steps: `docs/QR-PAYMENTS.md` (payments) and `docs/AUDIT-v3.14.md` (launch checklist). The Supabase and Gemini steps here still apply.
+
 Only you can do these: they need your accounts, keys or a real phone. Nothing here was done for you, and nothing was bought or switched on.
 
 ## 1. Test on a real Android phone (10 minutes, free) — most important
