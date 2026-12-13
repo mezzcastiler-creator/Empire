@@ -67,7 +67,7 @@ The live site was deployed this way on 2026-12-10.
 - `/api/fetch-page` with a public web page (works on Cloudflare, including the address safety check) and same-origin protection (403 without the site's origin).
 - Not checked: the AI coach with Gemini (no `GEMINI_API_KEY` yet), and payments (no admin yet).
 
-v3.14 is not deployed yet. After deploying it, run `supabase/schema.sql` again, then follow `docs/QR-PAYMENTS.md`.
+v3.14 was deployed on 2026-12-13 (KV method above, after running `supabase/schema.sql` on the database first). From a cloud session behind a network proxy, add `NODE_USE_ENV_PROXY=1` to the deploy command so Node's own requests use the proxy. Live checks: `docs/AUDIT-v3.14.md`, section 12. To open payments, follow `docs/QR-PAYMENTS.md`.
 
 ## Supabase
 

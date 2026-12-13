@@ -3,9 +3,10 @@
 Date: 13 December 2026. Starting point: v3.13.1 (commit `fe9fe90`, the build live at
 https://app.interviewmate-ai.workers.dev). Work branch: `claude/tender-pascal-nsjhjx`.
 
-**Status: not deployed.** The live site still runs v3.13.1. Nothing in production was changed: no
-deploy, no database change, no change to sign-in settings, no real payment, no change to the GCash
-QR image or the account it pays.
+**Status: live since 13 December 2026**, on the owner's go-ahead (section 12). `supabase/schema.sql`
+was run on the production database first (no member, membership or payment row was changed), then
+the site was deployed. Payments stay **closed** until an admin and a support email are added. Not
+changed: sign-in settings, the GCash QR image and the account it pays. No real payment was made.
 
 Short version of what changed (details below; changelog in `docs/CHANGELOG-v3.14.0.md`):
 
@@ -194,7 +195,7 @@ reach us. **High** = wrong information about money or access, or a broken paymen
 ### M4 · Medium · The GCash mobile number was printed on the payment panel
 - **Where:** `src/components/QrPay.tsx` line 125 ("Or send to GCash number …").
 - **Fix:** removed (you asked for QR only). The number is no longer in the site code.
-- **Note:** it is still in git history and on the live v3.13.1 site until v3.14 is deployed.
+- **Note:** it is no longer on the live site (v3.14 is deployed), but it is still in git history.
 
 ### M5 · Medium · The QR also works in bank apps
 - **Where:** the QR is an InstaPay person-to-person QR (decoded locally), so bank apps can read it,
@@ -368,7 +369,8 @@ the device. Same look as before.
 
 ## 9. Owner-only steps (in this order)
 
-1. **Run the database file**: Supabase → SQL Editor → paste all of `supabase/schema.sql` → Run.
+1. ~~Run the database file~~ **Done 13 December 2026.** (If `schema.sql` changes again: Supabase →
+   SQL Editor → paste all of it → Run.)
 2. **Make yourself admin** (SQL in `docs/QR-PAYMENTS.md`, section 2). Never add an admin button.
 3. **Set the support email**: in `wrangler.jsonc` → `vars`, add `"VITE_SUPPORT_EMAIL": "<your inbox>"`
    (it is public on the site, so use an inbox you are happy to show). It is needed at build time and
@@ -389,13 +391,14 @@ the device. Same look as before.
 8. **Lawyer review** of Privacy, Terms and Refunds (section 11).
 9. **Decide:** refund time limit (if any), whether partial refunds remove days, and the reply time you
    can keep (pages say "usually within the day").
-10. **Deploy** v3.14 (only when you say so), then open /setup-check: every payment row should be OK.
+10. ~~Deploy v3.14~~ **Done 13 December 2026.** After steps 2 and 3, redeploy (the support email is
+    built into the site) and open /setup-check: every payment row should be OK.
 
 ---
 
 ## 10. Launch checklist
 
-- [ ] `schema.sql` run; /setup-check shows the payment tables OK
+- [x] `schema.sql` run; /setup-check shows the payment tables OK (13 December 2026)
 - [ ] Admin added; /admin opens for you, and shows "not an admin" for a second test account
 - [ ] `VITE_SUPPORT_EMAIL` set and shown on /refunds
 - [ ] /setup-check: "GCash payments: ready", no PayMongo warning
@@ -430,7 +433,7 @@ No real payment is part of these checks unless you choose to make one.
 | Every payment is checked by hand; "usually within the day" depends on the owner | Owner |
 | Bank apps can pay the InstaPay QR; their references differ | Find by amount and time, or ask the member |
 | Payments approved before v3.14 are one legacy grant, so /admin can't refund them one by one | SQL in `docs/QR-PAYMENTS.md` |
-| GCash number from v3.13.1 is in git history and on the live site until v3.14 is deployed | Owner deploys; history can't be undone without rewriting it |
+| GCash number from v3.13.1 is still in git history (no longer on the live site) | Rewriting history is possible but disruptive; consider it public |
 | Confirm email is off (anyone can register with any email) | Owner, step 5 |
 | Legal pages are plain-language drafts, not reviewed by a lawyer. Sections that need one: Privacy (data protection rules that apply to you, keeping payment records, deleting accounts), Terms (limits of liability, governing law), Refunds (consumer rules) | Owner + lawyer |
 | Refund time limit and partial-refund days not decided | Owner |
@@ -447,3 +450,33 @@ GCash does not publish the format. These public pages show 13-digit examples:
 - https://philstarlife.com/news-and-views/633536-gcash-template-for-sale-viral
 - https://imagetotable.ai/extract/gcash-screenshot
 - GCash Help Center (where the Ref. No. is shown, no format): https://help.gcash.com/hc/en-us/articles/31316001083289
+
+---
+
+## 12. Deployment (13 December 2026)
+
+Done on the owner's go-ahead ("deploy mo na at gawin live").
+
+1. **Checked the production database first** (read-only): 1 account, 1 profile, 1 saved progress,
+   0 memberships, 0 payments, 0 admins; v3.14 tables not present yet.
+2. **Ran `supabase/schema.sql`** on the production database. Checked afterwards: the same 1 account,
+   1 profile and 1 progress; new tables `membership_grants` and `membership_refunds` (empty, as no
+   one had Pro); `manual_payments.refunded_php` added; the new refund, recompute and adopt functions
+   exist; the PayMongo functions are gone; browsers (`anon`, `authenticated`) cannot call the payment
+   functions or read the ledger.
+3. **Deployed** with `npm run deploy:cloudflare-kv` (worker version
+   `18532b9f-a21c-4026-aeff-465ea5e52b51`). From the cloud session this needs `NODE_USE_ENV_PROXY=1`.
+4. **Checked the live site:**
+   - `/api/billing-plans`: GCash only, ₱399 / ₱3,990, `ready: false`, no support email yet.
+   - `/api/setup-check`: accounts OK, membership tables OK, GCash QR OK; missing: admin and support
+     email (so payments are closed, as intended); no PayMongo warning.
+   - `/api/create-checkout` and `/api/paymongo-webhook`: 404 (removed).
+   - Home, /plans, /refunds, /admin, /setup-check and the QR image: 200. Security headers present.
+   - Real browser on the live site (signed out) at 320, 360, 390, 768, 1024 and 1440 px for home,
+     /plans, /refunds and /admin: no sideways scrolling, no page errors, no "PayMongo", "Maya" or
+     "Most chosen" on those pages. /plans shows "GCash payments are not open yet. Please don't send
+     money…".
+   - Not checked live: signed-in screens, the GCash panel with payments open, /admin as an admin
+     (no admin exists yet).
+
+**To open payments:** steps 2 (admin) and 3 (support email) in section 9, then redeploy.

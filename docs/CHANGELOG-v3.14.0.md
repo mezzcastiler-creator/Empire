@@ -1,6 +1,7 @@
 # v3.14.0: GCash-only payments, per-payment refunds, launch readiness
 
-13 December 2026. **Not deployed yet.** Full audit, reasons and owner steps: `docs/AUDIT-v3.14.md`.
+13 December 2026. **Live since 13 December 2026** (database updated first; payments stay closed until
+an admin and a support email are added). Full audit, reasons and owner steps: `docs/AUDIT-v3.14.md`.
 
 ## Payments: GCash QR only
 - PayMongo removed: checkout and webhook endpoints, their routes in the Cloudflare worker, the
