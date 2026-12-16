@@ -1,6 +1,7 @@
 # v3.15.0: your complete VA career journey
 
-16 December 2026. **Not deployed.** Live is still v3.14.0 until the owner says to deploy.
+16 December 2026. **Deployed** on 16 December 2026 (Cloudflare worker version
+`201b7263-c284-4345-9c6c-858d32848f00`), with the owner's permission.
 Full report (what, why, tests, what is left): `docs/REPORT-v3.15.md`. Plan and the Final Round AI
 comparison: `docs/PRODUCT-PLAN-v3.15.md`.
 

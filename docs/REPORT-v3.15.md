@@ -1,7 +1,8 @@
 # InterviewMate AI v3.15.0: report
 
-16 December 2026. Branch `claude/tender-pascal-nsjhjx`. **Not deployed**: live is still v3.14.0
-(Cloudflare worker version `18532b9f-a21c-4026-aeff-465ea5e52b51`) until the owner says to deploy.
+16 December 2026. Branch `claude/tender-pascal-nsjhjx`. **Deployed on 16 December 2026** with the
+owner's permission: Cloudflare worker version `201b7263-c284-4345-9c6c-858d32848f00` (see section 14).
+The previous live version was v3.14.0 (`18532b9f-a21c-4026-aeff-465ea5e52b51`).
 Change list: `docs/CHANGELOG-v3.15.0.md`. Plan and research: `docs/PRODUCT-PLAN-v3.15.md`.
 
 ## 1. Source audit
@@ -154,7 +155,8 @@ device and the page says the account copy couldn't be reached.
   routes, and no new payment methods.
 - `npm run verify`: passed (typecheck, build, tests).
 
-No real payments were made, no production data was changed, nothing was deployed.
+No real payments were made and no production data was changed. Deployment happened afterwards, with
+the owner's permission (section 14).
 
 ## 10. Mobile and desktop
 
@@ -179,7 +181,7 @@ Full-resolution screenshots of every new page were sent with this report.
 
 ## 12. Configuration still needed (owner)
 
-1. **Deploy permission** for v3.15.0.
+1. ~~Deploy permission for v3.15.0~~: given and done (section 14).
 2. **Payments** (from v3.14, still open): add at least one admin account and the support email
    (`VITE_SUPPORT_EMAIL`), or payments stay closed.
 3. *Optional:* a Gemini API key, to turn on AI feedback and AI questions. Until then, the coach
@@ -190,3 +192,31 @@ Full-resolution screenshots of every new page were sent with this report.
 Ready to deploy as a front-end update: no database migration, no new secrets. Rollback: redeploy
 v3.14.0 (worker version `18532b9f-a21c-4026-aeff-465ea5e52b51`). New data lives only in each
 visitor's browser, so a rollback loses nothing on the server.
+
+## 14. Deployment (16 December 2026)
+
+The owner approved the deploy. Commit `662e8d0` was built and published with
+`npm run deploy:cloudflare-kv`.
+
+- Cloudflare worker version: **`201b7263-c284-4345-9c6c-858d32848f00`** at
+  https://app.interviewmate-ai.workers.dev (179 site files, 41 new or changed).
+- No database change was needed. `supabase/schema.sql` has not changed since v3.14.0. That includes
+  the "Users can delete their own practice history" policy, which was applied with v3.14.0.
+- No secrets or settings were changed. `/api/status` still reports AI as not configured.
+  `/api/billing-plans` still shows ₱399 for 30 days and ₱3,990 for 365 days, GCash only, and
+  payments not ready (no admin and no support email yet).
+
+Live checks after the deploy:
+
+- These pages return 200 and serve the new bundle (`index-n5AVxqVe.js`): `/`, `/journey`, `/goals`,
+  `/coach`, `/tools`, `/academy`, `/plans`, `/interview`, `/demo`, `/mic-test`, `/privacy`,
+  `/terms` and `/refunds`. The sitemap lists 13 URLs, including `/journey`.
+- Chromium was run against the live site:
+  - Home was checked at 320, 390 and 1440 px.
+  - `/journey`, `/goals`, `/coach` and `/plans` were checked at 390 px.
+  - The Work Simulator and VA Task Help were opened from `/tools` at 390 px.
+  - Every page showed its expected heading.
+  - No page had horizontal overflow, page errors or console errors.
+- No sign-ups, payments or other writes were made on the live site.
+
+Rollback: redeploy v3.14.0 (commit `df7c7db`, worker version `18532b9f-a21c-4026-aeff-465ea5e52b51`).
