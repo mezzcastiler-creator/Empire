@@ -57,7 +57,7 @@ export function PlansPage({ onBack, onChoose }: { onBack: () => void; onChoose: 
     </section>
 
     <section className="plans-faq" aria-label="Common questions about Pro">
-      <article><h3>What Free gives you</h3><p>Free costs ₱0 and doesn't expire: the First Client Roadmap, the 30-day plan, the first Start Here lessons, one sample lesson in every niche, all 16 career tools, sample practice and the interview simulator.</p></article>
+      <article><h3>What Free gives you</h3><p>Free costs ₱0 and doesn't expire: the First Client Roadmap, the 30-day plan, the first Start Here lessons, one sample lesson in every niche, all 18 career tools, sample practice and the interview simulator.</p></article>
       <article><h3>What Pro opens</h3><p>Everything marked "Sample" or "Not included" above for Free: every lesson, the full Graphic Design VA guide, every template, every practice set and mock project, the Client Launchpad and the live interview copilot. The other niches have lessons but not yet a full 15-part guide.</p></article>
       <article><h3>How long Pro lasts, and renewal</h3><p>{RENEWAL_NOTE}</p></article>
       <article><h3>How to pay</h3><p>GCash only. Open the GCash app, scan or upload our QR, check the name GCash shows, pay the exact amount, then send us the {REFERENCE_DIGITS}-digit Ref. No. from your GCash receipt. No card details, no screenshots.</p></article>

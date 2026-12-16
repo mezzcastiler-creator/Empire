@@ -1,0 +1,57 @@
+/* VA Work Simulator and VA Task Help (v3.15). Builds on the tools-* styles in bright.css. */
+.sim-body { display: grid; gap: 16px; }
+.sim-body h4, .th-block h4 { margin: 0 0 6px; color: var(--ink); font-size: 14px; }
+.sim-body p { margin: 0; }
+.sim-brief blockquote { margin: 0 0 12px; padding: 12px 14px; border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; color: var(--ink); background: var(--pearl-2); font-size: 15px; line-height: 1.6; }
+.sim-material, .sim-sample pre {
+  margin: 0; padding: 12px 14px; border-radius: 12px; color: var(--ink-2); background: #fbfaff; box-shadow: inset 0 0 0 1px var(--line);
+  font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.sim-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; }
+.sim-grid ol { margin: 0; padding-left: 20px; color: var(--ink-2); line-height: 1.65; }
+.sim-grid > div > p { margin-bottom: 10px; color: var(--ink-2); }
+.sim-answer { display: grid; gap: 6px; color: var(--ink-2); font-size: 13.5px; font-weight: 600; }
+.sim-result { gap: 12px; }
+.sim-score { display: flex; align-items: baseline; gap: 10px; }
+.sim-score b { font-size: 34px; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; }
+.sim-score span { color: var(--ink-2); font-size: 14px; }
+.sim-rubric { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.sim-rubric li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.sim-rubric li > svg { flex: none; margin-top: 2px; }
+.sim-rubric li.is-ok > svg { color: #2f8a68; }
+.sim-rubric li.is-miss > svg { color: #b07a12; }
+.sim-rubric li span { display: grid; gap: 3px; font-size: 14px; line-height: 1.5; }
+.sim-rubric li small { color: var(--ink-2); font-size: 13px; }
+.sim-sample { display: grid; gap: 8px; }
+.sim-sample summary { cursor: pointer; color: var(--accent-ink); font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.sim-sample[open] { gap: 10px; }
+.sim-next .tools-row { align-items: center; }
+
+.th-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.th-upload { position: relative; cursor: pointer; }
+.th-upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.th-result { display: grid; gap: 14px; }
+.th-meaning p { margin: 0; }
+.th-meaning + .th-meaning { padding-top: 8px; border-top: 1px solid rgba(118, 84, 232, 0.15); }
+.th-tl { margin-top: 6px !important; color: var(--ink-2); }
+.th-block { display: grid; gap: 8px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.th-block h3 { margin: 0; font-size: 16px; }
+.th-block ul, .th-block ol { margin: 0; padding-left: 20px; color: var(--ink-2); line-height: 1.65; }
+.th-block .tools-checklist { padding: 0; }
+.th-steps li + li { margin-top: 4px; }
+.th-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 6px; }
+.th-flow span { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-ink); font-size: 13px; font-weight: 700; }
+.th-flow span > svg { color: var(--ink-3); transform: rotate(-90deg); }
+.th-terms { display: grid; gap: 8px; margin: 0; }
+.th-terms div { display: grid; gap: 2px; }
+.th-terms dt { font-weight: 700; color: var(--ink); }
+.th-terms dd { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+.th-draft { display: grid; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+.th-draft h2, .th-draft h3 { margin: 0; }
+.th-draft > .btn { justify-self: start; }
+
+@media (max-width: 640px) {
+  .sim-grid { grid-template-columns: minmax(0, 1fr); }
+  .sim-score b { font-size: 28px; }
+  .th-block { padding: 14px; }
+}

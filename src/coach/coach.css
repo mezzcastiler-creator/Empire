@@ -249,3 +249,41 @@
 @media (prefers-reduced-motion: reduce) {
   .cx *, .cx-orb, .cx-card-float, .cx-panel { animation: none !important; transition: none !important; }
 }
+
+/* ---------- v3.15: job goal, formats, follow-ups and the interview report ---------- */
+.cx-goal-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: var(--cx-lav); border: 1px solid #d9d0fb; color: var(--cx-violet-ink); }
+.cx-goal-card b { display: block; color: var(--cx-ink); font-size: 15px; }
+.cx-goal-card small { display: block; margin-top: 2px; color: var(--cx-ink-2); font-size: 13px; line-height: 1.5; }
+.cx-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; font-size: 14px; color: var(--cx-ink-2); cursor: pointer; }
+.cx-check input { width: 20px; height: 20px; accent-color: var(--cx-violet); }
+.cx-level-note { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: #eef9f3; color: var(--cx-good); font-size: 14px; font-weight: 600; }
+.cx-tl p { margin: 8px 0 0; }
+.cx-tl-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.cx-tl-words span { padding: 4px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--cx-line); font-size: 13px; }
+.cx-followup { background: #fff8ec; border-color: #f1dfb8; }
+.cx-followup .cx-example-q { margin: 0 0 12px; }
+.cx-icon-btn { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--cx-mute); cursor: pointer; }
+.cx-icon-btn:hover { background: #fdecef; color: var(--cx-low); }
+.cx-list > li:has(> .cx-icon-btn) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.cx-debrief .cx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cx-debrief .cx-card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.5; }
+.cx-debrief .cx-card p { margin: 0 0 4px; }
+.cx-debrief .cx-skill { grid-template-columns: minmax(110px, 1.2fr) 2fr auto auto; }
+.cx-band { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 99px; background: var(--cx-lav-2); color: var(--cx-ink-2); font-size: 12px; font-weight: 600; }
+.cx-band.is-great, .cx-band.is-good { background: #e3f6ec; color: var(--cx-good); }
+.cx-band.is-mid { background: #fdf1dc; color: #8a5a12; }
+.cx-band.is-low { background: #fde8ec; color: var(--cx-low); }
+.cx-delta { font-size: 13px; font-weight: 600; color: var(--cx-mute); white-space: nowrap; }
+.cx-delta.is-up { color: var(--cx-good); }
+.cx-delta.is-down { color: var(--cx-low); }
+.cx-stats .cx-delta { font-size: 18px; }
+.cx-reports details > .cx-debrief { margin-top: 8px; }
+@media (min-width: 760px) {
+  .cx-debrief .cx-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .cx-goal-card { grid-template-columns: auto minmax(0, 1fr); }
+  .cx-goal-card .cx-link { grid-column: 1 / -1; justify-self: start; }
+  .cx-debrief .cx-skill { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .cx-debrief .cx-skill i { grid-column: 1 / -1; grid-row: 2; }
+}

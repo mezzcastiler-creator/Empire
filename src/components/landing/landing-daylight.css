@@ -1,13 +1,13 @@
 /* ==========================================================================
    InterviewMate · Home, "full daylight" (v3.11)
-   The hero, the live-coach showcase and the footer move from midnight to pearl and lavender,
+   The hero, the "How it works" demo and the footer move from midnight to pearl and lavender,
    so no section of the page is dark. The only dark surface left is the mock video-call window,
    which is a picture of a screen. Loaded after landing-bright.css and landing-v39.css.
    ========================================================================== */
 
 /* ---------- Day palette for the sections that used to be night ---------- */
 .lx .lx-hero,
-.lx .lc,
+.lx .hw,
 .lx .lx-footer {
   --ob: #fbfaff;
   --ob-2: #f1ecff;
@@ -25,21 +25,21 @@
 }
 
 /* ---------- Buttons: the light-page versions everywhere in these sections ---------- */
-.lx :is(.lx-hero, .lx-footer, .lc) .lx-btn-pearl {
+.lx :is(.lx-hero, .lx-footer, .hw) .lx-btn-pearl {
   color: #fff;
   background: linear-gradient(135deg, #7654e8 0%, #5030b5 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 0 1px rgba(80, 48, 181, 0.2), 0 16px 36px -16px rgba(80, 48, 181, 0.75);
 }
-.lx :is(.lx-hero, .lx-footer, .lc) .lx-btn-pearl::after { background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 45%, rgba(187, 165, 255, 0.3) 55%, transparent 70%); }
-.lx :is(.lx-hero, .lx-footer, .lc) .lx-btn-pearl .lx-arrow { color: #5030b5; background: #fff; }
-.lx :is(.lx-hero, .lx-footer, .lc) .lx-btn-glass {
+.lx :is(.lx-hero, .lx-footer, .hw) .lx-btn-pearl::after { background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 45%, rgba(187, 165, 255, 0.3) 55%, transparent 70%); }
+.lx :is(.lx-hero, .lx-footer, .hw) .lx-btn-pearl .lx-arrow { color: #5030b5; background: #fff; }
+.lx :is(.lx-hero, .lx-footer, .hw) .lx-btn-glass {
   color: #3d2596;
   background: rgba(255, 255, 255, 0.78);
   box-shadow: inset 0 0 0 1.5px rgba(80, 48, 181, 0.26), 0 10px 26px -18px rgba(80, 48, 181, 0.6);
 }
-.lx :is(.lx-hero, .lx-footer, .lc) .lx-btn-glass:hover { background: #fff; }
-.lx :is(.lx-hero, .lx-footer, .lc) .lx-link { border-bottom-color: rgba(80, 48, 181, 0.3); }
-.lx :is(.lx-hero, .lx-footer, .lc) .lx-link:hover { border-color: #7654e8; }
+.lx :is(.lx-hero, .lx-footer, .hw) .lx-btn-glass:hover { background: #fff; }
+.lx :is(.lx-hero, .lx-footer, .hw) .lx-link { border-bottom-color: rgba(80, 48, 181, 0.3); }
+.lx :is(.lx-hero, .lx-footer, .hw) .lx-link:hover { border-color: #7654e8; }
 
 /* ==========================================================================
    Hero: a pearl-and-lavender stage
@@ -71,32 +71,6 @@
 .lx .lx-pearl-css b { border-color: rgba(118, 84, 232, 0.4); box-shadow: 0 0 22px rgba(118, 84, 232, 0.15); }
 .lx .lx-pearl-css b::after { border-color: rgba(43, 143, 153, 0.3); }
 
-/* ==========================================================================
-   Live coach showcase: lavender room, the call window stays a dark screen
-   ========================================================================== */
-.lx .lc {
-  background:
-    radial-gradient(55% 50% at 88% 12%, rgba(167, 139, 250, 0.4), transparent 64%),
-    radial-gradient(45% 40% at 4% 92%, rgba(139, 227, 229, 0.28), transparent 62%),
-    linear-gradient(170deg, #f3eeff 0%, #ece5ff 55%, #f6f2ff 100%);
-  box-shadow: inset 0 0 0 1px rgba(80, 48, 181, 0.1), 0 40px 90px -60px rgba(80, 48, 181, 0.55);
-}
-.lc-aura i:nth-child(3) { background-image: linear-gradient(rgba(80, 48, 181, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(80, 48, 181, 0.06) 1px, transparent 1px); }
-.lx .lc h2 .hl, .lx .lc h2 em { color: #5b3bd0; }
-.lc-tl { color: #8d3a7c; }
-.lc-step { box-shadow: inset 0 0 0 1px rgba(80, 48, 181, 0.14); background: rgba(255, 255, 255, 0.5); }
-.lc-step:hover { background: rgba(255, 255, 255, 0.85); }
-.lc-step.is-on { color: var(--w); background: #fff; box-shadow: inset 0 0 0 1.5px rgba(118, 84, 232, 0.45), 0 22px 44px -28px rgba(80, 48, 181, 0.6); }
-.lc-step.is-on .lc-step-k { color: #5030b5; }
-.lc-step-bar { background: linear-gradient(90deg, #a78bfa, #6b4fd8, #2b8f99); }
-/* The call window is a screen: keep its own night palette */
-.lx .lc .lc-window {
-  --w: #fbfaff;
-  --w-2: rgba(251, 250, 255, 0.84);
-  --w-3: rgba(251, 250, 255, 0.72);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 50px 90px -40px rgba(52, 30, 130, 0.65), 0 0 0 8px rgba(255, 255, 255, 0.55);
-}
-.lx .lc .lc-coach { box-shadow: 0 0 0 1px rgba(118, 84, 232, 0.28), 0 40px 80px -36px rgba(52, 30, 130, 0.55); }
 
 /* ==========================================================================
    Footer: soft lavender, rounded top corners

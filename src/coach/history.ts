@@ -21,6 +21,10 @@ export interface HistoryEntry {
   evaluation?: CoachEvaluation;
   /** True once the score summary is saved in the member's account. */
   synced?: boolean;
+  /** The job goal this answer was practised for (this device only; never sent to the account). */
+  goalId?: string;
+  /** The interview format (recruiter call, discovery call…), this device only. */
+  format?: string;
 }
 
 const KEY = "interviewmate.coach.history.v1";
@@ -53,6 +57,20 @@ export function addEntry(entry: HistoryEntry): HistoryEntry[] {
   const list = [entry, ...loadHistory().filter((e) => e.id !== entry.id)].slice(0, MAX);
   saveHistory(list);
   return list;
+}
+
+/** Deletes one answer from this device. */
+export function deleteEntry(id: string): HistoryEntry[] {
+  const list = loadHistory().filter((e) => e.id !== id);
+  saveHistory(list);
+  return list;
+}
+
+/** Removes the link to a deleted job goal; the general practice scores stay. */
+export function unlinkGoal(goalId: string): void {
+  const list = loadHistory();
+  if (!list.some((e) => e.goalId === goalId)) return;
+  saveHistory(list.map((e) => (e.goalId === goalId ? { ...e, goalId: undefined } : e)));
 }
 
 export function clearHistory(): void {

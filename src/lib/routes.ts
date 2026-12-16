@@ -12,6 +12,8 @@ const PATHS: Record<string, string> = {
   academy: "/academy",
   tools: "/tools",
   coach: "/coach",
+  goals: "/goals",
+  journey: "/journey",
   plans: "/plans",
   mictest: "/mic-test",
   demo: "/demo",

@@ -59,6 +59,8 @@ export interface CoachQuestion {
   /** What a good interviewer listens for, in one or two plain sentences. */
   lookFor: string;
   source: "bank" | "ai";
+  /** The interview format it was asked in (recruiter call, discovery call…). Display only, never stored in the account. */
+  format?: string;
 }
 
 export interface CoachEvaluation {

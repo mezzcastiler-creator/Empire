@@ -29,6 +29,5 @@
   .lx-card-art i::before { animation: none; }
   .lx-portal i, .lx-portal b { animation: none; }
   .lx-portal b { filter: blur(24px); }
-  .lc-aura i { animation: none; }
 }
 @keyframes lxInPhone { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

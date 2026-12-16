@@ -22,7 +22,7 @@ export const PLAN_CARDS: PlanCard[] = [
     features: [
       "First Client Roadmap (10 plain steps) and the 30-day learning plan",
       "First 3 Start Here lessons + 1 sample lesson in every niche",
-      "All 16 career tools on your own device",
+      "All 18 career tools on your own device",
       "2 Practice Lab scenarios, 3 Interview Gym questions, 2 mock client projects",
       "Microphone test and the interview simulator with Tagalog help",
     ],

@@ -11,7 +11,7 @@ export function faqFor(prices: { monthly: number; annual: number }): FaqItem[] {
   return [
   {
     q: "Is it really free?",
-    a: `Yes. Free Studio costs ₱0 and doesn't expire: the First Client Roadmap, the first lessons, all 16 career tools, sample practice and the interview simulator. Pro is optional and prepaid: ${pesos(prices.monthly)} for 30 days or ${pesos(prices.annual)} for 365 days.`,
+    a: `Yes. Free Studio costs ₱0 and doesn't expire: the First Client Roadmap, the first lessons, all 18 career tools, sample practice and the interview simulator. Pro is optional and prepaid: ${pesos(prices.monthly)} for 30 days or ${pesos(prices.annual)} for 365 days.`,
     tl: "Oo, libre ang Free Studio. Optional lang ang Pro.",
   },
   {

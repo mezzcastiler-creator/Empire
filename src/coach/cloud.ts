@@ -91,3 +91,15 @@ export async function clearAccountHistory(session: AuthSession | null): Promise<
     return false;
   }
 }
+
+/** Deletes one summary from the member's account (their own row only, by row-level security). */
+export async function deleteAccountEntry(session: AuthSession | null, id: string): Promise<boolean> {
+  const api = supabaseDataApi(session);
+  if (!api || !session || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) return false;
+  try {
+    const response = await fetch(`${api.url}/interview_sessions?user_id=eq.${encodeURIComponent(session.user.id)}&client_id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: api.headers });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

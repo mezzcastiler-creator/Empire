@@ -13,6 +13,8 @@ import type { AuthSession } from "../lib/auth";
 import { useProContent } from "../lib/proContent";
 import { TOOL_CATALOG, type ToolId } from "../careers/catalog";
 import { FirstClientRoadmap } from "./FirstClientRoadmap";
+import { TaskHelp } from "./TaskHelp";
+import { WorkSimulator } from "./WorkSimulator";
 import { CopyButton, Icon } from "./ui";
 
 export type { ToolId };
@@ -21,9 +23,10 @@ const TOOLS = TOOL_CATALOG;
 
 const trackTitle = (id: string) => FREE_TRACKS.find((track) => track.id === id)?.title ?? id;
 
-export function CareerTools({ session, initialTool, onBack, onOpenTrack, onUpgrade, onMicTest, onDemo }: {
+export function CareerTools({ session, initialTool, onBack, onOpenTrack, onUpgrade, onMicTest, onDemo, onJourney }: {
   session: AuthSession | null;
   initialTool?: ToolId;
+  onJourney?: () => void;
   onBack: () => void;
   onOpenTrack: (trackId: string) => void;
   onUpgrade: () => void;
@@ -66,10 +69,12 @@ export function CareerTools({ session, initialTool, onBack, onOpenTrack, onUpgra
       {tool === "dictionary" && <Dictionary />}
       {tool === "planner" && <LearningPlanner onOpenTrack={onOpenTrack} />}
       {tool === "notes" && <BookmarksNotes onOpenTrack={onOpenTrack} />}
-      {tool === "progress" && <ProgressDashboard onOpenTool={setTool} />}
+      {tool === "progress" && <ProgressDashboard onOpenTool={setTool} onJourney={onJourney} />}
       {tool === "downloads" && <DownloadCenter isPro={pro.membership === "pro"} toolkit={pro.toolkit} onUpgrade={onUpgrade} />}
       {tool === "mock" && <MockProjects projects={pro.studio.mockProjects} isPro={pro.membership === "pro"} onUpgrade={onUpgrade} />}
       {tool === "sprint" && <FirstClientSprint onMicTest={onMicTest} onOpenTool={setTool} />}
+      {tool === "simulator" && <WorkSimulator onOpenTrack={onOpenTrack} onOpenTool={setTool} />}
+      {tool === "taskhelp" && <TaskHelp onOpenTrack={onOpenTrack} onOpenTool={setTool} />}
       {tool === "roadmap" && <FirstClientRoadmap onOpenTool={setTool} onMicTest={onMicTest} onAcademy={() => onOpenTrack("start-here-zero-to-va")} onDemo={onDemo} />}
     </>}
   </main>;
@@ -338,7 +343,7 @@ function BookmarksNotes({ onOpenTrack }: { onOpenTrack: (id: string) => void }) 
 }
 
 /* 12 · Progress Dashboard */
-function ProgressDashboard({ onOpenTool }: { onOpenTool: (id: ToolId) => void }) {
+function ProgressDashboard({ onOpenTool, onJourney }: { onOpenTool: (id: ToolId) => void; onJourney?: () => void }) {
   const lessons = Object.values(readStored<Record<string, boolean>>(KEYS.academyProgress, {})).filter(Boolean).length;
   const plan = readStored<{ done: Record<number, boolean> }>(KEYS.planner, { done: {} });
   const sprint = readStored<Record<string, boolean>>(KEYS.sprint, {});
@@ -364,6 +369,7 @@ function ProgressDashboard({ onOpenTool }: { onOpenTool: (id: ToolId) => void })
   return <Panel>
     <div className="tools-tiles">{tiles.map((tile) => <button key={tile.label} className="tools-tile" onClick={() => onOpenTool(tile.tool)}><b>{tile.value}</b><small>{tile.label}</small></button>)}</div>
     <div className="tools-today"><span className="eyebrow">Your next step</span><p>{nextStep.text}</p><button className="btn btn-primary btn-sm" onClick={() => onOpenTool(nextStep.tool)}>Go <Icon name="arrow" size={14} /></button></div>
+    {onJourney && <div className="tools-today"><span className="eyebrow">See the whole picture</span><p>My journey puts these numbers together with your interview reports and job goals, gives a preparation estimate and a plan for this week, and lets you delete any saved item.</p><button className="btn btn-ghost btn-sm" onClick={onJourney}>Open my journey <Icon name="arrow" size={14} /></button></div>}
     <p className="tools-muted">These numbers come from this device only. Signed-in Pro members also sync lesson progress to the cloud.</p>
   </Panel>;
 }

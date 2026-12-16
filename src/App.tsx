@@ -27,6 +27,10 @@ import { useTaglish } from "./lib/lang";
 import { pathFor, routeFromLocation, safeView, type LegalDoc } from "./lib/routes";
 import { applyPageMeta, pageMetaForView } from "./lib/page-head";
 import { NotFound } from "./components/NotFound";
+import { TOOL_CATALOG } from "./careers/catalog";
+import type { JobGoal } from "./goals/goals";
+
+const TOOL_COUNT = TOOL_CATALOG.length;
 
 // The Academy carries the full lesson catalogue, so it loads only when opened.
 // Every screen except the home page loads on first use, so a phone downloads only what it shows.
@@ -49,8 +53,11 @@ const CareerTools = lazy(() => import("./components/CareerTools").then((module) 
 const Academy = lazy(() => import("./components/Academy").then((m) => ({ default: m.Academy })));
 // The interview coach (practice, 12 lessons, progress) also loads only when opened.
 const InterviewCoach = lazy(() => import("./components/InterviewCoach"));
+// Job goals and the career journey page keep their data on this device and load only when opened.
+const GoalWorkspace = lazy(() => import("./components/GoalWorkspace").then((m) => ({ default: m.GoalWorkspace })));
+const CareerJourney = lazy(() => import("./components/CareerJourney").then((m) => ({ default: m.CareerJourney })));
 
-type View = "coach" | "setup-check" | "admin" | "notfound" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "resume-demo" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy" | "legal";
+type View = "goals" | "journey" | "coach" | "setup-check" | "admin" | "notfound" | "plans" | "tools" | "landing" | "demo" | "demo-live" | "resume-demo" | "mictest" | "resume" | "role" | "review" | "extracting" | "profile" | "hub" | "live" | "practice" | "prep" | "academy" | "legal";
 
 const idle = <T,>(): SectionState<T> => ({ status: "idle", progress: 0 });
 const errorMessage = (err: unknown) => (err instanceof AppError ? err.message : "Something unexpected went wrong. Please try again.");
@@ -103,10 +110,24 @@ export default function App() {
   };
   const [coachBack, setCoachBack] = useState<View>("landing");
   const [coachTab, setCoachTab] = useState<"practice" | "learn" | "progress">("practice");
-  const openCoach = (from: View, tab: "practice" | "learn" | "progress" = "practice") => {
+  const [coachGoalId, setCoachGoalId] = useState<string | undefined>(undefined);
+  const openCoach = (from: View, tab: "practice" | "learn" | "progress" = "practice", goalId?: string) => {
     if (from !== "coach") setCoachBack(from);
     setCoachTab(tab);
+    setCoachGoalId(goalId);
     setView("coach");
+  };
+  const [goalsBack, setGoalsBack] = useState<View>("landing");
+  const [openGoalId, setOpenGoalId] = useState<string | undefined>(undefined);
+  const openGoals = (from: View, goalId?: string) => {
+    if (from !== "goals") setGoalsBack(from);
+    setOpenGoalId(goalId);
+    setView("goals");
+  };
+  const [journeyBack, setJourneyBack] = useState<View>("landing");
+  const openJourney = (from: View) => {
+    if (from !== "journey") setJourneyBack(from);
+    setView("journey");
   };
   const openPlans = (from: View) => {
     if (from !== "plans") setPlansBack(from);
@@ -362,6 +383,15 @@ export default function App() {
     setView("landing");
   }
 
+  /** Opens the interview setup with a job goal's description (and its saved, masked resume) filled in. */
+  function openGoalInSetup(goal: JobGoal) {
+    update({
+      job: { mode: "paste", url: goal.jobUrl, text: goal.jobText, title: goal.title, status: "idle" },
+      ...(goal.resume ? { resume: { text: goal.resume.text, fileName: goal.resume.fileName, source: "paste" as const } } : {}),
+    });
+    setView(goal.resume ? "review" : "resume");
+  }
+
   const stepIndex = view === "resume" ? 0 : view === "role" ? 1 : view === "review" || view === "extracting" || view === "profile" ? 2 : -1;
   const home = () => setView(profile ? "hub" : "landing");
 
@@ -382,6 +412,8 @@ export default function App() {
           {view !== "coach" && <button className="top-link coach-nav-link" onClick={() => openCoach(view)}>Interview coach</button>}
           {view !== "academy" && <button className="top-link academy-nav-link" onClick={() => openAcademy(view)}>VA Academy</button>}
           {view !== "tools" && <button className="top-link" onClick={() => openTools(view)}>Career tools</button>}
+          {view !== "goals" && <button className="top-link goals-nav-link" onClick={() => openGoals(view)}>Job goals</button>}
+          {view !== "journey" && <button className="top-link journey-nav-link" onClick={() => openJourney(view)}>My journey</button>}
           <button className="top-link pro-link" onClick={() => openPlans(view)}>Membership</button>
           <button className="top-link account-link" onClick={() => { setAccountTab(authSession ? "plans" : "signin"); setAccountOpen(true); }}>{authSession ? "My account" : "Sign in / Register"}</button>
           {view === "landing" && <button className="top-link setup-nav-link" onClick={() => setView("resume")}>Interview setup</button>}
@@ -405,7 +437,9 @@ export default function App() {
             {view !== "coach" && <button onClick={() => openCoach(view)}>Interview coach <span>Practise questions and get AI feedback</span></button>}
             {view !== "coach" && <button onClick={() => openCoach(view, "learn")}>Interview lessons <span>12 beginner lessons: STAR, tell me about yourself…</span></button>}
             {view !== "academy" && <button onClick={() => openAcademy(view)}>VA Academy <span>Learn skills and build your portfolio</span></button>}
-            {view !== "tools" && <button onClick={() => openTools(view)}>Career tools <span>16 free tools: first-client roadmap, niche finder, scam checker…</span></button>}
+            {view !== "tools" && <button onClick={() => openTools(view)}>Career tools <span>{TOOL_COUNT} free tools: first-client roadmap, practice client tasks, scam checker…</span></button>}
+            {view !== "goals" && <button onClick={() => openGoals(view)}>Job goals <span>Prepare for one job post at a time</span></button>}
+            {view !== "journey" && <button onClick={() => openJourney(view)}>My career journey <span>Your readiness, history and next steps</span></button>}
             {view === "landing" && <button onClick={() => setView("resume")}>Interview setup <span>Prepare using your own background</span></button>}
             {profile && view !== "hub" && <button onClick={() => setView("hub")}>My interview <span>Open your interview workspace</span></button>}
             <button onClick={() => openPlans(view)}>Membership & pricing <span>Compare Free Studio and Pro access</span></button>
@@ -424,7 +458,7 @@ export default function App() {
 
       {stepIndex >= 0 && <Stepper current={stepIndex} />}
 
-      <div className={`page${view === "academy" || view === "landing" || view === "tools" || view === "plans" || view === "coach" ? " page-wide" : ""}`} key={view} id="main-content" tabIndex={-1}>
+      <div className={`page${view === "academy" || view === "landing" || view === "tools" || view === "plans" || view === "coach" || view === "goals" || view === "journey" ? " page-wide" : ""}`} key={view} id="main-content" tabIndex={-1}>
       <Suspense fallback={viewLoading}>
       {(view === "landing" || view === "plans" || view === "tools") && <ScrollRail watch={view} />}
       {view === "plans" && <PlansPage onBack={() => setView(plansBack)} onChoose={(planId) => { if (planId === "free") { openAcademy("plans"); return; } setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }} />}
@@ -438,10 +472,11 @@ export default function App() {
             onUpgrade={() => openPlans("tools")}
             onMicTest={() => openMicTest("tools")}
             onDemo={() => setView("demo")}
+            onJourney={() => openJourney("tools")}
           />
         </Suspense>
       )}
-      {view === "landing" && <Landing onCoach={(tab) => openCoach("landing", tab)} onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onTools={(tool) => openTools("landing", tool)} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => openPlans("landing")} onLegal={(doc) => openLegal("landing", doc)} />}
+      {view === "landing" && <Landing onGoals={() => openGoals("landing")} onCoach={(tab) => openCoach("landing", tab)} onDemo={() => setView("demo")} onMicTest={() => openMicTest("landing")} onAcademy={() => openAcademy("landing")} onTools={(tool) => openTools("landing", tool)} onAccount={() => { setAccountTab("signin"); setAccountOpen(true); }} onPlans={() => openPlans("landing")} onLegal={(doc) => openLegal("landing", doc)} />}
       {view === "legal" && <LegalPage doc={legalDoc} onDoc={(doc) => openLegal("legal", doc)} onBack={() => setView(legalBack)} />}
 
       {view === "mictest" && (
@@ -618,14 +653,39 @@ export default function App() {
       {view === "coach" && (
         <Suspense fallback={<p className="faint" role="status" style={{ padding: "48px 0", textAlign: "center" }}>Opening the interview coach…</p>}>
           <InterviewCoach
-            key={coachTab}
+            key={`${coachTab}-${coachGoalId ?? ""}`}
             session={authSession}
             initialTab={coachTab}
+            goalId={coachGoalId}
+            onGoals={() => openGoals("coach", coachGoalId)}
             onBack={() => setView(coachBack === "coach" ? "landing" : coachBack)}
             onAccount={() => { setAccountTab(authSession ? "plans" : "register"); setAccountOpen(true); }}
             onResumeSetup={() => setView("resume")}
           />
         </Suspense>
+      )}
+
+      {view === "goals" && (
+        <GoalWorkspace
+          key={openGoalId ?? "all"}
+          initialGoalId={openGoalId}
+          onBack={() => setView(goalsBack === "goals" ? "landing" : goalsBack)}
+          onPractise={(goalId) => openCoach("goals", "practice", goalId)}
+          onInterviewSetup={openGoalInSetup}
+          onOpenTrack={(trackId) => openAcademy("goals", trackId)}
+          onTools={(tool) => openTools("goals", tool)}
+        />
+      )}
+
+      {view === "journey" && (
+        <CareerJourney
+          session={authSession}
+          onBack={() => setView(journeyBack === "journey" ? "landing" : journeyBack)}
+          onAcademy={(trackId) => openAcademy("journey", trackId)}
+          onTools={(tool) => openTools("journey", tool)}
+          onCoach={(tab) => openCoach("journey", tab)}
+          onGoals={(goalId) => openGoals("journey", goalId)}
+        />
       )}
 
       {view === "setup-check" && (

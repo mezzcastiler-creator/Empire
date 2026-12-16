@@ -290,7 +290,7 @@ export function Academy({ onBack, onUpgrade, onTools, session, initialTrackId }:
             <button onClick={() => onTools("planner")}><Icon name="calendar" size={18}/><span><b>30-day roadmap</b><small>One hour a day, free</small></span></button>
             <button onClick={() => onTools("niche")}><Icon name="compass" size={18}/><span><b>Niche Finder</b><small>Find the work that fits you</small></span></button>
             <button onClick={() => onTools("mock")}><Icon name="briefcase" size={18}/><span><b>Mock client projects</b><small>Fictional briefs to practise on</small></span></button>
-            <button onClick={() => onTools()}><Icon name="grid" size={18}/><span><b>All 16 career tools</b><small>Tracker, scam checker, portfolio…</small></span></button>
+            <button onClick={() => onTools()}><Icon name="grid" size={18}/><span><b>All 18 career tools</b><small>Tracker, scam checker, portfolio…</small></span></button>
           </section>}
 
           {finderOpen && <section className="academy-finder">

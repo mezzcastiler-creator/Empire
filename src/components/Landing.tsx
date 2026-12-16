@@ -1,5 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
-import { getStatus, PREVIEW } from "../lib/api";
+import { Fragment, useRef, useState, type CSSProperties } from "react";
 import { getMotionPref, setMotionPref, useMotion, type MotionPref } from "../lib/motion";
 import { ACADEMY_COUNTS } from "../academy/counts";
 import { TOOL_CATALOG, type ToolId } from "../careers/catalog";
@@ -21,9 +20,10 @@ import "./landing/landing-v39.css";
 import "./landing/landing-daylight.css";
 import "./landing/landing-phone.css";
 
-// Home page: a hero with the listening pearl, a seven-step start path, a plain-language "What is a
-// VA?" section for total beginners, the live interview coach shown as a call you can watch,
-// niches, tools, plans, honest answers to common questions and a closing portal of light.
+// Home page: a hero with the listening pearl, the product shown first as a split-screen sample
+// ("How it works"), a seven-step start path, a plain-language "What is a VA?" section for total
+// beginners, the interview coach, niches, the four stages of the VA career journey, tools, plans,
+// honest answers to common questions and a closing portal of light.
 // Taglish help lines can be switched on or off.
 // Copy stays honest: sample content is labelled fictional and no client results are claimed.
 
@@ -81,8 +81,9 @@ function Statement({ text }: { text: string }) {
 const FEATURED_TOOLS: ToolId[] = ["niche", "planner", "mock", "safety", "tracker", "portfolio"];
 const [FREE_PLAN, PRO_PLAN, ANNUAL_PLAN] = PLAN_CARDS;
 
-export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPlans, onCoach, onLegal }: {
+export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPlans, onCoach, onLegal, onGoals }: {
   onDemo: () => void;
+  onGoals: () => void;
   onCoach: (tab?: "practice" | "learn" | "progress") => void;
   onMicTest: () => void;
   onAcademy: () => void;
@@ -91,7 +92,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
   onPlans: () => void;
   onLegal: (doc: LegalDoc) => void;
 }) {
-  const [ready, setReady] = useState<"checking" | "ai" | "local">("checking");
+  const [playSignal, setPlaySignal] = useState(0);
   const [pref, setPref] = useState<MotionPref>(getMotionPref());
   const motion = useMotion();
   const [taglish] = useTaglish();
@@ -100,10 +101,6 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
   const root = useRef<HTMLElement>(null);
   const heroScroll = useRef<((p: number) => void) | null>(null);
   useLuxe(root, motion, heroScroll);
-
-  useEffect(() => {
-    getStatus().then((status) => setReady(status?.aiConfigured && !PREVIEW && status.tier === "paid" ? "ai" : "local"));
-  }, []);
 
   const stats = [
     { n: ACADEMY_COUNTS.paths, label: "Learning paths" },
@@ -124,26 +121,27 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
           <Pearl scrollRef={heroScroll} />
           <div className="lx-chips" aria-hidden="true">
             <span className="lx-chip lx-chip-a"><b>01</b> Learn <small>one skill at a time</small></span>
-            <span className="lx-chip lx-chip-b"><b>02</b> Build <small>proof clients can see</small></span>
-            <span className="lx-chip lx-chip-c"><b>03</b> Pitch <small>answers you can back up</small></span>
+            <span className="lx-chip lx-chip-d"><b>02</b> Build <small>proof clients can see</small></span>
+            <span className="lx-chip lx-chip-b"><b>03</b> Practise <small>real client interviews</small></span>
+            <span className="lx-chip lx-chip-c"><b>04</b> Apply <small>with answers you can back up</small></span>
           </div>
         </div>
         <div className="lx-hero-copy">
-          <p className={`lx-status ${ready}`} role="status">
+          <p className="lx-status local">
             <i aria-hidden="true" />
-            {ready === "checking" ? "Preparing your studio" : ready === "ai" ? "Paid AI service connected" : "Free interview coach included"}
+            Your complete VA career journey · Learn. Build. Practise. Apply.
           </p>
           <h1 id="lx-title" className="lx-h1">
-            <span className="lx-line"><Rise text="From beginner" delay={120} /></span>{" "}
-            <span className="lx-line"><Rise text="to" delay={260} />{" "}<em><Rise text="client-ready." delay={330} /></em></span>
+            <span className="lx-line"><Rise text="From zero VA experience" delay={120} /></span>{" "}
+            <span className="lx-line"><Rise text="to" delay={300} />{" "}<em><Rise text="client-ready." delay={370} /></em></span>
           </h1>
           <p className="lx-sub lx-in" style={{ "--d": "620ms" } as CSSProperties}>
-            Learn to work online as a <b>virtual assistant (VA)</b>, even with zero experience. Free lessons, practice projects and a live interview helper, one step at a time.
+            Learn practical <b>virtual assistant (VA)</b> skills, build your portfolio, practise real client interviews and prepare for your first client, all in one place.
             {taglish && <span className="lx-sub-tl" lang="tl">Walang experience? Okay lang. Sundan mo lang ang mga hakbang.</span>}
           </p>
           <div className="lx-actions lx-in" style={{ "--d": "760ms" } as CSSProperties}>
             <button className="lx-btn lx-btn-pearl" onClick={onAcademy} data-magnet>Start learning free <Arrow /></button>
-            <button className="lx-btn lx-btn-glass" onClick={() => onCoach("practice")}><Icon name="play" size={15} /> Practise an interview</button>
+            <button className="lx-btn lx-btn-glass" onClick={() => setPlaySignal((n) => n + 1)} aria-controls="how-it-works"><Icon name="play" size={15} /> Watch how it works</button>
           </div>
           <a className="lx-start-link lx-in" style={{ "--d": "840ms" } as CSSProperties} href="#start">New to all this? Follow the 7 steps <span aria-hidden="true">↓</span></a>
         </div>
@@ -155,6 +153,9 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
         </dl>
         <div className="lx-cue" aria-hidden="true"><span className="lx-cue-line"><span /></span><small>Scroll</small></div>
       </section>
+
+      {/* ---------- How it works: the product, shown before anything is asked of the visitor ---------- */}
+      <LiveCallShowcase onDemo={onDemo} onPractise={() => onCoach("practice")} onMicTest={onMicTest} playSignal={playSignal} />
 
       <StartHere onAcademy={onAcademy} onMicTest={onMicTest} onDemo={onDemo} onNiche={() => onTools("niche")} onToolsDirectory={() => onTools("directory")} onMockProject={() => onTools("mock")} onPortfolio={() => onTools("portfolio")} onApply={() => onTools("sprint")} />
 
@@ -180,9 +181,6 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
         <Statement text={STATEMENT} />
         <p className="lx-statement-sub" data-rv>Original lessons, practice projects and interview prep, made for beginners. <span>No invented client history.</span></p>
       </section>
-
-      {/* ---------- The live interview coach, as a call you can watch ---------- */}
-      <LiveCallShowcase onDemo={onDemo} onMicTest={onMicTest} />
 
       {/* ---------- Interview coach: practise, get feedback, learn ---------- */}
       <CoachTeaser onCoach={onCoach} />
@@ -242,10 +240,11 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
         </ul>
       </section>
 
-      {/* ---------- Toolkit bento ---------- */}
-      <section className="lx-section" aria-labelledby="lx-kit-title" data-section>
+      {/* ---------- The VA career journey: four stages, each opening the part of the app that does it ---------- */}
+      <section className="lx-section lx-journey-sec" aria-labelledby="lx-kit-title" data-section>
         <div className="lx-head" data-rv>
-          <h2 id="lx-kit-title">Learn it. Practise it. <span className="hl">Use it with real clients.</span></h2>
+          <h2 id="lx-kit-title">Your complete VA career journey. <span className="hl">Learn. Build. Practise. Apply.</span></h2>
+          <p>Each stage opens a part of InterviewMate you can use today. Everything you make is saved so you can pick up where you stopped.</p>
         </div>
         <div className="lx-bento">
           <article className="lx-tile lx-tile-feature" data-rv data-tilt>
@@ -254,24 +253,29 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
               <span><b>02</b> Write messages clients can act on</span>
               <span><b>03</b> Lead a focused discovery conversation</span>
             </div>
+            <span className="lx-tile-tag">01 · Learn</span>
             <strong><span data-count={ACADEMY_COUNTS.lessons}>{ACADEMY_COUNTS.lessons}</span></strong>
             <h3>Lessons that start at zero</h3>
-            <p>Plain-language steps, tool walkthroughs, guided exercises and knowledge checks. No assumed experience.</p>
+            <p>{ACADEMY_COUNTS.paths} learning paths with plain-language steps, tool walkthroughs, guided exercises and knowledge checks. No assumed experience.</p>
+            <button className="lx-link" onClick={onAcademy}>Open the VA Academy <Icon name="arrow" size={15} /></button>
           </article>
           <article className="lx-tile" data-rv data-tilt style={{ "--d": "80ms" } as CSSProperties}>
-            <strong><span data-count={ACADEMY_COUNTS.templates}>{ACADEMY_COUNTS.templates}</span></strong>
-            <h3>A portfolio with real proof</h3>
-            <p>Labelled practice projects, checklists, reports and case studies that show what you can actually do.</p>
+            <span className="lx-tile-tag">02 · Build</span>
+            <h3>Proof a client can see</h3>
+            <p>Practice client tasks with a brief, a rubric and a sample answer, mock client projects, and {ACADEMY_COUNTS.templates} work templates for your portfolio.</p>
+            <button className="lx-link" onClick={() => onTools("simulator")}>Try a practice client task <Icon name="arrow" size={15} /></button>
           </article>
           <article className="lx-tile" data-rv data-tilt style={{ "--d": "160ms" } as CSSProperties}>
-            <h3>Rehearse the first client call</h3>
-            <p>Common client questions, discovery calls and scope talks, with honest answer guidance.</p>
-            <button className="lx-link" onClick={onDemo}>Open the interview demo <Icon name="arrow" size={15} /></button>
+            <span className="lx-tile-tag">03 · Practise</span>
+            <h3>Mock interviews with a debrief</h3>
+            <p>Pick your VA role and the kind of interview. Answer one question at a time, then get a report on what to keep and what to fix.</p>
+            <button className="lx-link" onClick={() => onCoach("practice")}>Start a mock interview <Icon name="arrow" size={15} /></button>
           </article>
           <article className="lx-tile" data-rv data-tilt style={{ "--d": "240ms" } as CSSProperties}>
-            <h3>A system for finding clients</h3>
-            <p>A focused offer, research on suitable openings, tailored applications and a follow-up routine.</p>
-            <button className="lx-link" onClick={() => onTools("sprint")}>Open the First Client Sprint <Icon name="arrow" size={15} /></button>
+            <span className="lx-tile-tag">04 · Apply</span>
+            <h3>One workspace per job</h3>
+            <p>Save each job you want with its own description and resume, practise the questions it is likely to ask, and track your applications.</p>
+            <button className="lx-link" onClick={onGoals}>Set up a job goal <Icon name="arrow" size={15} /></button>
           </article>
         </div>
       </section>

@@ -1,0 +1,51 @@
+/* My journey (v3.15). Builds on tools-* (bright.css) and the readiness ring in goals.css. */
+.jr .tools-panel + .tools-panel { margin-top: 16px; }
+.jr .tools-panel h2 { margin: 0; }
+.jr-ready { display: grid; gap: 16px; }
+.jr-ready-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; }
+.jr-ready-head p { margin: 6px 0 0; }
+.jr-pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.jr-pillar { border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.jr-pillar summary { display: grid; grid-template-columns: minmax(64px, auto) minmax(0, 1fr) 34px; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; cursor: pointer; list-style: none; font-weight: 700; }
+.jr-pillar summary::-webkit-details-marker { display: none; }
+.jr-pillar summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 14px; }
+.jr-pillar summary i { display: block; height: 8px; overflow: hidden; border-radius: 99px; background: var(--pearl-2); }
+.jr-pillar summary em { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #3fb7bf); }
+.jr-pillar summary b { text-align: right; font-variant-numeric: tabular-nums; }
+.jr-pillar ul { list-style: none; display: grid; gap: 6px; margin: 0; padding: 0 14px 12px; }
+.jr-pillar li { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--ink-2); }
+.jr-pillar li span { display: grid; gap: 1px; }
+.jr-pillar li small { color: var(--ink-3); font-size: 12px; }
+.jr-pillar li b { font-variant-numeric: tabular-nums; color: var(--ink); }
+.jr-plan { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.jr-plan li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.jr-plan li > span:nth-child(2) { display: grid; gap: 2px; }
+.jr-plan small, .jr-history small { color: var(--ink-3); font-size: 12.5px; }
+.jr-continue { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.jr-card { display: grid; align-content: start; gap: 4px; min-height: 120px; padding: 14px; border: 0; border-radius: 16px; color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1px var(--line); text-align: left; cursor: pointer; }
+.jr-card:hover { box-shadow: inset 0 0 0 1px rgba(118, 84, 232, 0.45), var(--shadow); }
+.jr-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.jr-card small { color: var(--ink-3); font-size: 12px; }
+.jr-card b { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.jr-card span { color: var(--ink-2); font-size: 13px; }
+.jr-card em { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 6px; color: var(--accent-ink); font-size: 13px; font-style: normal; font-weight: 700; }
+.jr-history { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.jr-history li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.jr-history li > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.jr-history li b { overflow-wrap: anywhere; line-height: 1.4; }
+.jr-history li span { color: var(--ink-2); font-size: 13px; }
+.jr-history .tools-row { flex: none; flex-wrap: nowrap; }
+.jr-delete { min-width: 44px; justify-content: center; }
+.jr .tools-seg { margin: 4px 0; }
+
+@media (max-width: 760px) {
+  .jr-pillars, .jr-continue { grid-template-columns: minmax(0, 1fr); }
+  .jr-card { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .jr-ready-head { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .jr-plan li { grid-template-columns: auto minmax(0, 1fr); }
+  .jr-plan li > .btn { grid-column: 2; justify-self: start; }
+  .jr-history li { flex-direction: column; align-items: stretch; }
+  .jr-history .tools-row { flex-wrap: wrap; }
+}

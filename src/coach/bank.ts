@@ -12,6 +12,10 @@ export const ROLES = [
   "Bookkeeping Assistant",
   "Lead Generation Specialist",
   "Content Writer",
+  "Graphic Design VA",
+  "Video Editing VA",
+  "Real Estate VA",
+  "Data Entry VA",
 ] as const;
 
 type Item = [text: string, lookFor: string];
@@ -91,6 +95,26 @@ const GENERAL: Record<Exclude<QuestionType, "technical">, Bank> = {
 };
 
 const TECHNICAL: Record<string, Bank> = {
+  "Graphic Design VA": {
+    beginner: [["Which design tools do you use, and what have you made with them?", "Canva or another tool, plus two real or practice designs you made."], ["How do you keep a client's designs on brand?", "A brand kit: logo, colours and fonts saved and used every time."]],
+    intermediate: [["A client sends a vague request: 'Make it pop.' What do you do?", "Ask two or three clear questions, show options, and confirm before final files."], ["How do you prepare files for Instagram, a flyer and a website banner?", "The right size for each, the right file type, and clear file names."]],
+    advanced: [["How do you handle a client who asks for many rounds of changes?", "Agree the number of revisions up front, group feedback, and explain extra rounds politely."], ["How would you set up a reusable template system for a client's weekly posts?", "Brand kit, locked templates, a naming system and a short guide."]],
+  },
+  "Video Editing VA": {
+    beginner: [["Which editing apps do you use, and what have you edited?", "CapCut or another app, plus one or two real or practice edits."], ["How do you add captions to a short video?", "Auto-captions, then checking every word, timing and line breaks by hand."]],
+    intermediate: [["How do you turn a 20-minute video into three short clips?", "Find strong moments, cut to 30 to 60 seconds, add a hook, captions and the right size."], ["How do you organise footage and project files for a client?", "Clear folders, file names with dates, and a backup in the cloud."]],
+    advanced: [["How do you keep a consistent style across a client's videos?", "A style guide: fonts, colours, intro and outro, music rules and caption style."], ["A client needs edits back in 24 hours. How do you plan it?", "Confirm scope, edit in passes, send a draft early, and leave time for one round of changes."]],
+  },
+  "Real Estate VA": {
+    beginner: [["What real estate tasks can you help an agent with?", "Listings, lead follow-up, scheduling showings, and keeping the CRM up to date."], ["How would you follow up with a new property lead?", "A quick, friendly message, a question about what they need, and logging it in the CRM."]],
+    intermediate: [["How do you prepare a new property listing?", "Collect details and photos, write a clear description, check facts, and post it on the right sites."], ["How do you manage an agent's calendar of showings?", "Confirm times with everyone, add addresses and notes, and send reminders."]],
+    advanced: [["How would you organise a lead list of 500 contacts for an agent?", "Clean duplicates, tag by stage and source, set follow-up dates and report weekly."], ["What would you check before a listing goes live?", "Price, address, photos, room details, spelling, and that the agent approved it."]],
+  },
+  "Data Entry VA": {
+    beginner: [["How do you make sure your data entry is accurate?", "Work in batches, double-check against the source, and use simple checks like counts."], ["Which tools have you used for data entry?", "Google Sheets, Excel or forms, and one task you did with each."]],
+    intermediate: [["How would you clean a spreadsheet with duplicates and messy names?", "Remove duplicates, trim spaces, fix capitals, split columns, and keep a copy of the original."], ["How fast do you type, and how do you keep accuracy at speed?", "Your real speed if you know it, and the checks you use so speed doesn't cause errors."]],
+    advanced: [["How would you check 2,000 rows of data for errors?", "Filters, conditional formatting, counts and spot checks, and a short report of what you fixed."], ["How do you protect private data you're entering?", "Only the access you need, no copies on personal devices, and following the client's rules."]],
+  },
   "General Virtual Assistant": {
     beginner: [["How do you keep track of your tasks and deadlines?", "A real system: a to-do app, calendar, or spreadsheet, and how you check it daily."], ["Which tools have you used for email and calendars?", "Specific tools (Gmail, Google Calendar, Outlook) and what you did with them."]],
     intermediate: [["How would you organise a busy client's inbox?", "Labels or folders, filters, templates, and a routine for urgent emails."], ["How do you schedule a meeting across three time zones?", "Checking time zones with a tool, offering options, and sending a clear invite."]],

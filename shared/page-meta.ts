@@ -53,6 +53,20 @@ const PAGES: PageMeta[] = [
     index: true,
   },
   {
+    id: "goals",
+    path: "/goals",
+    title: `Job goals: prepare for one job at a time | ${SITE}`,
+    description: "Save a job post and your resume, see which skills the job asks for, practise its likely interview questions and track your preparation. Saved on your device.",
+    index: true,
+  },
+  {
+    id: "journey",
+    path: "/journey",
+    title: `My VA career journey: readiness and history | ${SITE}`,
+    description: "See your skills, lessons, practice projects, portfolio, interview practice and applications in one place, with a personal plan for what to do next.",
+    index: true,
+  },
+  {
     id: "plans",
     path: "/plans",
     title: `Plans and pricing: start free, go Pro | ${SITE}`,
