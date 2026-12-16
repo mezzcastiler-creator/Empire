@@ -1,8 +1,19 @@
-# InterviewMate AI v3.14 — VA Career Studio
+# InterviewMate AI v3.15 — Your Complete VA Career Journey
 
-**Learn a skill. Build proof. Prepare for your first client.**
+**Learn. Build. Practise. Apply.** From zero VA experience to client-ready.
 
 InterviewMate AI is an original VA training and interview-preparation platform. It is designed for people starting with no VA knowledge and guides them from understanding the role, choosing a niche, setting up tools, practising real workflows, building an honest portfolio, applying for work, and preparing for client interviews.
+
+## What's new in v3.15.0 (your complete VA career journey)
+
+- **Home page:** "From zero VA experience to client-ready." and a 7-step "How it works" sample (interviewer on the left, your private workspace on the right) with captions and play/pause.
+- **Job goals (`/goals`):** one workspace per job with its own job post, optional masked resume, skills, questions, practice, reports, documents and readiness. Goals never share data.
+- **Interview coach:** 12 VA roles, 9 interview formats (recruiter call, client discovery call, rate and salary talk…), follow-up questions, a level that adjusts as you answer, Tagalog explanations, and an interview report after each session.
+- **18 career tools:** adds the **VA Work Simulator** (9 fictional client tasks with a rubric and sample answer) and **VA Task Help** (paste or upload a client task: plain steps in English and Tagalog, safety warnings, a draft check).
+- **My journey (`/journey`):** a preparation estimate, a plan for this week, "continue where you left off" and one history with delete per item.
+- Everything new runs in the browser, works without AI and is free. No database or payment changes.
+
+Report: `docs/REPORT-v3.15.md`. Change log: `docs/CHANGELOG-v3.15.0.md`.
 
 ## What's new in v3.14.0 (GCash-only payments and launch readiness)
 
