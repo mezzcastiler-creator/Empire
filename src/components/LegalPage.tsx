@@ -7,7 +7,7 @@ import { Icon } from "./ui";
 // (what is saved, where, and who receives it). This is not legal advice and has not been reviewed
 // by a lawyer: have a Philippine lawyer review it before taking real payments (docs/AUDIT-v3.14.md).
 
-const UPDATED = "13 December 2026";
+const UPDATED = "16 December 2026";
 
 const TABS: { id: LegalDoc; label: string }[] = [
   { id: "privacy", label: "Privacy" },
@@ -27,7 +27,7 @@ function Privacy() {
     <section>
       <h2>The short version</h2>
       <ul>
-        <li>Your resume is read on your own device. It is not saved on our servers, and it is gone when you close or reload the page.</li>
+        <li>Your resume is read on your own device and is not saved on our servers. It stays in your browser only if you choose to save it with a job goal, and then only after your name and contact details are masked.</li>
         <li>Most of what you do (lessons, tools, drafts, voice recordings) is saved only in your own browser.</li>
         <li>We don't use advertising or tracking cookies, and we don't sell your information.</li>
       </ul>
@@ -35,6 +35,7 @@ function Privacy() {
     <section>
       <h2>What is saved in your browser</h2>
       <p>Lesson progress, career tool entries, practice drafts, your settings (Tagalog help, motion, interviewer voice) and, if you sign in, your sign-in session. Recordings of your own voice for answer lines are kept in your browser's storage. Clearing your browser data removes all of these.</p>
+      <p>Also kept only in your browser: your job goals (each with its own job post, notes, documents, checklist and, if you choose, a masked copy of your resume), your interview reports, your practice answers, and your Work Simulator answers. Each job goal is kept apart from the others. You can see and delete any of these one by one on the <b>My journey</b> page. Text you paste into VA Task Help is not saved at all.</p>
     </section>
     <section>
       <h2>What is saved in your account</h2>
@@ -50,6 +51,7 @@ function Privacy() {
     <section>
       <h2>Your resume and profile</h2>
       <p>When you upload or paste a resume, the text is read on your device and your name, email and phone number are masked before anything else happens. The profile and practice questions are built on your device. Nothing is saved on our servers, and the data is cleared when you close or reload the page.</p>
+      <p>In a job goal, you can choose to save your resume with that goal by ticking a box. Before it is saved in your browser, your name, emails, phone numbers, ID numbers, addresses and links are masked. It is used only for that goal's skills check and practice questions, on your device, and you can remove it at any time.</p>
       <p>AI analysis of a real resume is used only for Pro members, only after you agree to it, and only through a paid Google Gemini service that does not use your data to train its models. On the free tier, real resumes are never sent to AI.</p>
     </section>
     <section>

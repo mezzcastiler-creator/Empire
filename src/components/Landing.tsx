@@ -132,8 +132,9 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
             Your complete VA career journey · Learn. Build. Practise. Apply.
           </p>
           <h1 id="lx-title" className="lx-h1">
-            <span className="lx-line"><Rise text="From zero VA experience" delay={120} /></span>{" "}
-            <span className="lx-line"><Rise text="to" delay={300} />{" "}<em><Rise text="client-ready." delay={370} /></em></span>
+            <span className="lx-line"><Rise text="From zero VA" delay={120} /></span>{" "}
+            <span className="lx-line"><Rise text="experience to" delay={300} /></span>{" "}
+            <span className="lx-line"><em><Rise text="client-ready." delay={440} /></em></span>
           </h1>
           <p className="lx-sub lx-in" style={{ "--d": "620ms" } as CSSProperties}>
             Learn practical <b>virtual assistant (VA)</b> skills, build your portfolio, practise real client interviews and prepare for your first client, all in one place.
@@ -157,7 +158,7 @@ export function Landing({ onDemo, onMicTest, onAcademy, onTools, onAccount, onPl
       {/* ---------- How it works: the product, shown before anything is asked of the visitor ---------- */}
       <LiveCallShowcase onDemo={onDemo} onPractise={() => onCoach("practice")} onMicTest={onMicTest} playSignal={playSignal} />
 
-      <StartHere onAcademy={onAcademy} onMicTest={onMicTest} onDemo={onDemo} onNiche={() => onTools("niche")} onToolsDirectory={() => onTools("directory")} onMockProject={() => onTools("mock")} onPortfolio={() => onTools("portfolio")} onApply={() => onTools("sprint")} />
+      <StartHere onAcademy={onAcademy} onMicTest={onMicTest} onDemo={onDemo} onNiche={() => onTools("niche")} onToolsDirectory={() => onTools("directory")} onPracticeTask={() => onTools("simulator")} onPortfolio={() => onTools("portfolio")} onApply={() => onTools("sprint")} />
 
       {/* ---------- Niche marquee ---------- */}
       <section className="lx-marquee" data-scene="through" aria-label="VA specialisations you can learn" data-section>

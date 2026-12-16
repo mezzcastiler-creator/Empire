@@ -193,3 +193,11 @@
 
 /* Release number in the footer (v3.10.1). */
 .lx-version { margin-top: 6px; font-size: 13px; letter-spacing: 0.02em; opacity: 0.85; }
+
+/* Start here (v3.15): how to do each step, the task and when it's done. */
+.lx-start-more { margin-top: 8px; color: var(--w-3); font-size: 14.5px; line-height: 1.55; }
+.lx-start-more summary { display: inline-flex; align-items: center; min-height: 40px; color: #1f6f77; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.lx-start-more summary:focus-visible { outline: 2px solid #2b8f99; outline-offset: 2px; border-radius: 6px; }
+.lx-start-more ol { margin: 4px 0 8px; padding-left: 20px; }
+.lx-start-more p { margin: 4px 0 0; font-size: 14.5px; }
+.lx-start-more b { color: var(--w); }

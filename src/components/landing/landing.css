@@ -125,7 +125,9 @@
 .lx-status.checking i { background: var(--champ); box-shadow: 0 0 12px var(--champ); }
 @keyframes lxPing { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(2.2); opacity: 0; } }
 
-.lx-h1 { margin: 0; font-size: clamp(52px, 7.2vw, 118px); font-weight: 500; line-height: 0.94; letter-spacing: -0.055em; }
+.lx-h1 { margin: 0; font-size: clamp(52px, 6.8vw, 112px); font-weight: 500; line-height: 0.94; letter-spacing: -0.055em; }
+/* v3.15: three short lines that may still wrap, so the headline never runs under the orb or off a small screen. */
+.lx-hero .lx-h1 .lx-line { white-space: normal; }
 .lx-line { display: block; white-space: nowrap; }
 .lx-h1 em .lx-w > span { padding-right: 0.08em; background: var(--iri); background-size: 160% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: lxRise 1.25s var(--ease-out) var(--d, 0ms) forwards, lxSheen 7s ease-in-out 1.6s infinite alternate; }
 @keyframes lxSheen { from { background-position: 0% 0; } to { background-position: 100% 0; } }

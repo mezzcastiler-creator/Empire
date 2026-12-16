@@ -115,7 +115,7 @@ export function CareerJourney({ session, onBack, onAcademy, onTools, onCoach, on
     const list: Item[] = [];
     for (const d of data.debriefs) list.push({
       key: `report-${d.id}`, kind: "report", at: d.at,
-      title: d.goalTitle ? `${d.goalTitle} · ${FORMAT_LABEL[d.format as keyof typeof FORMAT_LABEL] ?? "Interview"}` : `${d.role} · ${FORMAT_LABEL[d.format as keyof typeof FORMAT_LABEL] ?? "Interview"}`,
+      title: d.format === "goal" ? `${d.goalTitle || d.role} · This job's questions` : `${d.role} · ${FORMAT_LABEL[d.format as keyof typeof FORMAT_LABEL] ?? "Mock interview"}`,
       detail: `${d.overall}/100 coaching estimate · ${d.answered} answered`,
       go: { kind: "coach", tab: "progress" }, openLabel: "Open reports",
       confirm: "Delete this interview report? Your answers stay in your history.",
